@@ -1,0 +1,15 @@
+COPYRIGHT
+
+Copyright © 2026 XAC.inc. All rights reserved. All trademarks are the property of their respective owners.
+
+This project is distributed in its entirety under the Common Development
+and Distribution License (CDDL) Version 1.1. See the LICENSE file in the
+same directory for the terms.
+
+Third-Party Material Attribution
+================================
+
+This repository does not distribute Adobe documentation, SDK archives,
+model weights, generated knowledge bundles, or vendor source trees.
+Knowledge bundles are produced separately and retain the provenance and
+license metadata supplied by their producer. See THIRD_PARTY_NOTICES.md.
