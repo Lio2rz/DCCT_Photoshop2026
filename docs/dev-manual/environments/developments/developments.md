@@ -1,7 +1,9 @@
 # 开发环境
 <!-- BEGIN: auto-generated -->
 
-开发环境以 Node.js 24 LTS、pnpm Workspace 和 TypeScript 为统一基线，同时保留 ExtendScript ES3 与 UXP V8 的 Runtime 差异。当前仓库尚无根 `package.json`、`pnpm-workspace.yaml`、Lockfile、TypeScript 配置和源码 Package；本页定义落地这些文件时必须遵守的流程。
+开发环境以 Node.js 24 LTS、pnpm Workspace 和 TypeScript 为统一基线，同时保留 ExtendScript ES3 与 UXP V8
+的 Runtime 差异。根 `package.json`、`pnpm-workspace.yaml`、Lockfile 和 TypeScript 基础配置已经落地；
+源码 Package 与仓库级 TypeScript CLI 仍待开发。
 
 ## 前置工具
 
@@ -11,12 +13,14 @@
 4. 安装目标 Photoshop 版本。开发 UXP Plugin 或调试 UXP Script 时，另行安装并验证 UXP Developer Tool。
 5. 只有引入 Hybrid Plugin 时才配置目标平台的 Native C++ 工具链。
 
-在目标配置文件创建并提交后，开发者才执行以下检查；当前仓库直接运行安装命令会因为缺少配置而失败：
+开发者使用已提交的根配置执行以下 Workspace 检查；Build、Validate 与 Test 命令要等对应 TypeScript CLI
+实现提交后才可使用：
 
 ```powershell
 node --version
 pnpm --version
 pnpm install --frozen-lockfile
+pnpm check:workspace
 ```
 
 本地开发与 CI 都必须使用同一 Lockfile。不得以未提交的全局包或本机缓存替代声明的 Workspace 依赖。
@@ -25,10 +29,11 @@ pnpm install --frozen-lockfile
 
 | 路径 | 内容 | 构建结果 |
 | --- | --- | --- |
+| `src/` | 根级 TypeScript CLI 源码 | 仅供开发与 CI 使用，不进入任何 Photoshop Artifact |
 | `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `extend_script/dist/` 下的自包含 `.jsx` 与 Sidecar Metadata |
 | `uxp/scripts/src/` | TypeScript UXP Script 源码与 Metadata | `uxp/scripts/dist/` 下的 `.psjs` 与 Sidecar Metadata |
-| `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | 同一 Plugin 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
-| `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | 同一 Hybrid 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
+| `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | `build/` 下供 UDT 加载的开发输出 |
+| `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | `build/` 下供 UDT 加载的开发输出 |
 
 `src/`、`extend_script/` 与 `uxp/` 均为仓库根级目录。不得把两个 Runtime 目录移入 `src/`，不得把 Runtime-local `dist/` 改成根级统一输出。详见[目录结构](../../structures/directory-structure.md)。
 
@@ -47,10 +52,13 @@ pnpm install --frozen-lockfile
 UXP Script 与 UXP Plugin 都可以使用 TypeScript，但必须使用独立入口、配置和 Bundle：
 
 - UXP Script 构建为 Photoshop 可读取的纯文本 `.psjs`，不经过 Plugin Manifest 或 `.ccx` 安装流程。
-- UXP Plugin 先构建 Runtime Files，再由 UXP Developer Tool 加载、调试和打包 `.ccx`。
+- UXP Plugin 先构建 Runtime Files，再由 UXP Developer Tool 加载和调试；根级 CLI 不生成 `.ccx`，也不执行安装。
 - Hybrid Plugin 在 Plugin 流程上增加 Native C++ Build，不与 ExtendScript 混合。
 
-Adobe 的公开示例证明 UXP Plugin 可以结合 TypeScript、webpack 和 `@types/photoshop`，但 Bundler 的最终选择与脚本流水线仍是本项目待实现的工程决策。详见[工具链](../../development/engineering-baseline/toolchain.md)。
+Adobe 的公开示例证明 UXP Plugin 可以结合 TypeScript、webpack 和 `@types/photoshop`，但 Bundler 必须按具体
+Plugin 需求选型。根 Workspace 暂不接入 Vite；如后续某个 Plugin 需要 Vite，只在该 Package 内生成供 UDT 使用的
+开发输出。`.ccx` 由 UDT 创建，安装由 Creative Cloud Desktop 执行。详见
+[工具链](../../development/engineering-baseline/toolchain.md)。
 
 ## 开发完成条件
 

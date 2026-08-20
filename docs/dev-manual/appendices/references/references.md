@@ -58,16 +58,12 @@
   - `DoJavaScriptFile` 接收 JavaScriptFile。
   - 两者均可接收可选 Arguments 与 ExecutionMode。
 
-## Adobe 官方网页补充
+## UXP Package 与 Install
 
-本地 Photoshop 知识包没有检索到 UPIA 命令行参数的强证据，因此该部分使用 Adobe 官方网页补证：
-
-- [Install plugins using UPIA tool](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/install-plugins-using-upia-tool.html)
-- [Uninstall plugins using UPIA tool](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/uninstall-plugins-using-upia-tool.html)
-- [List plugins using UPIA tool](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/list-plugins-using-upia-tool.html)
-- [Adobe Developer Blog：How to Install UXP Plugins Using Command Line Tools](https://blog.developer.adobe.com/en/publish/2022/03/how-to-install-uxp-plugins-using-command-line-tools)
-
-Adobe 当前卸载帮助页使用 `Plugin_Name`，所以本手册不把 `/remove` 参数写成未经证实的 plugin ID。
+- UDT 负责创建、加载、调试和打包 UXP Plugin：
+  `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/devtool/index.md#L4-L4`
+- `.ccx` 由 UDT 创建，双击后由 Creative Cloud 应用完成本地安装：
+  `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/distribution/packaging-your-plugin/index.md#L4-L39`
 
 <!-- README source: Adobe facts in L28, L154-L156, L215-L233, L326-L339, L401-L423, L664, L1186-L1188, L1367, L1444-L1505, L1725, L2101-L2112 -->
 <!-- END: auto-generated -->

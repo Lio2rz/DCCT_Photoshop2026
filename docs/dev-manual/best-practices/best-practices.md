@@ -19,8 +19,8 @@ Artifact 的处理规则、Build / Package / Install / Load / Execute 差异由[
 8. `.psjs` 属于 UXP Script Execution Artifact。
 9. `.ccx` 属于 Plugin Installation Artifact。
 10. `DoJavaScript` 与 `DoJavaScriptFile` 只属于 ExtendScript Execution；前者接收源码字符串，后者接收文件路径。
-11. CCD / UPIA 属于 Plugin Installation / Management。
-12. UPIA 不负责执行 Plugin Command。
+11. UDT Package 与 Creative Cloud Desktop Install 属于 Adobe Plugin Lifecycle。
+12. 仓库 CLI 不封装 UDT Package 或 Creative Cloud Desktop Install，也不负责执行 Plugin Command。
 13. 不得假设 `.psjs` 可以通过 `DoJavaScript` 或 `DoJavaScriptFile` 执行。
 14. 在本次审阅的公开 Photoshop UXP Scripting 文档中，未检索到与 ExtendScript COM `DoJavaScript` 等价的第三方外部 `.psjs` API；在获得正式证据前不得实现伪调用路径。
 15. UXP Plugin 必须经过明确的 Plugin Lifecycle。

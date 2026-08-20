@@ -39,7 +39,7 @@ Async Model、UI Code 或 Execution Mechanism。
 - `.ccx` 属于 Plugin Installation Artifact。
 - Build、Package、Install、Execute 和 Load / Runtime 保持独立。
 - `DoJavaScript` / `DoJavaScriptFile` 只属于 ExtendScript Script Execution。
-- CCD / UPIA 只属于 Plugin Installation / Management。
+- UDT Package 与 Creative Cloud Desktop Install 只属于 Adobe Plugin Lifecycle，不属于仓库 CLI。
 
 ## 权威设计视图
 

@@ -30,7 +30,7 @@
 - `.jsx` 通过 `DoJavaScript` 的源码字符串模式或 `DoJavaScriptFile` 的文件路径模式执行。
 - `.psjs` 只使用已确认的 Photoshop / UDT 入口，不伪造外部执行 API。
 - `.ccx` 进入 Package / Install / Load 生命周期，不当作 Script Artifact。
-- UPIA 安装成功不等于插件命令已经执行。
+- Creative Cloud Desktop 安装成功不等于插件命令已经执行。
 - `apiVersion: 2` 插件修改 Photoshop state 时进入 `executeAsModal`。
 - `package.metadata.json`、npm `package.json` 与 Adobe `manifest.json` 各自保持单一职责。
 

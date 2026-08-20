@@ -27,34 +27,25 @@ sequenceDiagram
 该路径属于直接 Script Execution，没有 Plugin Install 阶段。图中的 `DoJavaScript(...)` 表示传入脚本文本的调用；
 若执行器按文件路径调用，则应使用 `DoJavaScriptFile`，二者不能混淆。
 
-## UXP Plugin Install Pipeline（目标设计）
+## UXP Plugin 开发 Pipeline（目标设计）
 
 ```mermaid
 sequenceDiagram
-    participant Manager as Plugin Manager
-    participant UPIA as CCD / UPIA
-    participant Registry as Project Plugin Registry（目标设计）
+    participant Developer
+    participant CLI as TypeScript CLI
+    participant UDT as UXP Developer Tool
     participant PS as Photoshop
     participant UXP as UXP Runtime
 
-    Manager->>UPIA: Install .ccx
-    UPIA-->>Manager: Success / Failure
-
-    Manager->>Registry: Refresh installation state
-    Registry->>UPIA: List / query installed Plugins
-    UPIA-->>Registry: Installation state
-    Registry-->>Manager: Project-visible state
-
-    PS->>PS: Discover Installed Plugin
+    Developer->>CLI: Build / Validate development output
+    CLI-->>Developer: Runtime Files + diagnostics
+    Developer->>UDT: Load Plugin Runtime Files
+    UDT->>PS: Load / Debug
     PS->>UXP: Load Plugin
 ```
 
-图中的 `Project Plugin Registry` 是项目定义的目标设计角色，用于查询并呈现项目可见的 Plugin 安装状态；
-它不是 Adobe 产品组件名称，也不表示 Adobe 提供了同名公共 API。图中的 Registry 与 UPIA 交互同样是目标调用边界，
-具体命令、返回结构和刷新策略必须以实现时验证的 Adobe 安装管理接口为准。
-
-目标设计中，UPIA Install Success 只表示安装管理操作完成，不表示 Plugin Command 已执行。
-开发期由 UXP Developer Tool 执行的 Load / Debug 也不等同于发行安装。
+根级 CLI 到开发输出与校验为止，不定义 Plugin Installer 或 Registry。需要发布时，由开发者在 UDT 中创建 `.ccx`，
+再交给 Creative Cloud Desktop 安装；这两个 Adobe 工具操作不进入仓库自动化接口。
 
 ## Script Execution Contract
 

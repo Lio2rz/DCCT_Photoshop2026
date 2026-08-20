@@ -1,0 +1,17 @@
+{
+  "name": "@dcctool/photoshop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "check:workspace": "tsc --showConfig --project tsconfig.base.json"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "typescript": "7.0.2"
+  }
+}

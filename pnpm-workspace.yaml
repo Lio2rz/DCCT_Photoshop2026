@@ -1,0 +1,4 @@
+packages:
+  - "uxp/scripts"
+  - "uxp/plugins/*"
+  - "uxp/hybrid/*"

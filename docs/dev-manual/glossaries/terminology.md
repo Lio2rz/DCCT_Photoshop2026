@@ -27,7 +27,8 @@ Adobe 的旧式 JavaScript Runtime；本项目按 ES3 兼容策略开发，交�
 
 ## UXP Script
 
-在 Photoshop UXP/V8 环境运行的 standalone `.psjs` 脚本。它属于 Script Lifecycle，不使用 Plugin `manifest.json`，不打包为 `.ccx`，也不进入 CCD/UPIA Install。
+在 Photoshop UXP/V8 环境运行的 standalone `.psjs` 脚本。它属于 Script Lifecycle，不使用 Plugin
+`manifest.json`，不打包为 `.ccx`，也不进入 Creative Cloud Desktop Install。
 
 ## UXP Plugin
 
@@ -95,7 +96,7 @@ Package 的逻辑分类，例如 `document`、`layer`、`selection`、`channel`�
 
 ## Install
 
-由 CCD/UPIA 把 `.ccx` 注册为已安装 Plugin。Install Success 不等于 Plugin Command Executed。
+由 Creative Cloud Desktop 把 `.ccx` 注册为已安装 Plugin。Install Success 不等于 Plugin Command Executed。
 
 ## Execute
 
@@ -112,10 +113,6 @@ Photoshop Automation 中执行脚本文本的 ExtendScript API。不能把 `.jsx
 ## `DoJavaScriptFile`
 
 Photoshop Automation 中执行 ExtendScript 文件的 API。用于文件路径时应与 `DoJavaScript` 明确区分。
-
-## UPIA
-
-Adobe Unified Plugin Installer Agent，属于 UXP Plugin 的安装和管理通道。具体 install/remove/list 命令、位置、退出码和适用版本必须以官方文档为准；它不执行 Plugin Command。
 
 ## Non-interactive Execution
 

@@ -64,7 +64,8 @@ ExtendScript 的 `_shared`、Group Shared、Package `lib` 分层和自包含产�
 
 ## UXP Script 产物
 
-UXP Script 的源码组织、构建结果及“不经过 `.ccx`/CCD/UPIA”的规则见[开发](../development.md#uxp-script)。
+UXP Script 的源码组织、构建结果及“不经过 `.ccx`/Creative Cloud Desktop”的规则见
+[开发](../development.md#uxp-script)。
 
 ## 四类正式 Artifact 结构
 

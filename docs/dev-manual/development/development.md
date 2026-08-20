@@ -56,7 +56,8 @@ flowchart LR
 
 ### UXP Plugin
 
-Plugin 源码先构建为 Runtime Files，再由 UXP Developer Tool 创建 `.ccx`。安装由 CCD/UPIA 完成；Install Success 不等于 Plugin Command Executed。
+Plugin 源码先构建为供 UXP Developer Tool 加载和调试的 Runtime Files，仓库工具到开发输出与校验为止。
+需要发布时由 UDT 创建 `.ccx`，再由 Creative Cloud Desktop 安装；仓库不实现这两个操作。
 
 ## Script Execution Contract
 
@@ -110,7 +111,9 @@ Serialized Result
 
 ## UXP 开发边界
 
-UXP Script 最终 Artifact 是 `.psjs`，不经过 `.ccx`、CCD 或 UPIA。公开文档未提供等价于 ExtendScript Automation/COM 的第三方外部直接执行接口时，`IUxpScriptExecutor` 只能作为预留接口，不得提供伪实现。
+UXP Script 最终 Artifact 是 `.psjs`，不经过 `.ccx` 或 Creative Cloud Desktop。公开文档未提供等价于
+ExtendScript Automation/COM 的第三方外部直接执行接口时，`IUxpScriptExecutor` 只能作为预留接口，
+不得提供伪实现。
 
 UXP 实现必须重新评估 async/await、`executeAsModal`、`batchPlay`、UXP DOM、Permissions 和 Lifecycle，不能逐句机械翻译 ExtendScript 同步 DOM 代码。
 

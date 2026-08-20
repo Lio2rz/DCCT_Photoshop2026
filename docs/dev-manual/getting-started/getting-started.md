@@ -42,7 +42,8 @@
 
 Build、Package、Install、Execute 与 Load/Runtime 的权威定义及处理规则见[部署流程](../deploy/deployment-process.md#处理规则)。`.jsx`、`.psjs` 与 `.ccx` 的发行职责见[离线发行模型](../deploy/offline-distribution-model.md)。
 
-执行 ExtendScript 文件时必须区分 `DoJavaScript`（脚本文本）和 `DoJavaScriptFile`（脚本文件）；CCD/UPIA 负责插件安装与管理，不负责执行 Plugin Command。
+执行 ExtendScript 文件时必须区分 `DoJavaScript`（脚本文本）和 `DoJavaScriptFile`（脚本文件）；UDT 负责
+`.ccx` Package，Creative Cloud Desktop 负责插件安装与管理，二者都不负责执行 Plugin Command。
 
 在 Adobe 尚未公开稳定、受支持的第三方外部 `.psjs` 直接调用机制前，不得把 `.psjs` 透明替换到 ExtendScript 执行路径，也不得提供猜测性的 `IUxpScriptExecutor` 实现。
 

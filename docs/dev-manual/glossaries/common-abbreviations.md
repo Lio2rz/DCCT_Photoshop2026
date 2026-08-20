@@ -9,8 +9,7 @@
 | UXP | Unified Extensibility Platform | Photoshop 现代 Script/Plugin Runtime 平台 |
 | V8 | V8 JavaScript Engine | UXP 使用的现代 JavaScript Engine |
 | UDT | UXP Developer Tool | UXP Script 调试及 Plugin 创建、加载、调试、打包工具 |
-| CCD | Creative Cloud Desktop | `.ccx` 安装通道之一 |
-| UPIA | Unified Plugin Installer Agent | UXP Plugin 安装与管理代理 |
+| CCD | Creative Cloud Desktop | 本项目采用的 `.ccx` 安装通道 |
 | COM | Component Object Model | Windows Photoshop Automation 集成通道 |
 | API | Application Programming Interface | Photoshop、Automation、UXP 或项目接口 |
 | SDK | Software Development Kit | Adobe UXP/Hybrid/C++ 开发资料与工具集合 |
@@ -20,7 +19,7 @@
 | JSON | JavaScript Object Notation | Metadata、Manifest 与 Result 的数据格式 |
 | npm | Node Package Manager | Node/TypeScript 工具链体系 |
 | ID | Identifier | Capability 或 Adobe Plugin 的稳定标识；二者不可混淆 |
-| CLI | Command-line Interface | 构建、验证或安装管理命令接口 |
+| CLI | Command-line Interface | 本项目用于构建、验证和开发检查的命令接口 |
 | UI | User Interface | 自动化脚本默认不应依赖交互 UI |
 | `.jsx` | ExtendScript 文件扩展名 | Script Execution Artifact |
 | `.jsxinc` | ExtendScript include 文件扩展名 | 源码模块；目标 Build 后不应成为外部依赖 |
@@ -41,11 +40,11 @@ UXP / V8 Runtime
 
 UDT Package
     ≠
-CCD / UPIA Install
+CCD Install
 
 DoJavaScript / DoJavaScriptFile
     ≠
-UPIA /install
+UDT Package / CCD Install
 
 Package Metadata ID
     ≠

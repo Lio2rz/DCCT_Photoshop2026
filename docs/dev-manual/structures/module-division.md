@@ -46,39 +46,17 @@ flowchart TB
 
 ## Domain Operation 分离
 
-禁止把脚本执行和插件安装放入一个笼统接口：
-
-```text
-IPhotoshopExecutor
-├─ ExecuteJsx(...)
-└─ InstallCcx(...)
-```
-
-目标职责拆分为：
-
-```text
-IScriptExecutor
-IPluginInstaller
-IPluginRegistry
-```
-
-关系是：
+仓库只为可验证的开发与执行通道定义接口。UXP `.ccx` Package 与 Install 分别由 UDT 和 Creative Cloud Desktop
+完成，不包装为项目 API，也不与脚本执行合并。目标关系是：
 
 ```text
 IScriptExecutor
     └─ ExtendScriptExecutor
         └─ DoJavaScript / DoJavaScriptFile
-
-IPluginInstaller
-    └─ UxpPluginInstaller
-        └─ CCD / UPIA
-
-IPluginRegistry
-    └─ Query installed plugin state
 ```
 
 `DoJavaScript` 接收脚本文本，`DoJavaScriptFile` 接收脚本文件路径；二者都属于 ExtendScript Script Execution。
-CCD / UPIA 属于 Plugin Installation / Management，不执行 Plugin Command。
+UXP Plugin 的开发输出由 UDT Load / Debug；需要发布时由 UDT Package、Creative Cloud Desktop Install。
 
 ## 目标外部接口职责
 
@@ -117,25 +95,7 @@ Execute Script
 
 目标设计首先为当前正式外部执行通道提供 `ExtendScriptExecutor`。UXP Script 外部执行能力只能在 Adobe 提供并确认稳定、受支持的调用机制后实现；不能用伪实现填充预留边界。
 
-### `IPluginInstaller`
-
-只负责 UXP Plugin：
-
-```text
-Install
-Remove
-```
-
-### `IPluginRegistry`
-
-负责：
-
-```text
-List
-Query Installation State
-Version Detection
-```
-
-总体连接关系见[组件图](uml/component-diagram.md)。
+本项目不规划插件安装或注册公共接口。总体连接关系见
+[组件图](uml/component-diagram.md)。
 
 <!-- END: auto-generated -->

@@ -5,7 +5,9 @@
 
 ## ExtendScript
 
-VS Code、`typings/*.d.ts`、TypeScript 静态检查、Node Builder、ExtendScript Debugger 与 Photoshop 的关系见[工具链](../development/engineering-baseline/toolchain.md)；ES3 语法限制见[代码规则](../code-guidelines/code-guidelines.md)，执行调用顺序见[时序图](../structures/uml/sequence-diagram.md)。
+VS Code、`typings/*.d.ts`、TypeScript 静态检查、根级 TypeScript CLI Builder、ExtendScript Debugger 与 Photoshop
+的关系见[工具链](../development/engineering-baseline/toolchain.md)；ES3 语法限制见
+[代码规则](../code-guidelines/code-guidelines.md)，执行调用顺序见[时序图](../structures/uml/sequence-diagram.md)。
 
 排查顺序：
 
@@ -41,14 +43,15 @@ Such events are only allowed from inside the modal scope
 
 ```text
 Package exists
-    → UPIA / CCD install result
-    → refresh project plugin state
+    → UDT package result
+    → Creative Cloud Desktop install result
     → launch or restart Photoshop when required
     → verify plugin load
     → invoke plugin command separately
 ```
 
-UPIA 路径不得硬编码；应从 Environment Detection、Configuration 或 Adobe Installation Discovery 获取。`/remove` 使用 `Plugin_Name`，不是未经证实的 plugin ID。参见 [Adobe UPIA 卸载文档](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/uninstall-plugins-using-upia-tool.html)。
+仓库不探测安装器路径，也不封装 Install / Remove / List。UDT Package 失败时查看 UDT Details；安装失败时在
+Creative Cloud Desktop 中处理，成功后再单独验证 Photoshop Load 与 Plugin Command。
 
 完整 Adobe 证据索引见[参考资料](../appendices/references/references.md)。
 

@@ -29,7 +29,8 @@ dist/
       └─ package.metadata.json
 ```
 
-`.psjs` 是 standalone UXP Script Artifact，不经过 `.ccx`、CCD 或 UPIA Install。Photoshop 23.5 起支持 `.psjs`；脚本不需要插件 `manifest.json`，其可用模块权限由 Photoshop 管理。依据：
+`.psjs` 是 standalone UXP Script Artifact，不经过 `.ccx` 或 Creative Cloud Desktop Install。Photoshop 23.5 起
+支持 `.psjs`；脚本不需要插件 `manifest.json`，其可用模块权限由 Photoshop 管理。依据：
 
 - `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/ps-reference/media/uxpscripting.md#L4-L14`
 - `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/scripting/how-it-works/index.md#L67-L82`

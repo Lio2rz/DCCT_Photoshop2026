@@ -20,16 +20,14 @@ flowchart TB
 
     ES --> ESArtifact[".jsx"]
     UXPS --> UXPSArtifact[".psjs"]
-    UXPP --> UXPPArtifact[".ccx"]
-    UXPH --> UXPHArtifact[".ccx"]
+    UXPP --> UXPPFiles["Development Runtime Files"]
+    UXPH --> UXPHFiles["Development Runtime Files"]
 
     ESArtifact --> ESExec["Execute via DoJavaScript / DoJavaScriptFile"]
     UXPSArtifact --> UXPSExec["Photoshop-supported UXP Script Invocation"]
-    UXPPArtifact --> UXPPInstall["CCD / UPIA Install"]
-    UXPHArtifact --> UXPHInstall["CCD / UPIA Install"]
-
-    UXPPInstall --> PluginRuntime["Photoshop UXP Plugin Runtime"]
-    UXPHInstall --> PluginRuntime
+    UXPPFiles --> UDT["UDT Load / Debug"]
+    UXPHFiles --> UDT
+    UDT --> PluginRuntime["Photoshop UXP Plugin Runtime"]
 ```
 
 Capability 和 Runtime 的语义见[项目架构](../../overviews/project-architecture.md)。`.psjs` 的节点只表示 Adobe 文档列出的
@@ -50,19 +48,11 @@ flowchart TB
     Resolver --> ES["ExtendScriptExecutor"]
     Resolver -. "Reserved / TBD" .-> UXPS["UxpScriptExecutor"]
 
-    Caller --> Installer["IPluginInstaller"]
-    Caller --> Registry["IPluginRegistry"]
-
     ES --> DoJS["Photoshop COM / DoJavaScript or DoJavaScriptFile"]
     DoJS --> PhotoshopES["ExtendScript Runtime"]
-
-    Installer --> UPIA["CCD / UPIA"]
-    UPIA --> Installed["Installed UXP Plugin"]
-
-    Registry --> Installed
-    Installed --> PhotoshopUXP["Photoshop UXP Runtime"]
 ```
 
-`UxpScriptExecutor` 只表示预留边界。正式、稳定并受支持的外部调用机制得到确认以前，不能提供伪实现。五个目标接口的完整职责见[模块划分](../module-division.md)。
+`UxpScriptExecutor` 只表示预留边界。正式、稳定并受支持的外部调用机制得到确认以前，不能提供伪实现。
+UXP Plugin Package / Install 不属于该集成架构；目标接口职责见[模块划分](../module-division.md)。
 
 <!-- END: auto-generated -->

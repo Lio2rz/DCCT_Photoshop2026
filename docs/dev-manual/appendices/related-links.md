@@ -22,10 +22,8 @@
 
 ## Creative Cloud Plugin Management
 
-- [安装插件：UPIA](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/install-plugins-using-upia-tool.html)
-- [卸载插件：UPIA](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/uninstall-plugins-using-upia-tool.html)
-- [列举插件：UPIA](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/list-plugins-using-upia-tool.html)
-- [Adobe Developer Blog：UXP 命令行安装](https://blog.developer.adobe.com/en/publish/2022/03/how-to-install-uxp-plugins-using-command-line-tools)
+- [UXP Developer Tool](https://developer.adobe.com/photoshop/uxp/2022/guides/devtool/)
+- [Packaging your plugin](https://developer.adobe.com/photoshop/uxp/2022/guides/distribution/packaging-your-plugin/)
 
 ## 使用原则
 

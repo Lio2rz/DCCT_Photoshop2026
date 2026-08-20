@@ -44,12 +44,13 @@ ExtendScript Runtime 以 ECMAScript 3 兼容性为开发基线。编辑器能够
 - VS Code，用于编辑。
 - 项目维护的 `extend_script/typings/*.d.ts`，仅提供 ExtendScript、Photoshop DOM 与项目契约的开发期类型信息。
 - 经版本验证的 ExtendScript 调试工具，用于 Photoshop Host 调试。
-- Node.js 24 LTS、pnpm 与 TypeScript，供规划中的 Build、Validate、Package 和 Test 工具使用。
+- Node.js 24 LTS、pnpm 与 TypeScript，供规划中的 Build、Validate 和 Test 开发工具使用。
 - 安装了目标 Photoshop 版本的真实 Host 环境。
 
 TypeScript 对可直接解析的 `.jsx` 以及 Builder 为 `.jsxinc` 生成的临时检查投影启用 `allowJs`、`checkJs` 与 `noEmit`。`.d.ts` 不参与拼接或打包；ES3 语法兼容性必须由独立检查器和 Photoshop Host Test 保障。TypeScript 5.5 已使 `target: ES3` 不再生效，因此不得把 `tsc` 当作 ExtendScript ES3 代码生成器。
 
-最终 ExtendScript Package 不得依赖 Node.js、pnpm、TypeScript、`.d.ts`、Python、Poetry、pip 或源码树中的共享 include 路径。权威目录树中的 `.py` 工具入口名称保持不变，但不因此成为 Photoshop Runtime 依赖；其开发期实现职责仍待单独确认。
+最终 ExtendScript Package 不得依赖 Node.js、pnpm、TypeScript、`.d.ts`、Python、Poetry、pip 或源码树中的
+共享 include 路径。规划中的根级 TypeScript CLI 只属于开发与构建环境，不进入 Photoshop Runtime Artifact。
 
 若 Windows 外部程序经 Photoshop Automation/COM 调用脚本，集成层必须明确使用 `DoJavaScript` 传递脚本文本，还是使用 `DoJavaScriptFile` 传递文件路径。
 
@@ -62,7 +63,8 @@ TypeScript 对可直接解析的 `.jsx` 以及 Builder 为 `.jsxinc` 生成的�
 - Node.js 24 LTS、pnpm 和 TypeScript 构建工具链。
 - UXP Developer Tool，用于 Adobe 支持范围内的脚本调试。
 
-最终 Runtime Artifact 必须是 `.psjs`；TypeScript 与 Node.js 只属于开发和 Build Toolchain。UXP Script 不需要 UXP Plugin `manifest.json`，也不经过 `.ccx`、CCD Install 或 UPIA Install。
+最终 Runtime Artifact 必须是 `.psjs`；TypeScript 与 Node.js 只属于开发和 Build Toolchain。UXP Script 不需要
+UXP Plugin `manifest.json`，也不经过 `.ccx` 或 Creative Cloud Desktop Install。
 
 Adobe 公开 Photoshop UXP Scripting 文档列出的运行入口包括 `File > Scripts > Browse...`、拖放、Photoshop Action 与 UXP Developer Tool 调试。在没有额外官方接口证据时，不把这些入口推导为第三方外部程序 API。
 
@@ -73,7 +75,7 @@ Adobe 公开 Photoshop UXP Scripting 文档列出的运行入口包括 `File > S
 - VS Code、Node.js 与 TypeScript 构建工具链。
 - 插件根目录中的 Adobe `manifest.json`。
 - UXP Developer Tool，用于创建、加载、调试和打包插件。
-- Creative Cloud Desktop，或经官方文档确认适用于目标环境的 UPIA。
+- Creative Cloud Desktop，用于安装 UDT 创建的 `.ccx`；仓库 CLI 不自动执行安装。
 
 新插件优先评估 Manifest v5；选择前必须同时核对目标 Photoshop/UXP Host 的支持版本、Permissions Model 和所用 API。不能仅因为编辑器或 UDT 接受 Manifest 就宣称目标 Photoshop 兼容。
 

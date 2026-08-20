@@ -28,7 +28,8 @@
 - 使用 JavaScript / TypeScript 与 UXP。
 - 由 Adobe `manifest.json` 描述 Plugin Runtime。
 - Plugin Runtime Files 通过 UXP Developer Tool 打包为 `.ccx`。
-- `.ccx` 由 Creative Cloud Desktop（CCD）或 Unified Plugin Installer Agent（UPIA）安装，安装成功不等于某个 Plugin Command 已被执行。
+- `.ccx` 由 UDT 创建，再由 Creative Cloud Desktop（CCD）安装；仓库 CLI 不实现这两个操作，
+  安装成功也不等于某个 Plugin Command 已被执行。
 
 ### UXP Hybrid Plugin
 

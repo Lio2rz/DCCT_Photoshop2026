@@ -27,14 +27,20 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 
 ## 开发技术选型
 
-项目统一采用 **Node.js 24 LTS + pnpm Workspace + TypeScript** 作为主要目标开发与构建环境。版本将在根 `package.json`、`pnpm-lock.yaml` 和工具链配置实际创建时固定；当前仓库尚未落地这些配置。权威目录树仍保留 `tools/build.py`、`tools/validate.py` 和 `extend_script/tools/build.py` 名称，本次技术选型不擅自重命名这些入口，其实现职责需在工具落地前另行确认。
+项目统一采用 **Node.js 24 LTS + pnpm Workspace + TypeScript** 作为开发与构建环境。
+根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与 `tsconfig.base.json` 已建立私有 Workspace 基线，
+并固定 pnpm 与 TypeScript 版本。后续仓库级工具统一由 `src/cli.ts` 提供 TypeScript CLI，
+`build` 与 `validate` 作为其子命令实现；这些 CLI 源码和命令当前尚未创建。
 
 源码位置保持不变：
 
 - `src/`、`extend_script/` 与 `uxp/` 均保持为仓库根级目录；不得把 `extend_script/` 或 `uxp/` 移入 `src/`。
-- `src/` 保留项目开发源码目录的既有位置，不进入最终交付产物；其内部职责不由本次技术选型重新设计。
+- `src/` 预留给根级 TypeScript CLI，目标文件为 `src/cli.ts`、`src/commands/build.ts` 与
+  `src/commands/validate.ts`；当前尚未创建这些源码。
 - `extend_script/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extend_script/typings/*.d.ts` 是项目维护的开发期类型声明，只参与编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建结果写入 `extend_script/dist/`。
-- `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于 `uxp/scripts/src/` 和 `uxp/scripts/dist/`，Plugin 与 Hybrid 各自在自己的目录中维护 `src/`、`build/` 和 `dist/`。
+- `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于
+  `uxp/scripts/src/` 和 `uxp/scripts/dist/`。Plugin 与 Hybrid 的 Node 工具只生成供 UDT 加载的开发输出；
+  `.ccx` Package 由 UDT 创建，安装由 Creative Cloud Desktop 执行，不进入根级 CLI。
 
 ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`checkJs` 和 `noEmit` 检查原生 JavaScript，不使用 TypeScript 编译器直接生成 ES3；UXP 源码则由 TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境](docs/dev-manual/environments/developments/developments.md)与[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)。
 
@@ -53,7 +59,8 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 `Build`、`Package`、`Install`、`Execute` 与 `Load / Runtime` 是不同的领域操作：
 
 - ExtendScript 和 UXP Script 生成可执行脚本 Artifact，不经过 Plugin 安装生命周期。
-- UXP Plugin 与 UXP Hybrid Plugin 生成 `.ccx`，安装成功不等于命令已经执行。
+- UXP Plugin 与 UXP Hybrid Plugin 由 UDT 生成 `.ccx`，再由 Creative Cloud Desktop 安装；
+  这两个操作都不由仓库级 TypeScript CLI 实现，安装成功也不等于命令已经执行。
 - `DoJavaScript` 接收脚本文本；`DoJavaScriptFile` 接收脚本文件路径。
 - 本项目审阅的 Adobe 公开资料中未检索到面向外部进程、与 ExtendScript Automation 等价的任意 `.psjs` 调用接口。
 
@@ -61,12 +68,12 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 
 ## 当前状态
 
-仓库目前处于设计与文档基线阶段：
+仓库目前处于工程配置与文档基线阶段：
 
 - 已完成根 README 的逐项事实审阅和开发手册主题化重建。
-- 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，并确定 Node.js、pnpm 与 TypeScript 技术基线。
+- 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，以及可复现的私有 pnpm / TypeScript Workspace 基线。
 - 尚未提供实现源码、正式 Schema、构建器、安装器、测试代码或公共 API。
-- 尚未创建根级 `extend_script/`、`uxp/`、工具链配置或 `extend_script/typings/*.d.ts`；本文只声明其稳定位置和职责。
+- 根级 `extend_script/` 与 `uxp/` 当前仅保留目录入口；Runtime 源码、`extend_script/typings/*.d.ts` 与 TypeScript CLI 仍待开发。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
 ## 文档入口

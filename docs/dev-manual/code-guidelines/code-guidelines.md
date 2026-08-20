@@ -53,7 +53,8 @@ UXP 实现不得机械翻译 ExtendScript 同步 DOM 调用。异步、`executeA
 
 ## 生命周期隔离
 
-`.jsx`、`.psjs` 与 `.ccx` 的生命周期、`DoJavaScript`/`DoJavaScriptFile` 与 UPIA 的 Domain Operation 分离，以及安装结果边界，统一见[部署流程](../deploy/deployment-process.md#处理规则)。
+`.jsx`、`.psjs` 与 `.ccx` 的生命周期、`DoJavaScript`/`DoJavaScriptFile` 与 UDT Package / CCD Install 的
+Domain Operation 分离，以及安装结果边界，统一见[部署流程](../deploy/deployment-process.md#处理规则)。
 
 ## 产物和测试
 

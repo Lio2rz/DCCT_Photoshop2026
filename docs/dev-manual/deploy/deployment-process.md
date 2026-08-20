@@ -20,7 +20,7 @@
 
 .ccx
     → Plugin Installation Artifact
-    → CCD / UPIA Install
+    → Creative Cloud Desktop Install
     → Installed Plugin
     → Photoshop Load
     → UXP Runtime
@@ -43,18 +43,19 @@ Execute
 ```text
 DoJavaScript / DoJavaScriptFile
     ≠
-UPIA /install
+UDT Package / Creative Cloud Desktop Install
 ```
 
 ## 安装结果边界
 
 ```text
-UPIA Install Success
+Creative Cloud Desktop Install Success
     ≠
 Plugin Command Executed
 ```
 
-UPIA 返回安装结果；Install 只建立 Installed Plugin 状态。Photoshop Load 是后续独立阶段，Load 完成后才进入 UXP Runtime；任何 Plugin Command Execute 又是独立操作。`IPluginRegistry` 只是项目抽象，不代表 Adobe 公开了对应 Registry API。
+UDT 负责创建 `.ccx`，Creative Cloud Desktop 负责安装；两者都不由仓库 CLI 调用。Install 只建立 Installed Plugin
+状态，Photoshop Load 与 Plugin Command Execute 仍是后续独立操作。本项目不定义插件安装或注册接口。
 
 前向兼容和 Runtime 切换限制由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)维护。
 

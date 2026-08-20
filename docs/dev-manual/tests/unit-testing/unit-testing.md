@@ -53,7 +53,7 @@ UXP Hybrid source
 - `dist/` 能从 `src/` 重建，测试不得依赖手工修改后的 `dist/`。
 - ExtendScript 最终 Artifact 不依赖源码树中的 `_shared/`、`lib/` 或 `typings/` 相对路径。
 - Script Package 尽可能 Self-contained。
-- UXP Script 不进入 `.ccx`、CCD 或 UPIA 安装流程。
+- UXP Script 不进入 `.ccx` 或 Creative Cloud Desktop 安装流程。
 - `.ccx` 被视为可安装插件包，而不是可执行脚本。
 
 <!-- README source: L1840-L1876, L1894-L1912, L1933-L1995 -->

@@ -1,19 +1,25 @@
 # 全局环境配置
 <!-- BEGIN: auto-generated -->
 
-本页规定目标 Monorepo 的全局配置职责。所列文件当前尚未创建；创建时必须保持根级 `src/`、`extend_script/`、`uxp/` 及各 Runtime-local `dist/` 的结构定位，不得把文档中的目标配置描述成已经可用。
+本页规定 Monorepo 的全局配置职责。根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与
+`tsconfig.base.json` 已创建；Runtime 专属配置、源码与工具仍是目标设计。后续实现必须保持根级 `src/`、
+`extend_script/`、`uxp/` 及各 Runtime-local `dist/` 的结构定位。
 
-## 目标配置文件
+## 全局配置文件
 
 | 文件 | 必须承担的职责 | 不得承担的职责 |
 | --- | --- | --- |
-| `package.json` | 标记私有仓库，固定 `packageManager` 与 Node.js 范围，暴露统一 Build / Validate / Test / Package 脚本 | 不描述 Photoshop Runtime Compatibility |
-| `pnpm-workspace.yaml` | 声明 Node 工具和需要依赖管理的 UXP Workspace 范围 | 不把 `dist/` 或交付包纳入 Workspace |
+| `package.json` | 私有包、版本、依赖和 Workspace 配置检查 | 不声明未实现的命令或 Runtime Compatibility |
+| `pnpm-workspace.yaml` | 声明根 CLI 与需要依赖管理的 UXP Workspace 范围 | 不把 `dist/` 或交付包纳入 Workspace |
 | `pnpm-lock.yaml` | 固定完整开发依赖解析 | 不复制进 Photoshop Artifact |
 | `tsconfig.base.json` | 提供 Node、UXP Script 与 ExtendScript 静态检查的共享基线 | 不作为 ExtendScript ES3 能力声明或直接生成 `.jsx` |
 | `uxp/plugins/<plugin_name>/tsconfig.json` | 为各 UXP Plugin 定义类型、模块和构建边界 | 不与 ExtendScript 共享 Runtime 配置 |
 
-`package.json` 中的 Node.js 范围应约束到 24 LTS，pnpm 和 TypeScript 精确版本由 `packageManager`、开发依赖与 Lockfile 固定。升级必须同时验证构建器、所有 Runtime Package 和 CI，不得只修改开发者机器上的全局工具。
+`package.json` 将 Node.js 范围约束到 24 LTS，并固定 pnpm 11.22.0、TypeScript 7.0.2 与 Node 24 类型定义。
+升级必须同步更新声明与 Lockfile；在构建器、Runtime Package 和 CI 落地后，还必须重新验证这些消费者。
+
+Vite 不属于根 Workspace 基线。只有具体 UXP Plugin 的 UI 或模块依赖需要 Bundler 时，才在该 Package 内单独选型；
+其输出只供 UDT 开发期 Load / Debug，不能把 Vite Dev Server、`.ccx` Package 或 CCD Install 纳入根级 CLI。
 
 ## ExtendScript Typings 规则
 

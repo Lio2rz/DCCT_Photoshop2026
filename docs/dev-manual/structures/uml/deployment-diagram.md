@@ -35,7 +35,7 @@ flowchart LR
     Files["Plugin Runtime Files"]
     UDT["UXP Developer Tool Package"]
     CCX[".ccx"]
-    Installer["CCD / UPIA"]
+    Installer["Creative Cloud Desktop"]
     Installed["Installed Plugin"]
     Host["Photoshop"]
     Runtime["UXP Runtime"]
@@ -58,7 +58,7 @@ flowchart LR
 
     Build --> Plugin["Hybrid Plugin"]
     Plugin --> CCX[".ccx"]
-    CCX --> Install["CCD / UPIA"]
+    CCX --> Install["Creative Cloud Desktop"]
     Install --> Photoshop["Photoshop UXP Runtime"]
 ```
 
@@ -86,8 +86,8 @@ flowchart TB
     PSJS --> ScriptInvoke["Photoshop-supported UXP Script Invocation"]
     ScriptInvoke --> UXPSRuntime["UXP Script Runtime"]
 
-    CCX1 --> Install1["CCD / UPIA"]
-    CCX2 --> Install2["CCD / UPIA"]
+    CCX1 --> Install1["Creative Cloud Desktop"]
+    CCX2 --> Install2["Creative Cloud Desktop"]
 
     Install1 --> Plugin["Installed UXP Plugin"]
     Install2 --> Hybrid["Installed Hybrid Plugin"]

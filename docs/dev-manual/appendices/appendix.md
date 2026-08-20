@@ -12,7 +12,7 @@
 3. UXP Developer Tool 用于 UXP Plugin 的创建、加载、调试和打包。
 4. UXP Plugin 使用 Adobe `manifest.json`；Manifest v5 引入新的插件权限模型和模态对话框 WebView，完整功能要求 Photoshop 23.3 / UXP 6.0 或更高版本。
 5. Photoshop UXP Plugin 以 `.ccx` 形式分发；`.ccx` 是可安装插件包，不是 Script Artifact。
-6. Creative Cloud Desktop / UPIA 负责插件安装与管理；UPIA 提供 install、remove、list 等命令，不负责执行 Plugin Command。
+6. UDT 负责创建 `.ccx`，Creative Cloud Desktop 负责安装；仓库 CLI 不实现 Package 或 Install。
 7. UXP Hybrid Plugin 是 UXP Plugin 与 Native C++ Library 的组合，不是 ExtendScript 与 UXP 的组合。
 8. 对于 `apiVersion: 2` 插件，修改 Photoshop state 的操作需要遵循异步与 `executeAsModal` 边界；相关 state 可包括 Document、UI 和 Preferences。
 
@@ -22,13 +22,13 @@
 |---|---|---|---|---|
 | ExtendScript | ExtendScript / ES3 | `.jsx` | 否 | `DoJavaScript` 接收源码字符串；`DoJavaScriptFile` 接收文件路径 |
 | UXP Script | UXP / V8 | `.psjs` | 否 | Photoshop 支持的 Script 入口；第三方外部 API 暂无已核验证据 |
-| UXP Plugin | UXP / V8 | `.ccx` | 是 | CCD / UPIA 安装，Photoshop 加载后再调用插件命令 |
+| UXP Plugin | UXP / V8 | `.ccx` | 是 | UDT Package、CCD Install，Photoshop 加载后再调用插件命令 |
 | UXP Hybrid Plugin | UXP / V8 + Native C++ | `.ccx` | 是 | 与 UXP Plugin 相同的安装生命周期 |
 
 ## 证据解释边界
 
 - “未检索到外部 `.psjs` API”只描述本次审阅的公开资料覆盖范围，不等同于永久不存在。
-- `IPluginRegistry` 是项目设计抽象，不代表 Adobe 公开了同名 Registry API。
+- 本项目不定义 Plugin Installer 或 Registry 接口。
 - `package.metadata.json` 是项目自定义 Metadata 草案，不是 Adobe Schema。
 - `runtime.manifest` 是项目自定义字段，用于定位构建输入或包内声明的 Adobe Manifest；不应推导为 `.ccx` 外必然存在的 Adobe 文件。
 - 任何“当前支持”“最低版本”结论都应连同来源修订或官方网页复核日期保存。
