@@ -70,6 +70,8 @@ test("create, validate, build, and package an ExtendScript package", async (cont
     const packagedCode = await readFile(distributionEntry, "utf8");
     assert.match(packagedCode, /includeMarker = \"packaged\"/);
     assert.equal(JSON.parse(await readFile(distributionMetadata, "utf8")).runtime.type, "extend_script");
+    await assert.rejects(readFile(join(dirname(distributionEntry), "extend_script.d.ts"), "utf8"));
+    await assert.rejects(readFile(join(dirname(distributionEntry), "photoshop.d.ts"), "utf8"));
 
     await writeFile(entryPath, "const unsupported = true;\n", "utf8");
     const failedPackage = await runPackageCommand([], commandContext);
