@@ -1,0 +1,125 @@
+# 开发
+<!-- BEGIN: auto-generated -->
+
+本页把 README 中的开发生命周期、执行契约和验证要求组织为目标工作流。当前仓库尚未实现 Catalog、Resolver、Executor、Installer、Registry、Schema 或构建工具。
+
+## Capability 优先的开发流程
+
+1. 定义 Capability ID、Arguments、Result、Error Code、Functional Semantics 和 Test Cases。
+2. 选择明确的 Runtime Implementation，不共享 Runtime Code。
+3. 按[配置](../getting-started/configuration.md)创建源码/构建期 Metadata。
+4. 按[工程骨架](engineering-baseline/project-scaffold.md)组织 Runtime Source。
+5. 使用对应[工具链](engineering-baseline/toolchain.md)执行 Build。
+6. 验证 Metadata、Runtime Entry/Manifest、Host、Localization 和 Output Structure。
+7. 执行 Schema、Build、Contract、Photoshop Host 四层测试。
+8. Script 进入 Execute；Plugin 进入 Package、Install、Load。两条生命周期不得混用。
+
+## Build Pipeline
+
+### ExtendScript
+
+```mermaid
+flowchart TD
+    Discover["Discover Packages"]
+    Structure["Validate Structure"]
+    Metadata["Validate package.metadata.json"]
+    Policy["Validate ES3 Policy"]
+    Includes["Resolve .jsxinc"]
+    Bundle["Bundle JSX"]
+    Output["Generate dist"]
+    Verify["Validate Output"]
+
+    Discover --> Structure
+    Structure --> Metadata
+    Metadata --> Policy
+    Policy --> Includes
+    Includes --> Bundle
+    Bundle --> Output
+    Output --> Verify
+```
+
+### UXP Script
+
+```mermaid
+flowchart LR
+    TS["TypeScript / Modern JS"]
+    Check["Type Check"]
+    Bundle["Bundle / Transform"]
+    PSJS[".psjs"]
+    Metadata["package.metadata.json"]
+    Dist["UXP Script Package"]
+
+    TS --> Check --> Bundle --> PSJS
+    PSJS --> Dist
+    Metadata --> Dist
+```
+
+### UXP Plugin
+
+Plugin 源码先构建为 Runtime Files，再由 UXP Developer Tool 创建 `.ccx`。安装由 CCD/UPIA 完成；Install Success 不等于 Plugin Command Executed。
+
+## Script Execution Contract
+
+所有可由外部系统直接执行的 Script 应遵守同一输入输出协议。参与方、调用顺序与序列化返回以[时序图中的 Script Execution Contract](../structures/uml/sequence-diagram.md#script-execution-contract)为权威来源；本页保留协议 JSON。
+
+成功示例（README L1662–L1668）：
+
+```json
+{
+    "success": true,
+    "data": {},
+    "error": null
+}
+```
+
+失败示例（README L1672–L1681）：
+
+```json
+{
+    "success": false,
+    "data": null,
+    "error": {
+        "code": "DOCUMENT_NOT_FOUND",
+        "message": "No active document."
+    }
+}
+```
+
+不同 Script 不得自行定义互不兼容的返回协议。未来 `request.schema.json` 与 `result.schema.json` 必须形式化 Arguments、Result、Error 和 Serialization；在文件实际创建前，上述结构仅是协议草案。
+
+## ExtendScript 外部执行
+
+目标执行链必须明确文本 API 与文件 API：
+
+```text
+External Caller
+    ↓
+Package Catalog resolves runtime.entry
+    ↓
+Script Executor validates Runtime / Host / Entry
+    ↓
+Option A: read .jsx text → DoJavaScript(scriptText)
+Option B: .jsx path → DoJavaScriptFile(filePath)
+    ↓
+ExtendScript Runtime
+    ↓
+Serialized Result
+```
+
+这是 Script Execution，不是 Plugin Installation。不得把 `.psjs` 或 `.ccx` 送入该路径。
+
+## UXP 开发边界
+
+UXP Script 最终 Artifact 是 `.psjs`，不经过 `.ccx`、CCD 或 UPIA。公开文档未提供等价于 ExtendScript Automation/COM 的第三方外部直接执行接口时，`IUxpScriptExecutor` 只能作为预留接口，不得提供伪实现。
+
+UXP 实现必须重新评估 async/await、`executeAsModal`、`batchPlay`、UXP DOM、Permissions 和 Lifecycle，不能逐句机械翻译 ExtendScript 同步 DOM 代码。
+
+## Validation
+
+构建前验证项、Plugin Version 一致性和 Script Entry 存在性以[测试中的构建前验证](../tests/tests.md#构建前验证)为权威来源。
+
+## Testing
+
+Schema、Build、Contract 与 Photoshop Host 四层模型及测试记录要求以[测试](../tests/tests.md#四层测试模型)为权威来源。
+
+<!-- END: auto-generated -->

@@ -1,0 +1,73 @@
+# 工程骨架
+<!-- BEGIN: auto-generated -->
+
+以下是 README L445–L550 定义的**完整目标目录结构**，不是当前文件系统快照。实现时可以按路线图分阶段创建；没有 Native C++ 需求时可暂不创建 `uxp/hybrid/`。
+
+## 完整目标仓库树
+
+完整目标树及各目录职责以[目录结构](../../structures/directory-structure.md#目录结构)为权威来源。本页不保留目录树副本。
+
+根级 `src/` 的职责仍需在工程实现前确定：它只能在明确承载跨 Runtime Contract/Capability 源文件时创建，否则不应留下无职责目录。
+
+## Automation Package 最小结构
+
+### ExtendScript
+
+```text
+<package_name>/
+├─ <package_name>.jsx
+└─ package.metadata.json
+```
+
+### UXP Script
+
+```text
+<package_name>/
+├─ <package_name>.psjs
+└─ package.metadata.json
+```
+
+UXP Script 不需要 UXP Plugin `manifest.json`。
+
+### UXP Plugin Source
+
+```text
+<plugin_name>/
+├─ package.metadata.json
+├─ manifest.json
+├─ package.json
+├─ tsconfig.json
+└─ src/
+```
+
+### UXP Plugin Distribution
+
+```text
+<plugin_name>/
+├─ <plugin_name>.ccx
+└─ package.metadata.json
+```
+
+```text
+.ccx
+    = Adobe Install Artifact
+
+package.metadata.json
+    = Automation Framework Sidecar Metadata
+```
+
+外部 Package Manager 不应通过解包 `.ccx` 才能获取本项目基础 Metadata。
+
+## ExtendScript 源码与自包含产物
+
+ExtendScript 的 `_shared`、Group Shared、Package `lib` 分层和自包含产物规则见[代码组织](../../code-guidelines/code-organization.md#extendscript-组织)；构建流程见[开发](../development.md#extendscript)。
+
+## UXP Script 产物
+
+UXP Script 的源码组织、构建结果及“不经过 `.ccx`/CCD/UPIA”的规则见[开发](../development.md#uxp-script)。
+
+## 四类正式 Artifact 结构
+
+四类 `dist/` 布局、Artifact 与 Sidecar 的权威定义见[离线发行模型](../../deploy/offline-distribution-model.md#dist-的职责)。本页仅保留源码 Package 的最小骨架。
+
+<!-- END: auto-generated -->
