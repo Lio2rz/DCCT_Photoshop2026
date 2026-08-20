@@ -159,6 +159,9 @@ node_modules/
 .pnpm-store/
 .cache/
 dist/
+extend_script/build/
+extend_script/dist/
+extend_script/.tmp-*/
 *.tsbuildinfo
 coverage/
 
