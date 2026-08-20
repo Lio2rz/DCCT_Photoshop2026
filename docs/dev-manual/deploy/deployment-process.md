@@ -56,7 +56,7 @@ Plugin Command Executed
 
 UPIA 返回安装结果；Install 只建立 Installed Plugin 状态。Photoshop Load 是后续独立阶段，Load 完成后才进入 UXP Runtime；任何 Plugin Command Execute 又是独立操作。`IPluginRegistry` 只是项目抽象，不代表 Adobe 公开了对应 Registry API。
 
-前向兼容和 Runtime 切换限制由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extendscript-to-uxp-migration.md)维护。
+前向兼容和 Runtime 切换限制由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)维护。
 
 <!-- README source: L1458-L1486, L1999-L2067 -->
 <!-- END: auto-generated -->

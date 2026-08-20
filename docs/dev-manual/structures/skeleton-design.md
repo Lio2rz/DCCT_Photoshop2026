@@ -5,7 +5,7 @@
 
 > **Monorepo + Runtime Boundary + Unified Package Metadata**
 
-开发技术基线是 Node.js 24 LTS、pnpm Workspace 与 TypeScript。`src/`、`extendscript/` 与 `uxp/` 保持为仓库根级目录；各 Runtime 的源码和 `dist/` 位置以[目录结构](directory-structure.md)为唯一依据。
+开发技术基线是 Node.js 24 LTS、pnpm Workspace 与 TypeScript。`src/`、`extend_script/` 与 `uxp/` 保持为仓库根级目录；各 Runtime 的源码和 `dist/` 位置以[目录结构](directory-structure.md)为唯一依据。
 
 ## 设计决定
 

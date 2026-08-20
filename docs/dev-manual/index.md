@@ -22,7 +22,7 @@
 
 Capability、Package Metadata、协议和测试语义在仓库级统一；不同 Runtime 的源码、构建、执行与安装生命周期保持隔离。
 
-开发与构建环境统一采用 Node.js 24 LTS、pnpm Workspace 与 TypeScript。`src/`、`extendscript/`、`uxp/` 保持为仓库根级目录；ExtendScript Runtime 源码位于 `extendscript/src/`，类型声明位于 `extendscript/typings/*.d.ts`，UXP 源码位于 `uxp/` 各子项目自己的 `src/`。所有源码和开发工具都不进入最终交付物。
+开发与构建环境统一采用 Node.js 24 LTS、pnpm Workspace 与 TypeScript。`src/`、`extend_script/`、`uxp/` 保持为仓库根级目录；ExtendScript Runtime 源码位于 `extend_script/src/`，类型声明位于 `extend_script/typings/*.d.ts`，UXP 源码位于 `uxp/` 各子项目自己的 `src/`。所有源码和开发工具都不进入最终交付物。
 
 ## 阅读入口
 

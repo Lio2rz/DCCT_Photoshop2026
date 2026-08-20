@@ -27,7 +27,7 @@ photoshop/
 │
 ├─ src/
 │
-├─ extendscript/
+├─ extend_script/
 │  ├─ README.md
 │  │
 │  ├─ src/
@@ -54,7 +54,7 @@ photoshop/
 │  │  └─ ...
 │  │
 │  ├─ typings/
-│  │  ├─ extendscript.d.ts
+│  │  ├─ extend_script.d.ts
 │  │  └─ photoshop.d.ts
 │  │
 │  ├─ tools/
@@ -119,7 +119,7 @@ photoshop/
 - `docs/`：开发手册与其他项目文档。
 - `schemas/`：目标 `package.metadata.json` 及请求、结果 Contract Schema；当前 README 只给出草案，不能据此宣称 Schema 已实现。
 - `tools/`：目标仓库级构建与校验入口。
-- `extendscript/`：ES3 源码、类型提示、工具、测试和 `.jsx` 输出。
+- `extend_script/`：ES3 源码、类型提示、工具、测试和 `.jsx` 输出。
 - `uxp/scripts/`：UXP Script 源码、测试与 `.psjs` 输出。
 - `uxp/plugins/`：UXP Plugin 的 Adobe Manifest、Node / TypeScript 工具链、Runtime Files 与 `.ccx` 输出。
 - `uxp/hybrid/`：UXP 与 Native C++ 的 Hybrid Plugin；只有出现 Native 需求时才计划创建。

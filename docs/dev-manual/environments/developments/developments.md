@@ -25,18 +25,18 @@ pnpm install --frozen-lockfile
 
 | 路径 | 内容 | 构建结果 |
 | --- | --- | --- |
-| `extendscript/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `extendscript/dist/` 下的自包含 `.jsx` 与 Sidecar Metadata |
+| `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `extend_script/dist/` 下的自包含 `.jsx` 与 Sidecar Metadata |
 | `uxp/scripts/src/` | TypeScript UXP Script 源码与 Metadata | `uxp/scripts/dist/` 下的 `.psjs` 与 Sidecar Metadata |
 | `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | 同一 Plugin 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
 | `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | 同一 Hybrid 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
 
-`src/`、`extendscript/` 与 `uxp/` 均为仓库根级目录。不得把两个 Runtime 目录移入 `src/`，不得把 Runtime-local `dist/` 改成根级统一输出。详见[目录结构](../../structures/directory-structure.md)。
+`src/`、`extend_script/` 与 `uxp/` 均为仓库根级目录。不得把两个 Runtime 目录移入 `src/`，不得把 Runtime-local `dist/` 改成根级统一输出。详见[目录结构](../../structures/directory-structure.md)。
 
 ## ExtendScript 开发循环
 
-1. 在 `extendscript/src/` 编写 ES3 兼容 `.jsx` / `.jsxinc`。
-2. 从 `extendscript/typings/*.d.ts` 加载项目维护的 ExtendScript、Photoshop DOM 与项目契约类型。
-3. 对 TypeScript 能解析的 `.jsx` 使用 `allowJs + checkJs + noEmit`；由目标 Builder 为 `.jsxinc` 生成临时检查投影或先解析 Include 后检查，临时文件不得写入 `extendscript/src/`。
+1. 在 `extend_script/src/` 编写 ES3 兼容 `.jsx` / `.jsxinc`。
+2. 从 `extend_script/typings/*.d.ts` 加载项目维护的 ExtendScript、Photoshop DOM 与项目契约类型。
+3. 对 TypeScript 能解析的 `.jsx` 使用 `allowJs + checkJs + noEmit`；由目标 Builder 为 `.jsxinc` 生成临时检查投影或先解析 Include 后检查，临时文件不得写入 `extend_script/src/`。
 4. 运行独立 ES3 Policy Check。类型检查不能证明语法和 API 在 ExtendScript Runtime 中可用。
 5. 解析 `.jsxinc`、构建自包含 `.jsx`，再在明确版本的 Photoshop 中进行 Host Test。
 

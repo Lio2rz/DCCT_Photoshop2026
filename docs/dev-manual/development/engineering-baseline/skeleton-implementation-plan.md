@@ -39,10 +39,10 @@ tools/
 
 ## 阶段三：稳定 ExtendScript 路径
 
-1. 建立根级 `extendscript/`，在 `extendscript/src/` 维护 ES3 源码与 `.jsxinc` 共享模块，在 `extendscript/typings/` 维护 `.d.ts`，并保留独立工具、测试和输出目录。
+1. 建立根级 `extend_script/`，在 `extend_script/src/` 维护 ES3 源码与 `.jsxinc` 共享模块，在 `extend_script/typings/` 维护 `.d.ts`，并保留独立工具、测试和输出目录。
 2. 建立 `checkJs + noEmit` 检查配置和 `.jsxinc` 临时检查投影，同时独立校验 ES3 Policy。
 3. 解析并打包 `.jsxinc`。
-4. 在 `extendscript/dist/` 生成 Self-contained `.jsx` 与 Sidecar Metadata，排除 `.d.ts`、`extendscript/src/` 和开发工具。
+4. 在 `extend_script/dist/` 生成 Self-contained `.jsx` 与 Sidecar Metadata，排除 `.d.ts`、`extend_script/src/` 和开发工具。
 5. 实现经校验的外部执行通道，并明确 `DoJavaScript` 与 `DoJavaScriptFile` 的输入差异。
 6. 对请求、结果、错误和序列化执行 Contract Test 与 Photoshop Host Test。
 

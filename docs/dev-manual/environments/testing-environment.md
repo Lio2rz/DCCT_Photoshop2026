@@ -16,9 +16,9 @@
 
 ## ExtendScript 检查
 
-- TypeScript 使用 `allowJs + checkJs + noEmit` 读取 `extendscript/typings/*.d.ts`，但只把结果视为类型层信号。
+- TypeScript 使用 `allowJs + checkJs + noEmit` 读取 `extend_script/typings/*.d.ts`，但只把结果视为类型层信号。
 - 独立 ES3 Policy Check 拒绝现代语法和未允许的 Runtime API。
-- Builder 验证 `.jsxinc` 可解析、最终 `.jsx` 自包含，并确保临时检查投影位于 `extendscript/src/` 之外。
+- Builder 验证 `.jsxinc` 可解析、最终 `.jsx` 自包含，并确保临时检查投影位于 `extend_script/src/` 之外。
 - Artifact 扫描确保没有 `.d.ts`、TypeScript 配置、Node Module、源 Include 路径或测试文件。
 - 真实 Photoshop Host Test 验证脚本结果、错误、序列化和非交互行为。
 

@@ -7,7 +7,7 @@
 
 | Runtime | 生产输入 | 不属于生产输入 |
 | --- | --- | --- |
-| ExtendScript | `extendscript/dist/` 中的自包含 `.jsx` 与外置 `package.metadata.json` | `extendscript/src/`、`extendscript/typings/*.d.ts`、构建器 |
+| ExtendScript | `extend_script/dist/` 中的自包含 `.jsx` 与外置 `package.metadata.json` | `extend_script/src/`、`extend_script/typings/*.d.ts`、构建器 |
 | UXP Script | `.psjs` 与外置 `package.metadata.json` | `.ts`、TypeScript 配置、Bundler 配置 |
 | UXP Plugin | `.ccx` 与项目 Sidecar `package.metadata.json` | Plugin `src/`、测试、Node Modules、UDT 项目配置 |
 | UXP Hybrid Plugin | `.ccx` 与项目 Sidecar `package.metadata.json` | UXP/Native 源码、编译器和 SDK 工作区 |

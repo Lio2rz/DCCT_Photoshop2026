@@ -5,11 +5,11 @@
 
 ## 开发技术基线
 
-- `src/`、`extendscript/` 与 `uxp/` 保持为仓库根级目录；不得把两个 Runtime 目录移入 `src/`。
+- `src/`、`extend_script/` 与 `uxp/` 保持为仓库根级目录；不得把两个 Runtime 目录移入 `src/`。
 - Node.js 24 LTS 运行仓库级 Build、Validate、Test 与 Package 工具。
 - pnpm Workspace 管理 Monorepo 依赖、脚本与单一 Lockfile。
 - TypeScript 用于 UXP 源码与 Node 工具；ExtendScript 保持原生 ES3 `.jsx` / `.jsxinc`，只借助 TypeScript Language Service 和 `typings/*.d.ts` 做 `noEmit` 静态检查。
-- Distribution Output 保持 Runtime-local：`extendscript/dist/`、`uxp/scripts/dist/` 以及各 Plugin/Hybrid 项目自己的 `dist/`；不得合并为根级 `dist/`。
+- Distribution Output 保持 Runtime-local：`extend_script/dist/`、`uxp/scripts/dist/` 以及各 Plugin/Hybrid 项目自己的 `dist/`；不得合并为根级 `dist/`。
 - Node.js、pnpm 与 TypeScript 是主要工程基线；权威目录树中的 `.py` 工具入口不在本轮重命名，其实现职责需单独确认，且任何构建工具都不得成为 Runtime 依赖。
 
 这些目录和配置目前仍是目标设计。环境分层见[环境](../../environments/environment.md)，完整工具职责见[工具链](toolchain.md)。
@@ -78,7 +78,7 @@ Build、Package、Install、Execute 与 Load 的权威流程和 Domain Operation
 
 ## 发行基线
 
-- Runtime Source of Truth 分别位于 `extendscript/src/`、`uxp/scripts/src/` 和各 Plugin/Hybrid 项目的 `src/`；正式输出位于对应 Runtime 子树的 `dist/`。
+- Runtime Source of Truth 分别位于 `extend_script/src/`、`uxp/scripts/src/` 和各 Plugin/Hybrid 项目的 `src/`；正式输出位于对应 Runtime 子树的 `dist/`。
 - `.jsx` 与 `.psjs` Package 配有外置 `package.metadata.json`。
 - `.ccx` 是 Adobe Plugin Install Artifact；本项目的 `package.metadata.json` 作为外置 Sidecar。
 - Script 最终应尽可能 Self-contained。

@@ -7,7 +7,7 @@
 
 ExtendScript 与 UXP 必须使用独立源码目录、Photoshop API 实现、模块系统、异步模型、文件 API、UI 代码、执行机制和 Build Pipeline。迁移时共享 Contract，不直接共享 Runtime Code。
 
-可共享与不得共享的完整清单以[ExtendScript 到 UXP 的迁移原则](../best-practices/development-practices/extendscript-to-uxp-migration.md#extendscript-到-uxp-的迁移原则)为权威来源。
+可共享与不得共享的完整清单以[ExtendScript 到 UXP 的迁移原则](../best-practices/development-practices/extend_script-to-uxp-migration.md#extend_script-到-uxp-的迁移原则)为权威来源。
 
 ## ExtendScript ES3 策略
 

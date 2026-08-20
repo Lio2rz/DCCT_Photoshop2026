@@ -9,7 +9,7 @@
 
 ### ExtendScript 与 UXP JavaScript
 
-- `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extendscript-devs/index.md#L27-L36`
+- `uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extend_script-devs/index.md#L27-L36`
   - ExtendScript 使用 ES3。
   - UXP 使用支持 ES6 的 V8 JavaScript 引擎。
   - Adobe 同时提醒并非所有更新特性都在 UXP 中使用或受支持。

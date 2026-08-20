@@ -19,14 +19,14 @@
 ```mermaid
 flowchart LR
     VS["VS Code"]
-    Typings["extendscript/typings/*.d.ts"]
+    Typings["extend_script/typings/*.d.ts"]
     Debugger["ExtendScript Debugger"]
-    Source["extendscript/src: Native ES3 JSX / JSXINC"]
+    Source["extend_script/src: Native ES3 JSX / JSXINC"]
     Projection["Temporary JS Check Projection"]
     TypeCheck["TypeScript checkJs + noEmit"]
     ES3Guard["ES3 Policy Check"]
     Node["Node Builder"]
-    Dist["extendscript/dist"]
+    Dist["extend_script/dist"]
     Photoshop["Photoshop"]
 
     Typings --> VS
@@ -132,6 +132,6 @@ UXP Developer Tool Package
 - TypeScript 的 `allowJs` 与 `checkJs` 可以检查 JavaScript，`noEmit` 用于禁止产生输出：[allowJs](https://www.typescriptlang.org/tsconfig/allowJs.html)、[checkJs](https://www.typescriptlang.org/tsconfig/checkJs.html)、[noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html)。
 - `target: ES3` 在 TypeScript 5.5 中已不再生效：[TypeScript 5.5](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html#disabling-features-deprecated-in-typescript-50)。
 - Adobe 的 UXP 示例展示了 TypeScript、webpack、`@types/photoshop` 和 `src/index.ts` 到 `dist/index.js` 的流程：`uxp-photoshop-plugin-samples@1928d832d9351627a319de6e341e3cfad0ef9ced:typescript-webpack-sample/README.md#L3-L33`。
-- Adobe 文档说明 ExtendScript 使用 ES3，而 UXP 使用支持 ES6 的 V8：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extendscript-devs/index.md#L27-L36`。
+- Adobe 文档说明 ExtendScript 使用 ES3，而 UXP 使用支持 ES6 的 V8：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extend_script-devs/index.md#L27-L36`。
 
 <!-- END: auto-generated -->

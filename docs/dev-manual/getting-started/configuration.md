@@ -66,7 +66,7 @@ Sidecar Metadata 计划描述：
     "id": "photoshop.document.create",
     "version": "1.0.0",
     "runtime": {
-        "type": "extendscript",
+        "type": "extend_script",
         "entry": "create.jsx"
     },
     "host": {
@@ -203,7 +203,7 @@ Capability ID 的命名格式与示例以[命名规范](../code-guidelines/namin
 允许值：
 
 ```text
-extendscript
+extend_script
 uxp-script
 uxp-plugin
 uxp-hybrid
@@ -216,7 +216,7 @@ uxp-hybrid
 ```json
 {
     "runtime": {
-        "type": "extendscript",
+        "type": "extend_script",
         "entry": "create.jsx"
     }
 }

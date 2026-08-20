@@ -7,7 +7,7 @@
 
 完整目标树及各目录职责以[目录结构](../../structures/directory-structure.md#目录结构)为权威来源。本页不保留目录树副本。
 
-`src/`、`extendscript/` 与 `uxp/` 均保持为仓库根级目录。不得把两个 Runtime 目录移动到 `src/` 下，也不得把各 Runtime 的 `dist/` 合并成根级 `dist/`；完整位置以[目录结构](../../structures/directory-structure.md#目录结构)为唯一依据。
+`src/`、`extend_script/` 与 `uxp/` 均保持为仓库根级目录。不得把两个 Runtime 目录移动到 `src/` 下，也不得把各 Runtime 的 `dist/` 合并成根级 `dist/`；完整位置以[目录结构](../../structures/directory-structure.md#目录结构)为唯一依据。
 
 ## Automation Package 最小结构
 
@@ -60,7 +60,7 @@ package.metadata.json
 
 ## ExtendScript 源码与自包含产物
 
-ExtendScript 的 `_shared`、Group Shared、Package `lib` 分层和自包含产物规则见[代码组织](../../code-guidelines/code-organization.md#extendscript-组织)；构建流程见[开发](../development.md#extendscript)。
+ExtendScript 的 `_shared`、Group Shared、Package `lib` 分层和自包含产物规则见[代码组织](../../code-guidelines/code-organization.md#extend_script-组织)；构建流程见[开发](../development.md#extend_script)。
 
 ## UXP Script 产物
 

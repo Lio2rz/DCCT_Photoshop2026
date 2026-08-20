@@ -22,7 +22,7 @@ Capability 层定义“做什么”；Runtime Implementation 定义“如何在�
 开发源码允许三层共享：仓库 Runtime 级 `_shared`、Group 级 `_shared`、Package 私有 `lib`。
 
 ```text
-extendscript/src/
+extend_script/src/
 ├─ _shared/
 │  ├─ core/
 │  │  ├─ result.jsxinc
@@ -68,7 +68,7 @@ uxp/hybrid/<plugin_name>/src/
 
 ```text
 ExtendScript Source of Truth
-    = extendscript/src/
+    = extend_script/src/
 
 UXP Script Source of Truth
     = uxp/scripts/src/

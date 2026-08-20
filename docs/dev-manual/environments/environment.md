@@ -16,12 +16,12 @@
 - 仓库级开发与构建工具统一采用 Node.js 24 LTS。
 - Monorepo 依赖和脚本统一由 pnpm Workspace 管理。
 - UXP 源码和 Node 工具使用 TypeScript。
-- ExtendScript 源码保持原生 ES3 `.jsx` / `.jsxinc`；`extendscript/typings/*.d.ts` 只参与开发期类型信息和静态检查，不生成 Runtime Code。
+- ExtendScript 源码保持原生 ES3 `.jsx` / `.jsxinc`；`extend_script/typings/*.d.ts` 只参与开发期类型信息和静态检查，不生成 Runtime Code。
 - Node.js、pnpm 与 TypeScript 是主要开发基线；权威目录树中既有的 `.py` 工具入口名称保持不变，其实现职责作为独立待确认项处理。
 
 ## 源码与产物边界
 
-`src/`、`extendscript/` 与 `uxp/` 的根级定位是工程不变量。ExtendScript、UXP Script、UXP Plugin 和 Hybrid Plugin 分别使用[目录结构](../structures/directory-structure.md)规定的 `src/`、`build/` 与 `dist/`；不得把 Runtime 目录移入根 `src/`，也不得新增根级 `dist/`。交付过程不得携带任何源码目录、测试、Lockfile、TypeScript 配置、构建工具或声明文件。
+`src/`、`extend_script/` 与 `uxp/` 的根级定位是工程不变量。ExtendScript、UXP Script、UXP Plugin 和 Hybrid Plugin 分别使用[目录结构](../structures/directory-structure.md)规定的 `src/`、`build/` 与 `dist/`；不得把 Runtime 目录移入根 `src/`，也不得新增根级 `dist/`。交付过程不得携带任何源码目录、测试、Lockfile、TypeScript 配置、构建工具或声明文件。
 
 完整目录见[目录结构](../structures/directory-structure.md)，版本与 Host 前提见[系统要求](../getting-started/system-requirements.md)，工具职责见[工具链](../development/engineering-baseline/toolchain.md)。
 

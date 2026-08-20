@@ -35,7 +35,7 @@
 
 ## 主要证据
 
-- ES3 与 V8：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extendscript-devs/index.md#L27-L36`
+- ES3 与 V8：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/uxp-for-you/uxp-for-extend_script-devs/index.md#L27-L36`
 - `.psjs` 与 Photoshop 23.5：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/ps-reference/media/uxpscripting.md#L4-L14`
 - UDT 脚本调试：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/scripting/getting-started/index.md#L18-L24`
 - UDT 插件工具：`uxp-photoshop@6edd63fc0565f6a807d89a98adec761fac9996aa:src/pages/guides/devtool/index.md#L4-L4`

@@ -4,7 +4,7 @@
 
 This repository is in the design stage. The maintained content is currently under `docs/dev-manual/` and
 `docs/user-manual/`, with each manual organized by its `SUMMARY.md`. The root `src/` and `tests/` directories
-contain no tracked implementation or tests. Planned runtime roots are `extendscript/` and `uxp/`; do not move
+contain no tracked implementation or tests. Planned runtime roots are `extend_script/` and `uxp/`; do not move
 either beneath `src/`.
 
 Keep runtime artifacts distinct: ExtendScript uses `.jsx` entry files and `.jsxinc` includes, UXP scripts use

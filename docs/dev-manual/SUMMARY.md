@@ -73,7 +73,7 @@
     - [安全性](maintenances/security.md)
 - [最佳实践](best-practices/best-practices.md)
     - [开发实践](best-practices/development-practices/development-practices.md)
-        - [ExtendScript 到 UXP 的迁移](best-practices/development-practices/extendscript-to-uxp-migration.md)
+        - [ExtendScript 到 UXP 的迁移](best-practices/development-practices/extend_script-to-uxp-migration.md)
     - [性能优化](best-practices/performance-optimization.md)
     - [调试技巧](best-practices/debugging-tips.md)
     - [安全实践](best-practices/security.md)

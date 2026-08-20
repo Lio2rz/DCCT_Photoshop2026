@@ -51,6 +51,6 @@ README 没有提供以下项目管理信息，不能由文档生成过程推断�
 
 - [骨架设计](../structures/skeleton-design.md)
 - [骨架实现计划](../development/engineering-baseline/skeleton-implementation-plan.md)
-- [ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extendscript-to-uxp-migration.md)
+- [ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)
 
 <!-- END: auto-generated -->

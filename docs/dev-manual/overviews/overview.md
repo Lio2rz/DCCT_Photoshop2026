@@ -34,7 +34,7 @@
 - 完整目标目录见[目录结构](../structures/directory-structure.md)。
 - 生命周期图见[部署图](../structures/uml/deployment-diagram.md)。
 - Metadata 草案见[配置](../getting-started/configuration.md)。
-- 迁移边界见[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extendscript-to-uxp-migration.md)。
+- 迁移边界见[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)。
 - 原文事实、修订和去向见[审计](../audits/audits.md)。
 
 <!-- END: auto-generated -->

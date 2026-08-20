@@ -1,7 +1,7 @@
 # 全局环境配置
 <!-- BEGIN: auto-generated -->
 
-本页规定目标 Monorepo 的全局配置职责。所列文件当前尚未创建；创建时必须保持根级 `src/`、`extendscript/`、`uxp/` 及各 Runtime-local `dist/` 的结构定位，不得把文档中的目标配置描述成已经可用。
+本页规定目标 Monorepo 的全局配置职责。所列文件当前尚未创建；创建时必须保持根级 `src/`、`extend_script/`、`uxp/` 及各 Runtime-local `dist/` 的结构定位，不得把文档中的目标配置描述成已经可用。
 
 ## 目标配置文件
 
@@ -17,7 +17,7 @@
 
 ## ExtendScript Typings 规则
 
-`extendscript/typings/*.d.ts` 是项目维护的 Ambient Declaration 集合，可以按职责拆分为 ExtendScript 全局对象、Photoshop ExtendScript DOM 和项目 Contract。当前权威树已固定 `extendscript.d.ts` 与 `photoshop.d.ts` 两个目标文件；增加其他声明文件前应先更新[目录结构](../../structures/directory-structure.md)。所有声明必须遵循以下规则：
+`extend_script/typings/*.d.ts` 是项目维护的 Ambient Declaration 集合，可以按职责拆分为 ExtendScript 全局对象、Photoshop ExtendScript DOM 和项目 Contract。当前权威树已固定 `extend_script.d.ts` 与 `photoshop.d.ts` 两个目标文件；增加其他声明文件前应先更新[目录结构](../../structures/directory-structure.md)。所有声明必须遵循以下规则：
 
 - 只描述实际要使用且有 Adobe 资料或 Host Test 依据的 API。
 - Adobe API 声明保留来源和适用 Photoshop 版本；项目 Contract 明确标记为项目定义。
@@ -25,14 +25,14 @@
 - 不在 `.d.ts` 中加入 Polyfill、可执行初始化逻辑或构建副作用。
 - 不将 `.d.ts` 拼接到 `.jsx`、复制到 `dist/` 或列为 Runtime 依赖。
 
-`.jsxinc` 不是 TypeScript 的标准 JavaScript 扩展名。目标 Builder 必须在可清理的临时目录生成检查投影，或在 Include Resolution 后检查合并结果；不能为了迎合检查器而改变 `extendscript/src/` 的源码扩展名和目录语义。
+`.jsxinc` 不是 TypeScript 的标准 JavaScript 扩展名。目标 Builder 必须在可清理的临时目录生成检查投影，或在 Include Resolution 后检查合并结果；不能为了迎合检查器而改变 `extend_script/src/` 的源码扩展名和目录语义。
 
 ## 配置隔离
 
 - Node 工具、ExtendScript Check、UXP Script、UXP Plugin 与 Hybrid JS 层使用独立 TypeScript 配置入口。
 - 类型可见性按 Runtime 收窄；Node 类型不得泄漏到 Photoshop Runtime Source。
 - UXP 的 `@types/photoshop` 不得用于伪装 ExtendScript DOM，ExtendScript 声明也不得用于 UXP。
-- 构建缓存和临时检查投影写入 Runtime 自己的可清理 Build/Staging 位置；不得污染 `extendscript/src/`、`uxp/**/src/` 或根 `src/`。
+- 构建缓存和临时检查投影写入 Runtime 自己的可清理 Build/Staging 位置；不得污染 `extend_script/src/`、`uxp/**/src/` 或根 `src/`。
 - 不依赖未声明的全局环境变量。未来若引入配置项，必须同时记录名称、用途、默认值、敏感性和适用环境。
 
 ## 安装与 CI 约束

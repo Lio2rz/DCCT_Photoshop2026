@@ -83,7 +83,7 @@ Lifecycle
 
 并非所有异步调用都需要 modal scope；判断依据是该操作是否会修改 Photoshop state，以及目标插件的 `apiVersion`。
 
-迁移契约与 Runtime Code 的边界由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extendscript-to-uxp-migration.md)维护。
+迁移契约与 Runtime Code 的边界由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)维护。
 
 <!-- README source: L330-L369, L1721-L1750 -->
 <!-- END: auto-generated -->

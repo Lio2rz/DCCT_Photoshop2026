@@ -32,6 +32,6 @@ flowchart TD
 > 不进行 ExtendScript 到 UXP Script 的透明 Runtime 自动切换。
 
 Resolver 的输入和目标职责见[模块划分](../module-division.md)，
-迁移策略见[ExtendScript 到 UXP 的迁移](../../best-practices/development-practices/extendscript-to-uxp-migration.md)。
+迁移策略见[ExtendScript 到 UXP 的迁移](../../best-practices/development-practices/extend_script-to-uxp-migration.md)。
 
 <!-- END: auto-generated -->

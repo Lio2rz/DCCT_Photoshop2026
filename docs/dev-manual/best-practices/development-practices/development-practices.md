@@ -12,7 +12,7 @@
 - 目标源码树、自包含 ExtendScript 产物和四类 Artifact 结构见[工程骨架](../../development/engineering-baseline/project-scaffold.md)。
 - `interactive`、Runtime Entry、Manifest 与兼容性字段见[配置](../../getting-started/configuration.md)。
 - ExtendScript Execute Pipeline 与 Script Execution Contract 的时序见[时序图](../../structures/uml/sequence-diagram.md)。
-- ExtendScript → UXP 的 Contract 复用、Forward Compatibility 和 Runtime 切换约束见[ExtendScript 到 UXP 的迁移](extendscript-to-uxp-migration.md)。
+- ExtendScript → UXP 的 Contract 复用、Forward Compatibility 和 Runtime 切换约束见[ExtendScript 到 UXP 的迁移](extend_script-to-uxp-migration.md)。
 
 ## Capability 优先的实现顺序
 
