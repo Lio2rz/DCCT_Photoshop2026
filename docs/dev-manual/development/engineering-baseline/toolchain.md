@@ -44,7 +44,7 @@ flowchart LR
 | Tool | 职责 |
 | --- | --- |
 | VS Code | 编辑 |
-| `typings/*.d.ts` | 项目维护的 ExtendScript、Photoshop DOM 与契约声明；只提供 IDE 和静态检查信息 |
+| `typings/*.d.ts` | 已实现的 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 声明；只提供 IDE 和静态检查信息 |
 | ExtendScript Debugger | Photoshop Host 调试；采用前需验证具体扩展和目标版本 |
 | TypeScript | 以 `allowJs`、`checkJs`、`noEmit` 检查 `.jsx` 和 `.jsxinc` 的临时投影；不生成 ES3 |
 | Node.js + pnpm | 已实现的 Create / Validate / Build / Package / Test |
@@ -64,7 +64,8 @@ src/
 
 ExtendScript Build Tool 已实现 Discover Packages、Validate Structure、Validate Metadata、Validate ES3 Policy、
 Resolve `.jsxinc`、Bundle JSX 和 Generate `build/`。独立 Package 命令会重新执行校验与构建，再事务式生成
-`dist/` 下的自包含 JSX 与 Sidecar Metadata。当前 TypeScript `checkJs` 临时投影与 Photoshop Host Test 仍待实现。
+`dist/` 下的自包含 JSX 与 Sidecar Metadata。隔离的 Typings 配置与编译型 Fixtures 已实现；原始源码的
+TypeScript `checkJs` 临时投影与 Photoshop Host Test 仍待实现。
 
 ## UXP Script Toolchain
 

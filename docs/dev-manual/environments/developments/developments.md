@@ -21,6 +21,7 @@ pnpm --version
 pnpm install --frozen-lockfile
 pnpm check:workspace
 pnpm check:types
+pnpm check:types:extendscript
 pnpm test
 pnpm validate:extendscript
 pnpm build:extendscript
@@ -44,8 +45,10 @@ pnpm package:extendscript
 ## ExtendScript 开发循环
 
 1. 在 `extend_script/src/` 编写 ES3 兼容 `.jsx` / `.jsxinc`。
-2. 从 `extend_script/typings/*.d.ts` 加载项目维护的 ExtendScript、Photoshop DOM 与项目契约类型。
-3. 对 TypeScript 能解析的 `.jsx` 使用 `allowJs + checkJs + noEmit`；由目标 Builder 为 `.jsxinc` 生成临时检查投影或先解析 Include 后检查，临时文件不得写入 `extend_script/src/`。
+2. 从 `extend_script/typings/extend_script.d.ts` 与 `photoshop.d.ts` 加载项目维护的 Runtime 和 Photoshop 2020
+   常用 DOM 类型；项目 Contract 类型尚未实现。
+3. `pnpm check:types:extendscript` 当前验证 Ambient Declarations 与编译型 Fixtures。目标 Builder 后续必须为
+   含预处理指令的 `.jsx` / `.jsxinc` 生成临时检查投影或在 Include Resolution 后检查，且不得写入源码目录。
 4. 运行独立 ES3 Policy Check。类型检查不能证明语法和 API 在 ExtendScript Runtime 中可用。
 5. 解析 `.jsxinc` 并在 `extend_script/build/` 构建自包含 `.jsx`。
 6. 运行 Package 命令重新校验和构建，并向 `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。

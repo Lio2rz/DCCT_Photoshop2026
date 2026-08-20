@@ -16,7 +16,8 @@ The private pnpm workspace, ExtendScript CLI, Metadata Schema, and automated tes
 
 - `pnpm install --frozen-lockfile` — restore the pinned workspace dependencies.
 - `pnpm check:workspace` — verify that TypeScript can resolve the shared base configuration.
-- `pnpm check:types` — type-check the TypeScript CLI and tests without emitting JavaScript.
+- `pnpm check:types` — type-check the Node CLI and ExtendScript ambient declarations without emitting JavaScript.
+- `pnpm check:types:extendscript` — check the isolated ExtendScript typings and compile-time fixtures.
 - `pnpm test` — run the Node test suite without worker-process isolation.
 - `pnpm validate:extendscript` — validate all discovered ExtendScript packages.
 - `pnpm build:extendscript` — generate self-contained JSX under `extend_script/build/`.
@@ -42,9 +43,10 @@ YAML use two spaces. Documentation paths use lowercase kebab-case. Runtime group
 
 ## Testing and Contribution Workflow
 
-The Node suite currently covers ExtendScript Schema, command, validation, build, and packaging behavior. Contract and
-Photoshop Host tests remain unimplemented. Any Photoshop compatibility claim must identify the host version and include
-reproducible validation evidence; host testing cannot be replaced by type checking or an offline build.
+The Node suite currently covers ExtendScript Schema, command, validation, build, packaging, and typings artifact
+boundaries. Compile-time fixtures cover the development-only ExtendScript and Photoshop ambient declarations. Contract
+and Photoshop Host tests remain unimplemented. Any Photoshop compatibility claim must identify the host version and
+include reproducible validation evidence; host testing cannot be replaced by type checking or an offline build.
 
 Write short, imperative commit subjects consistent with history, such as `add`, `fix`, or `update`. Pull requests
 should stay focused, explain the change, link relevant issues, and list validation performed. Include screenshots

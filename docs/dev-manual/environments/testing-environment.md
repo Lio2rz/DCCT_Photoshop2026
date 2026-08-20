@@ -20,7 +20,9 @@ Photoshop Host Test 与已验证兼容矩阵仍未建立。
 
 - 独立 ES3 Policy Check 已实现，拒绝现代语法和高置信度的未允许 Runtime API。
 - Builder 已验证 `.jsxinc` 可解析且最终 `.jsx` 自包含；Packager 只写入 JSX 与 Sidecar Metadata。
-- TypeScript `allowJs + checkJs + noEmit`、`extend_script/typings/*.d.ts` 与临时检查投影仍待实现。
+- `extend_script/typings/*.d.ts`、隔离的 `noEmit` 配置和编译型 Fixtures 已实现；Fixtures 同时验证 Node、
+  Browser、UXP 与未纳入子系统的类型不会泄漏。
+- 原始 `.jsx` / `.jsxinc` 的 TypeScript 临时检查投影仍待实现；当前 Typings 检查不能替代该投影。
 - 真实 Photoshop Host Test 验证脚本结果、错误、序列化和非交互行为。
 
 ## UXP 检查

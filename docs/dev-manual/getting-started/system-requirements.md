@@ -42,7 +42,8 @@ ExtendScript Runtime 以 ECMAScript 3 兼容性为开发基线。编辑器能够
 目标开发环境包括：
 
 - VS Code，用于编辑。
-- 项目维护的 `extend_script/typings/*.d.ts`，仅提供 ExtendScript、Photoshop DOM 与项目契约的开发期类型信息。
+- 项目维护的 `extend_script/typings/*.d.ts` 已提供 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 的开发期
+  类型信息；项目 Contract 类型将在对应 Schema 实现后再增加。
 - 经版本验证的 ExtendScript 调试工具，用于 Photoshop Host 调试。
 - Node.js 24 LTS、pnpm 与 TypeScript，供规划中的 Build、Validate 和 Test 开发工具使用。
 - 安装了目标 Photoshop 版本的真实 Host 环境。

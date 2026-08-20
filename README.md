@@ -1,7 +1,7 @@
 # Adobe Photoshop Automation
 
-> 项目状态：ExtendScript 开发工具已进入实现阶段。当前已提供 Metadata Schema 与创建、验证、构建、打包 CLI；
-> Photoshop Runtime、Executor、Contract 和 Host Test 仍未实现。
+> 项目状态：ExtendScript 开发工具已进入实现阶段。当前已提供 Metadata Schema、开发期 Typings 与创建、验证、
+> 构建、打包 CLI；Photoshop Runtime、Executor、Contract 和 Host Test 仍未实现。
 
 Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交付和管理 Adobe Photoshop 自动化能力。项目以 Capability 作为稳定业务身份，以 Package 作为发现与交付单元，并为不同 Photoshop Runtime 保持清晰的实现边界。
 
@@ -45,7 +45,9 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
   `uxp/scripts/src/` 和 `uxp/scripts/dist/`。Plugin 与 Hybrid 的 Node 工具只生成供 UDT 加载的开发输出；
   `.ccx` Package 由 UDT 创建，安装由 Creative Cloud Desktop 执行，不进入根级 CLI。
 
-ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`checkJs` 和 `noEmit` 检查原生 JavaScript，不使用 TypeScript 编译器直接生成 ES3；UXP 源码则由 TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境](docs/dev-manual/environments/developments/developments.md)与[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)。
+ExtendScript Runtime 仍是 ES3 环境。当前 TypeScript 配置以 `noEmit` 检查 Typings 与编译型 Fixtures；原始
+`.jsx` / `.jsxinc` 的检查需要后续生成临时投影，不能使用 TypeScript 编译器直接生成 ES3。UXP 源码则由
+TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境](docs/dev-manual/environments/developments/developments.md)与[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)。
 
 ## 核心模型
 
@@ -76,9 +78,10 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 - 已完成根 README 的逐项事实审阅和开发手册主题化重建。
 - 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，以及可复现的私有 pnpm / TypeScript Workspace 基线。
 - 已实现 ExtendScript v1 Metadata Schema，以及分层的 Create、Validate、Build、Package TypeScript CLI 和自动测试。
+- 已实现 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 的开发期 Ambient Declarations；它们不构成 Host 兼容性证明。
 - `build` 在 `extend_script/build/` 生成自包含 JSX；`package` 自动重新验证和构建，再向
   `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。
-- 尚未实现 Request/Result Schema、Catalog、Resolver、Executor、Photoshop Runtime 源码、Typings 和 Host Test。
+- 尚未实现 Request/Result Schema、Catalog、Resolver、Executor、Photoshop Runtime 源码和 Host Test。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
 ## 文档入口
@@ -104,7 +107,7 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 ├─ src/                         # 已实现的根级 TypeScript 开发 CLI
 ├─ extend_script/               # ExtendScript 源码、构建与发行目录
 │  ├─ src/
-│  ├─ typings/
+│  ├─ typings/                  # 已实现的 ExtendScript / Photoshop 2020 开发期声明
 │  ├─ build/
 │  └─ dist/
 ├─ uxp/                         # UXP Runtime 目标目录

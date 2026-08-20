@@ -45,8 +45,10 @@ ExtendScript 子功能位于 `src/extendscript/`；工具以 Package Metadata �
 ## 阶段三：稳定 ExtendScript 路径
 
 1. 建立根级 `extend_script/`，在 `extend_script/src/` 维护 ES3 源码与 `.jsxinc` 共享模块，
-   在 `extend_script/typings/` 维护 `.d.ts`，并保留独立测试和输出目录；构建由根级 TypeScript CLI 统一编排。
-2. 建立 `checkJs + noEmit` 检查配置和 `.jsxinc` 临时检查投影，同时独立校验 ES3 Policy。
+   在 `extend_script/typings/` 维护 `.d.ts`，并保留独立测试和输出目录；该目录、首版 Typings 与根级
+   TypeScript CLI 编排已经落地。
+2. `noEmit` Typings 检查与编译型 Fixtures 已实现；原始 `.jsx` / `.jsxinc` 的临时检查投影仍待实现，
+   ES3 Policy 继续独立校验 Runtime 语法边界。
 3. 解析并打包 `.jsxinc`。ES3 Policy、Include Resolution 与循环/越界检查已经实现。
 4. 在 `extend_script/build/` 生成 Self-contained `.jsx`，再由独立 Package 命令在 `extend_script/dist/`
    生成 `.jsx` 与 Sidecar Metadata；该链路已经实现。
@@ -55,7 +57,7 @@ ExtendScript 子功能位于 `src/extendscript/`；工具以 Package Metadata �
 
 ExtendScript 是目标设计首先保持稳定的外部自动化路径。
 
-本阶段仍未完成 `checkJs` 临时投影、Typings、Request/Result Contract、Executor 和 Photoshop Host Test；
+本阶段仍未完成原始源码的 `checkJs` 临时投影、Request/Result Contract、Executor 和 Photoshop Host Test；
 离线 CLI 通过不表示 Runtime Compatibility 已验证。
 
 ## 阶段四：建立 UXP Script 独立流水线
