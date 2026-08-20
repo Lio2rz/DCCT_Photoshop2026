@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "lib": ["ES5"],
+    "rootDir": ".",
+    "skipLibCheck": false,
+    "types": []
+  },
+  "include": ["extend_script/typings/**/*.d.ts", "tests/typings/**/*.ts"]
+}

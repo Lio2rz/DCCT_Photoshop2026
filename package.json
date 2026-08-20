@@ -9,7 +9,9 @@
   "packageManager": "pnpm@11.22.0",
   "scripts": {
     "build:extendscript": "node src/cli.ts build extend_script",
-    "check:types": "tsc --project tsconfig.cli.json",
+    "check:types": "tsc --project tsconfig.cli.json && tsc --project tsconfig.extendscript.json",
+    "check:types:cli": "tsc --project tsconfig.cli.json",
+    "check:types:extendscript": "tsc --project tsconfig.extendscript.json",
     "check:workspace": "tsc --showConfig --project tsconfig.base.json",
     "cli": "node src/cli.ts",
     "create:extendscript": "node src/cli.ts create extend_script",
