@@ -8,8 +8,10 @@
 ## 处理规则
 
 ```text
-.jsx
-    → Script Artifact
+.jsx source
+    → Build
+    → Self-contained .jsx
+    → Script Package (.jsx + package.metadata.json)
     → Execute
     → DoJavaScript(source string)
        or DoJavaScriptFile(file path)
@@ -56,6 +58,9 @@ Plugin Command Executed
 
 UDT 负责创建 `.ccx`，Creative Cloud Desktop 负责安装；两者都不由仓库 CLI 调用。Install 只建立 Installed Plugin
 状态，Photoshop Load 与 Plugin Command Execute 仍是后续独立操作。本项目不定义插件安装或注册接口。
+
+仓库级 `package extend_script` 与 UDT Package 同名但对象不同：前者只把自包含 `.jsx` 和 Sidecar Metadata
+组合为目录化 Script Package，不生成归档、不安装，也不执行 Photoshop。
 
 前向兼容和 Runtime 切换限制由[ExtendScript 到 UXP 的迁移](../best-practices/development-practices/extend_script-to-uxp-migration.md)维护。
 

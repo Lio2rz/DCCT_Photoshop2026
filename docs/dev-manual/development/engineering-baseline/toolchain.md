@@ -2,15 +2,14 @@
 <!-- BEGIN: auto-generated -->
 
 本页记录各 Runtime 的目标开发、构建、调试和打包工具。项目采用 Node.js 24 LTS、pnpm Workspace 与 TypeScript
-作为主要开发基线；根 Workspace、Lockfile 与 TypeScript 基础配置已经落地。后续仓库级工具统一由
-`src/cli.ts` 提供 TypeScript CLI，Build 与 Validate 作为子命令实现；CLI、Builder、Validator 和 Runtime 工具
-当前尚未在仓库中实现。
+作为主要开发基线；根 Workspace、Lockfile、TypeScript 配置和 ExtendScript v1 开发 CLI 已经落地。
+`src/cli.ts` 提供 Create、Validate、Build 与 Package 命令；Photoshop Executor、Contract 和 Host Test 尚未实现。
 
 ## 仓库级 Toolchain
 
 | Tool | 职责 | Runtime 边界 |
 | --- | --- | --- |
-| Node.js 24 LTS | 执行 Build、Validate 与开发检查 | 只存在于开发和 CI 环境，不执行 UXP Package / Install |
+| Node.js 24 LTS | 执行 Create、Validate、Build、Package 与开发检查 | 只存在于开发和 CI 环境，不执行 UXP Package / Install |
 | pnpm Workspace | 管理工作区、依赖、脚本和 Lockfile | 不进入任何 Photoshop Artifact |
 | TypeScript | 编写 Node/UXP 源码；检查 ExtendScript JavaScript | UXP 可以产出 JavaScript；ExtendScript 必须 `noEmit` |
 | Bundler | 生成自包含 `.jsx`、`.psjs` 或供 UDT 加载的 Plugin Runtime Files | 不生成 `.ccx`，不得跨 Runtime 合并源码 |
@@ -29,6 +28,8 @@ flowchart LR
     TypeCheck["TypeScript checkJs + noEmit"]
     ES3Guard["ES3 Policy Check"]
     Node["TypeScript CLI Builder"]
+    Build["extend_script/build"]
+    Package["TypeScript CLI Packager"]
     Dist["extend_script/dist"]
     Photoshop["Photoshop"]
 
@@ -37,7 +38,7 @@ flowchart LR
     Typings --> TypeCheck
     Source --> Projection --> TypeCheck
     VS --> Debugger --> Photoshop
-    Source --> ES3Guard --> Node --> Dist
+    Source --> ES3Guard --> Node --> Build --> Package --> Dist
 ```
 
 | Tool | 职责 |
@@ -46,7 +47,7 @@ flowchart LR
 | `typings/*.d.ts` | 项目维护的 ExtendScript、Photoshop DOM 与契约声明；只提供 IDE 和静态检查信息 |
 | ExtendScript Debugger | Photoshop Host 调试；采用前需验证具体扩展和目标版本 |
 | TypeScript | 以 `allowJs`、`checkJs`、`noEmit` 检查 `.jsx` 和 `.jsxinc` 的临时投影；不生成 ES3 |
-| Node.js + pnpm | 规划中的 Build / Validate / Test |
+| Node.js + pnpm | 已实现的 Create / Validate / Build / Package / Test |
 | JSX | Photoshop 实际 Runtime Code |
 
 `.d.ts` 不参与 Runtime Build。TypeScript 5.5 起 `target: ES3` 不再生效，因此 ExtendScript 构建不能依赖 `tsc`
@@ -61,7 +62,9 @@ TypeScript
 src/
 ```
 
-ExtendScript Build Tool 的目标步骤是 Discover Packages、Validate Structure、Validate Metadata、Validate ES3 Policy、Resolve `.jsxinc`、Bundle JSX、Generate `dist/` 和 Validate Output。
+ExtendScript Build Tool 已实现 Discover Packages、Validate Structure、Validate Metadata、Validate ES3 Policy、
+Resolve `.jsxinc`、Bundle JSX 和 Generate `build/`。独立 Package 命令会重新执行校验与构建，再事务式生成
+`dist/` 下的自包含 JSX 与 Sidecar Metadata。当前 TypeScript `checkJs` 临时投影与 Photoshop Host Test 仍待实现。
 
 ## UXP Script Toolchain
 

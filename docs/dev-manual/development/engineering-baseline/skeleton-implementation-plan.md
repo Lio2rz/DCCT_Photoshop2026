@@ -5,11 +5,11 @@
 
 ## 阶段一：锁定 Contract 与 Metadata
 
-1. 审计并定稿 `package.metadata.json` 字段语义。
+1. 审计并定稿 `package.metadata.json` 字段语义；ExtendScript v1 分支已经落地。
 2. 区分项目 Metadata、npm `package.json` 与 Adobe `manifest.json`。
 3. 定义 Request、Result 与 Error Contract。
 4. 明确 Capability ID、`(id, runtime.type)` 唯一性以及 Locale Fallback。
-5. 解决草案中尚未闭合的 `description`、`distribution`、`interactive` 与 Plugin Distribution 定位语义；在解决前不生成伪 Schema。
+5. ExtendScript 已定义 `description` 与 `interactive`；UXP `distribution` 与 Plugin Distribution 定位语义仍待闭合。
 
 目标目录：
 
@@ -33,25 +33,30 @@ tsconfig.base.json
 src/
 ├─ cli.ts
 └─ commands/
+   ├─ create.ts
+   ├─ validate.ts
    ├─ build.ts
-   └─ validate.ts
+   └─ package.ts
 ```
 
-根配置已固定 Node、pnpm 与 TypeScript 范围，并提交单一 Lockfile。规划中的 `src/cli.ts` 统一承载仓库级命令，
-`build` 与 `validate` 作为子命令模块实现；这些 CLI 文件当前尚未创建。工具必须以实际 Package Metadata 为输入，
-不从目录名或文件名推导身份、Runtime 或 Entry。
+根配置、单一 Lockfile 和分层 TypeScript CLI 已实现。`src/cli.ts` 与 `commands/*.ts` 是封装入口，
+ExtendScript 子功能位于 `src/extendscript/`；工具以 Package Metadata 为身份和 Entry 来源，不从目录推导。
 
 ## 阶段三：稳定 ExtendScript 路径
 
 1. 建立根级 `extend_script/`，在 `extend_script/src/` 维护 ES3 源码与 `.jsxinc` 共享模块，
    在 `extend_script/typings/` 维护 `.d.ts`，并保留独立测试和输出目录；构建由根级 TypeScript CLI 统一编排。
 2. 建立 `checkJs + noEmit` 检查配置和 `.jsxinc` 临时检查投影，同时独立校验 ES3 Policy。
-3. 解析并打包 `.jsxinc`。
-4. 在 `extend_script/dist/` 生成 Self-contained `.jsx` 与 Sidecar Metadata，排除 `.d.ts`、`extend_script/src/` 和开发工具。
+3. 解析并打包 `.jsxinc`。ES3 Policy、Include Resolution 与循环/越界检查已经实现。
+4. 在 `extend_script/build/` 生成 Self-contained `.jsx`，再由独立 Package 命令在 `extend_script/dist/`
+   生成 `.jsx` 与 Sidecar Metadata；该链路已经实现。
 5. 实现经校验的外部执行通道，并明确 `DoJavaScript` 与 `DoJavaScriptFile` 的输入差异。
 6. 对请求、结果、错误和序列化执行 Contract Test 与 Photoshop Host Test。
 
 ExtendScript 是目标设计首先保持稳定的外部自动化路径。
+
+本阶段仍未完成 `checkJs` 临时投影、Typings、Request/Result Contract、Executor 和 Photoshop Host Test；
+离线 CLI 通过不表示 Runtime Compatibility 已验证。
 
 ## 阶段四：建立 UXP Script 独立流水线
 

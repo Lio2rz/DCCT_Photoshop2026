@@ -1,7 +1,9 @@
 # 测试环境
 <!-- BEGIN: auto-generated -->
 
-测试环境验证开发工具链能否生成合规 Artifact，以及 Artifact 能否在声明的 Photoshop Host 中运行。当前仓库只有目标测试策略，没有测试代码、CI 配置、测试结果或已验证兼容矩阵。
+测试环境验证开发工具链能否生成合规 Artifact，以及 Artifact 能否在声明的 Photoshop Host 中运行。
+当前 Node 测试已覆盖 ExtendScript Schema、命令、Include、ES3 Policy、Build 和 Package；CI、Contract Test、
+Photoshop Host Test 与已验证兼容矩阵仍未建立。
 
 ## 分层环境
 
@@ -16,10 +18,9 @@
 
 ## ExtendScript 检查
 
-- TypeScript 使用 `allowJs + checkJs + noEmit` 读取 `extend_script/typings/*.d.ts`，但只把结果视为类型层信号。
-- 独立 ES3 Policy Check 拒绝现代语法和未允许的 Runtime API。
-- Builder 验证 `.jsxinc` 可解析、最终 `.jsx` 自包含，并确保临时检查投影位于 `extend_script/src/` 之外。
-- Artifact 扫描确保没有 `.d.ts`、TypeScript 配置、Node Module、源 Include 路径或测试文件。
+- 独立 ES3 Policy Check 已实现，拒绝现代语法和高置信度的未允许 Runtime API。
+- Builder 已验证 `.jsxinc` 可解析且最终 `.jsx` 自包含；Packager 只写入 JSX 与 Sidecar Metadata。
+- TypeScript `allowJs + checkJs + noEmit`、`extend_script/typings/*.d.ts` 与临时检查投影仍待实现。
 - 真实 Photoshop Host Test 验证脚本结果、错误、序列化和非交互行为。
 
 ## UXP 检查

@@ -1,8 +1,7 @@
 # 目录结构
 <!-- BEGIN: auto-generated -->
 
-以下目录树是 README 定义的完整目标结构，不是当前文件系统快照。根 Workspace 配置已经落地；`schemas/`、
-`src/` 中的 CLI、Runtime 源码、测试和构建输出仍需按
+以下目录树同时标出已实现的 Workspace、ExtendScript 开发 CLI 和目标 Runtime 结构。未实现部分继续按
 [骨架实现计划](../development/engineering-baseline/skeleton-implementation-plan.md)落地。
 
 ```text
@@ -15,6 +14,7 @@ photoshop/
 ├─ pnpm-workspace.yaml
 ├─ pnpm-lock.yaml
 ├─ tsconfig.base.json
+├─ tsconfig.cli.json
 │
 ├─ schemas/
 │  ├─ package-metadata.schema.json
@@ -24,9 +24,21 @@ photoshop/
 │
 ├─ src/
 │  ├─ cli.ts
-│  └─ commands/
-│     ├─ build.ts
-│     └─ validate.ts
+│  ├─ commands/                # CLI Facade
+│  │  ├─ create.ts
+│  │  ├─ validate.ts
+│  │  ├─ build.ts
+│  │  └─ package.ts
+│  ├─ extendscript/            # 可独立测试的业务模块
+│  │  ├─ metadata.ts
+│  │  ├─ discovery.ts
+│  │  ├─ scaffold.ts
+│  │  ├─ validator.ts
+│  │  ├─ es3-policy.ts
+│  │  ├─ include-resolver.ts
+│  │  ├─ builder.ts
+│  │  └─ packager.ts
+│  └─ utils/                   # 通用诊断、路径和文件事务
 │
 ├─ extend_script/
 │  ├─ README.md
@@ -59,6 +71,11 @@ photoshop/
 │  │  └─ photoshop.d.ts
 │  │
 │  ├─ tests/
+│  │
+│  ├─ build/
+│  │  └─ <group>/
+│  │     └─ <package_name>/
+│  │        └─ <package_name>.jsx
 │  │
 │  └─ dist/
 │     └─ <group>/

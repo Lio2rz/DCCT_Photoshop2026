@@ -1,6 +1,7 @@
 # Adobe Photoshop Automation
 
-> 项目状态：设计阶段。当前仓库主要包含目标架构与开发文档，不表示目录、Schema、构建工具、安装器、公共 API 或 Photoshop Runtime 已经实现。
+> 项目状态：ExtendScript 开发工具已进入实现阶段。当前已提供 Metadata Schema 与创建、验证、构建、打包 CLI；
+> Photoshop Runtime、Executor、Contract 和 Host Test 仍未实现。
 
 Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交付和管理 Adobe Photoshop 自动化能力。项目以 Capability 作为稳定业务身份，以 Package 作为发现与交付单元，并为不同 Photoshop Runtime 保持清晰的实现边界。
 
@@ -29,15 +30,17 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 
 项目统一采用 **Node.js 24 LTS + pnpm Workspace + TypeScript** 作为开发与构建环境。
 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与 `tsconfig.base.json` 已建立私有 Workspace 基线，
-并固定 pnpm 与 TypeScript 版本。后续仓库级工具统一由 `src/cli.ts` 提供 TypeScript CLI，
-`build` 与 `validate` 作为其子命令实现；这些 CLI 源码和命令当前尚未创建。
+并固定 pnpm 与 TypeScript 版本。仓库级工具由 `src/cli.ts` 提供 TypeScript CLI，当前实现
+`create`、`validate`、`build` 与 `package` 四个 ExtendScript 子命令。
 
 源码位置保持不变：
 
 - `src/`、`extend_script/` 与 `uxp/` 均保持为仓库根级目录；不得把 `extend_script/` 或 `uxp/` 移入 `src/`。
-- `src/` 预留给根级 TypeScript CLI，目标文件为 `src/cli.ts`、`src/commands/build.ts` 与
-  `src/commands/validate.ts`；当前尚未创建这些源码。
-- `extend_script/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extend_script/typings/*.d.ts` 是项目维护的开发期类型声明，只参与编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建结果写入 `extend_script/dist/`。
+- `src/` 是根级 TypeScript CLI：`cli.ts` 与 `commands/*.ts` 是封装入口，`extendscript/*` 承载独立业务模块，
+  `utils/*` 只提供通用基础设施。
+- `extend_script/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extend_script/typings/*.d.ts` 只参与
+  编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。中间构建写入 `extend_script/build/`，
+  打包结果写入 `extend_script/dist/`。
 - `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于
   `uxp/scripts/src/` 和 `uxp/scripts/dist/`。Plugin 与 Hybrid 的 Node 工具只生成供 UDT 加载的开发输出；
   `.ccx` Package 由 UDT 创建，安装由 Creative Cloud Desktop 执行，不进入根级 CLI。
@@ -68,12 +71,14 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 
 ## 当前状态
 
-仓库目前处于工程配置与文档基线阶段：
+仓库目前处于 ExtendScript 开发工具实现阶段：
 
 - 已完成根 README 的逐项事实审阅和开发手册主题化重建。
 - 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，以及可复现的私有 pnpm / TypeScript Workspace 基线。
-- 尚未提供实现源码、正式 Schema、构建器、安装器、测试代码或公共 API。
-- 根级 `extend_script/` 与 `uxp/` 当前仅保留目录入口；Runtime 源码、`extend_script/typings/*.d.ts` 与 TypeScript CLI 仍待开发。
+- 已实现 ExtendScript v1 Metadata Schema，以及分层的 Create、Validate、Build、Package TypeScript CLI 和自动测试。
+- `build` 在 `extend_script/build/` 生成自包含 JSX；`package` 自动重新验证和构建，再向
+  `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。
+- 尚未实现 Request/Result Schema、Catalog、Resolver、Executor、Photoshop Runtime 源码、Typings 和 Host Test。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
 ## 文档入口
@@ -96,12 +101,13 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
 .
 ├─ README.md
 ├─ COPYRIGHT
-├─ src/                         # 项目开发源码目录；不进入最终交付产物
-├─ extend_script/                # 目标 Runtime 目录，待创建
+├─ src/                         # 已实现的根级 TypeScript 开发 CLI
+├─ extend_script/               # ExtendScript 源码、构建与发行目录
 │  ├─ src/
 │  ├─ typings/
+│  ├─ build/
 │  └─ dist/
-├─ uxp/                         # 目标 Runtime 目录，待创建
+├─ uxp/                         # UXP Runtime 目标目录
 │  ├─ scripts/
 │  ├─ plugins/
 │  └─ hybrid/
@@ -113,7 +119,9 @@ ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`check
       └─ SUMMARY.md
 ```
 
-`src/` 当前为空，根级 `extend_script/` 与 `uxp/` 尚未创建。完整目标源码、Schema、工具和 Runtime 输出位置以[目录结构](docs/dev-manual/structures/directory-structure.md)为唯一依据。
+当前实现状态、完整目标源码、Schema、工具和 Runtime 输出位置以
+[目录结构](docs/dev-manual/structures/directory-structure.md)与
+[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)为准。
 
 ## 设计原则
 

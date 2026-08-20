@@ -2,8 +2,8 @@
 <!-- BEGIN: auto-generated -->
 
 开发环境以 Node.js 24 LTS、pnpm Workspace 和 TypeScript 为统一基线，同时保留 ExtendScript ES3 与 UXP V8
-的 Runtime 差异。根 `package.json`、`pnpm-workspace.yaml`、Lockfile 和 TypeScript 基础配置已经落地；
-源码 Package 与仓库级 TypeScript CLI 仍待开发。
+的 Runtime 差异。根 Workspace、Lockfile、TypeScript 配置和 ExtendScript v1 开发 CLI 已经落地；
+Photoshop Runtime Package、Contract 与 Host Test 仍待开发。
 
 ## 前置工具
 
@@ -13,14 +13,18 @@
 4. 安装目标 Photoshop 版本。开发 UXP Plugin 或调试 UXP Script 时，另行安装并验证 UXP Developer Tool。
 5. 只有引入 Hybrid Plugin 时才配置目标平台的 Native C++ 工具链。
 
-开发者使用已提交的根配置执行以下 Workspace 检查；Build、Validate 与 Test 命令要等对应 TypeScript CLI
-实现提交后才可使用：
+开发者使用已提交的根配置和 TypeScript CLI 执行以下检查：
 
 ```powershell
 node --version
 pnpm --version
 pnpm install --frozen-lockfile
 pnpm check:workspace
+pnpm check:types
+pnpm test
+pnpm validate:extendscript
+pnpm build:extendscript
+pnpm package:extendscript
 ```
 
 本地开发与 CI 都必须使用同一 Lockfile。不得以未提交的全局包或本机缓存替代声明的 Workspace 依赖。
@@ -30,7 +34,7 @@ pnpm check:workspace
 | 路径 | 内容 | 构建结果 |
 | --- | --- | --- |
 | `src/` | 根级 TypeScript CLI 源码 | 仅供开发与 CI 使用，不进入任何 Photoshop Artifact |
-| `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `extend_script/dist/` 下的自包含 `.jsx` 与 Sidecar Metadata |
+| `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `build/` 中间 JSX；`dist/` JSX 与 Sidecar Metadata |
 | `uxp/scripts/src/` | TypeScript UXP Script 源码与 Metadata | `uxp/scripts/dist/` 下的 `.psjs` 与 Sidecar Metadata |
 | `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | `build/` 下供 UDT 加载的开发输出 |
 | `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | `build/` 下供 UDT 加载的开发输出 |
@@ -43,7 +47,9 @@ pnpm check:workspace
 2. 从 `extend_script/typings/*.d.ts` 加载项目维护的 ExtendScript、Photoshop DOM 与项目契约类型。
 3. 对 TypeScript 能解析的 `.jsx` 使用 `allowJs + checkJs + noEmit`；由目标 Builder 为 `.jsxinc` 生成临时检查投影或先解析 Include 后检查，临时文件不得写入 `extend_script/src/`。
 4. 运行独立 ES3 Policy Check。类型检查不能证明语法和 API 在 ExtendScript Runtime 中可用。
-5. 解析 `.jsxinc`、构建自包含 `.jsx`，再在明确版本的 Photoshop 中进行 Host Test。
+5. 解析 `.jsxinc` 并在 `extend_script/build/` 构建自包含 `.jsx`。
+6. 运行 Package 命令重新校验和构建，并向 `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。
+7. 在明确版本的 Photoshop 中进行 Host Test。
 
 `.d.ts` 不是 Adobe Runtime 文件，不参与 Include Resolution、不生成代码、不复制到 `dist/`。TypeScript 的 `target: ES3` 已不能作为转译方案，因此项目不以 `.ts` 作为 ExtendScript Runtime Source。
 

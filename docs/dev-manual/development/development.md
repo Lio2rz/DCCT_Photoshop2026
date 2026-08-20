@@ -1,7 +1,8 @@
 # 开发
 <!-- BEGIN: auto-generated -->
 
-本页把 README 中的开发生命周期、执行契约和验证要求组织为目标工作流。当前仓库尚未实现 Catalog、Resolver、Executor、Installer、Registry、Schema 或构建工具。
+本页把 README 中的开发生命周期、执行契约和验证要求组织为目标工作流。ExtendScript v1 Metadata Schema
+与 Create、Validate、Build、Package CLI 已实现；Catalog、Resolver、Executor、Installer 和 Registry 尚未实现。
 
 ## Capability 优先的开发流程
 
@@ -12,7 +13,7 @@
 5. 使用对应[工具链](engineering-baseline/toolchain.md)执行 Build。
 6. 验证 Metadata、Runtime Entry/Manifest、Host、Localization 和 Output Structure。
 7. 执行 Schema、Build、Contract、Photoshop Host 四层测试。
-8. Script 进入 Execute；Plugin 进入 Package、Install、Load。两条生命周期不得混用。
+8. Script Package 进入 Execute；Plugin Package 进入 Install、Load。两条生命周期不得混用。
 
 ## Build Pipeline
 
@@ -26,17 +27,21 @@ flowchart TD
     Policy["Validate ES3 Policy"]
     Includes["Resolve .jsxinc"]
     Bundle["Bundle JSX"]
+    Build["Generate build"]
+    Package["Package JSX + Metadata"]
     Output["Generate dist"]
-    Verify["Validate Output"]
 
     Discover --> Structure
     Structure --> Metadata
     Metadata --> Policy
     Policy --> Includes
     Includes --> Bundle
-    Bundle --> Output
-    Output --> Verify
+    Bundle --> Build
+    Build --> Package --> Output
 ```
+
+ExtendScript `build` 只生成自包含 JSX 中间产物。独立 `package` 命令始终重新校验并构建，再事务式更新
+`extend_script/dist/`。这里的 Script Package 是目录化发行结果，不是 ZIP、`.ccx` 或安装操作。
 
 ### UXP Script
 

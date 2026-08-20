@@ -1,7 +1,8 @@
 # 入门
 <!-- BEGIN: auto-generated -->
 
-本手册描述 Adobe Photoshop Automation 的**目标架构和开发契约**。当前仓库仍处于设计阶段；本文中的目录、接口、构建器、Schema、安装器与测试流水线均不得视为已经实现。
+本手册同时描述已实现的 ExtendScript v1 开发工具和仍处于设计阶段的 Automation Framework。
+Create、Validate、Build、Package CLI 与 Metadata Schema 已实现；Runtime、Executor、Contract 和 Host Test 未实现。
 
 ## 项目处理的能力
 
@@ -9,7 +10,7 @@
 
 | Runtime | 源码或运行时 | 交付 Artifact | 生命周期 |
 | --- | --- | --- | --- |
-| ExtendScript | ES3 兼容 JavaScript | `.jsx` | Build → Execute |
+| ExtendScript | ES3 兼容 JavaScript | `.jsx` + Sidecar | Build → Package → Execute |
 | UXP Script | UXP / V8 JavaScript | `.psjs` | Build → Execute |
 | UXP Plugin | JavaScript / TypeScript + UXP | `.ccx` | Build → Package → Install → Load |
 | UXP Hybrid Plugin | UXP JavaScript / TypeScript + Native C++ | `.ccx` | Build → Package → Install → Load |

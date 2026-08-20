@@ -17,7 +17,8 @@ flowchart LR
     Artifact --> Script{"Script?"}
     Artifact --> Plugin{"Plugin?"}
 
-    Script -->|Yes| Execute["Execute"]
+    Script -->|Yes| ScriptPackage["Script Package: Artifact + Metadata"]
+    ScriptPackage --> Execute["Execute"]
     Execute --> Photoshop1["Photoshop Runtime"]
 
     Plugin -->|Yes| Install["Install"]

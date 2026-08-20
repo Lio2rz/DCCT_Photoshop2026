@@ -19,9 +19,9 @@
 1. 先定义稳定的 Capability ID、Request / Result Contract、错误码和行为测试。
 2. 再选择独立的 `runtime.type`，不得以目录路径或文件扩展名代替 Runtime Resolution。
 3. 只在对应 Runtime 源码树内实现 Photoshop DOM、File API、Module System、Async Model、UI 与执行机制。
-4. 根据目标 Runtime 运行 Schema、Build 与 Contract Test，再生成 `dist/`。
+4. 根据目标 Runtime 运行 Schema、Build 与 Contract Test，再通过对应 Package 阶段生成 `dist/`。
 5. 在声明的 Photoshop `testedVersions` 上执行 Host Test；IDE 和离线构建成功不能替代 Host Test。
-6. 任何发行产物问题都回到 `src/` 修复并重新 Build，不直接修改 `dist/`。
+6. 任何发行产物问题都回到 `src/` 修复并重新 Build / Package，不直接修改 `build/` 或 `dist/`。
 
 ## Runtime 边界复核
 

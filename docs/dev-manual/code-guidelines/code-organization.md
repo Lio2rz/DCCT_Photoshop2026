@@ -64,7 +64,7 @@ uxp/hybrid/<plugin_name>/src/
 
 构建目录不是正式发行目录；正式发行模型是 `.ccx` 加外置 `package.metadata.json`。Source Metadata 中的 `runtime.manifest` 不得被误用为发行 Sidecar 相邻路径。
 
-## Runtime `src/` 与 `dist/`
+## Runtime `src/`、`build/` 与 `dist/`
 
 ```text
 ExtendScript Source of Truth
@@ -76,11 +76,15 @@ UXP Script Source of Truth
 UXP Plugin Source of Truth
     = uxp/plugins/<plugin_name>/src/
 
-Build Result
-    = each Runtime subtree dist/
+ExtendScript Build Result
+    = extend_script/build/
+
+ExtendScript Package Result
+    = extend_script/dist/
 ```
 
-禁止直接修改各 Runtime 的 `dist/`。任何 Artifact 变更都必须回到对应源码、Metadata 或构建工具后重新生成，并接受结构与内容校验。
+禁止直接修改 Runtime 的 `build/` 或 `dist/`。任何 Artifact 变更都必须回到对应源码、Metadata 或构建工具后
+重新生成，并接受结构与内容校验。
 
 ## 协议与测试组织
 

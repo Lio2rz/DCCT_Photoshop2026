@@ -1,7 +1,7 @@
 # 部署
 <!-- BEGIN: auto-generated -->
 
-> 状态：目标设计。本文定义 Build、Package、Install 与 Execute 的边界；这些流水线尚未落地。
+> 状态：ExtendScript Build 与 Script Package 已实现；Plugin Package、Install 与 Execute 仍是目标设计。
 
 ## 生命周期总览
 
@@ -11,8 +11,8 @@
 
 | 操作 | 输入 | 输出或结果 | 适用对象 |
 |---|---|---|---|
-| Build | 开发源码 | Runtime Files 或 Distribution Artifact | 全部 Runtime |
-| Package | Plugin Runtime Files | `.ccx` | UXP Plugin、UXP Hybrid Plugin |
+| Build | 开发源码 | Runtime Files 或 Runtime Artifact | 全部 Runtime |
+| Package | Runtime Artifact 与 Metadata | Script Package 目录或 `.ccx` | 全部 Runtime，工具边界不同 |
 | Install | `.ccx` | Installed Plugin | UXP Plugin、UXP Hybrid Plugin |
 | Execute | Script Artifact 或已加载插件命令 | Runtime Result | `.jsx`、`.psjs` 或已安装插件 |
 
@@ -33,7 +33,15 @@ TypeScript UXP Plugin
 
 ## Package
 
-将 Plugin Runtime Files 创建为正式插件安装包：
+ExtendScript Package 由仓库 TypeScript CLI 将构建结果与 Sidecar Metadata 组成目录：
+
+```text
+Self-contained .jsx + package.metadata.json
+    ↓
+extend_script/dist/<group>/<package>/
+```
+
+该目录不是压缩包或安装包。UXP Plugin Package 则由 UDT 将 Plugin Runtime Files 创建为正式安装包：
 
 ```text
 UXP Plugin Files

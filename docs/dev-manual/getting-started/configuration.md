@@ -1,7 +1,8 @@
 # 配置
 <!-- BEGIN: auto-generated -->
 
-本页完整承接根 README 中三类 Metadata、`package.metadata.json` 草案、全部配置 JSON 示例和字段片段。除 Adobe `manifest.json` 与 npm `package.json` 的既有语义外，本文定义的 `package.metadata.json` 仍是**目标设计草案**，当前仓库尚无 Schema 文件或 Loader 实现。
+本页完整承接根 README 中三类 Metadata、`package.metadata.json` 示例和字段片段。当前仓库已实现
+ExtendScript v1 `package.metadata.json` Schema 与 Loader；UXP Script、Plugin 和 Hybrid 分支仍是目标设计草案。
 
 ## 三类 JSON 文件的职责
 

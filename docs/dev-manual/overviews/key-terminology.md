@@ -22,7 +22,7 @@
 | 操作 | 定义 | 典型结果 |
 | --- | --- | --- |
 | Build | 将开发源码转换为 Runtime Files 或 Runtime Artifact。 | `.jsx`、`.psjs`、Plugin Runtime Files |
-| Package | 将 Plugin Runtime Files 创建为正式安装包。 | `.ccx` |
+| Package | 将 Runtime Artifact 与发行 Metadata 组成 Package；Plugin Package 由 Adobe 工具创建。 | Script 目录或 `.ccx` |
 | Install | 将 `.ccx` 注册为已安装 Plugin。 | Installed Plugin |
 | Execute | 将 Script Artifact 交给受支持的脚本执行通道。 | Script Result |
 | Load / Runtime | Photoshop 发现并加载已安装 Plugin，或在对应 Runtime 中运行 Script。 | Photoshop Runtime 行为 |
@@ -30,8 +30,8 @@
 这些操作的完整边界和处理规则见[部署流程的“处理规则”](../deploy/deployment-process.md#处理规则)。
 
 `DoJavaScript` / `DoJavaScriptFile` 属于 ExtendScript Script Execution；
-UDT Package 与 Creative Cloud Desktop Install 属于 Adobe Plugin Lifecycle，不属于仓库 CLI；
-它们也不是 ExtendScript Script Execution。
+仓库 `package extend_script` 只生成 Script Package 目录；UDT Package 与 Creative Cloud Desktop Install 属于
+Adobe Plugin Lifecycle，不属于仓库 CLI。两者都不是 ExtendScript Script Execution。
 
 更多定义见[项目架构](project-architecture.md)、[模块划分](../structures/module-division.md)、
 [配置](../getting-started/configuration.md)和[部署](../deploy/deployment.md)。

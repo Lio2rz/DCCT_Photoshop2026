@@ -1,7 +1,8 @@
 # 架构
 <!-- BEGIN: auto-generated -->
 
-本章描述目标技术架构及依赖方向。当前仓库尚未实现这里列出的模块、接口、Schema 与工具。
+本章描述目标技术架构及依赖方向。当前已实现 ExtendScript v1 Schema 与分层开发 CLI；Capability Contract、
+Catalog、Resolver、Executor 和 Photoshop Runtime 模块仍未实现。
 
 ## 架构策略
 

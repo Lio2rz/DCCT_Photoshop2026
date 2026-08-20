@@ -1,20 +1,21 @@
 # 工程基线
 <!-- BEGIN: auto-generated -->
 
-工程基线采用 **Monorepo + Runtime Boundary + Unified Package Metadata**。当前内容是目标架构；仓库尚未实现下述 Runtime Package、构建器、Schema 和集成接口。
+工程基线采用 **Monorepo + Runtime Boundary + Unified Package Metadata**。ExtendScript v1 Schema 与开发 CLI
+已经实现；其余 Runtime Package、Contract、Executor 和集成接口仍是目标架构。
 
 ## 开发技术基线
 
 - `src/`、`extend_script/` 与 `uxp/` 保持为仓库根级目录；根级 TypeScript CLI 位于 `src/`，
   不得把两个 Runtime 目录移入 `src/`。
-- Node.js 24 LTS 运行仓库级 Build、Validate 与开发检查；不负责 UXP `.ccx` Package 或 Install。
+- Node.js 24 LTS 运行仓库级 Create、Validate、Build、Package 与开发检查；不负责 UXP `.ccx` Package 或 Install。
 - pnpm Workspace 管理 Monorepo 依赖、脚本与单一 Lockfile。
 - TypeScript 用于 UXP 源码与 Node 工具；ExtendScript 保持原生 ES3 `.jsx` / `.jsxinc`，只借助 TypeScript Language Service 和 `typings/*.d.ts` 做 `noEmit` 静态检查。
 - Distribution Output 保持 Runtime-local：`extend_script/dist/`、`uxp/scripts/dist/` 以及各 Plugin/Hybrid 项目自己的 `dist/`；不得合并为根级 `dist/`。
-- Node.js、pnpm 与 TypeScript 是主要工程基线；后续工具统一实现为 `src/cli.ts` 根级 TypeScript CLI，
+- Node.js、pnpm 与 TypeScript 是主要工程基线；仓库工具统一实现为 `src/cli.ts` 根级 TypeScript CLI，
   且任何构建工具都不得成为 Runtime 依赖。
 
-根 Workspace、Lockfile 与 TypeScript 基础配置已经落地；Runtime 目录内容、Schema、CLI 和集成接口仍是目标设计。
+根 Workspace、Lockfile、TypeScript 配置、ExtendScript v1 Schema 与 CLI 已落地；Runtime 实现和集成接口仍是目标设计。
 环境分层见[环境](../../environments/environment.md)，完整工具职责见[工具链](toolchain.md)。
 
 ## 四类 Runtime
