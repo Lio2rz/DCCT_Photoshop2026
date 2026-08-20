@@ -21,10 +21,6 @@ photoshop/
 │     ├─ request.schema.json
 │     └─ result.schema.json
 │
-├─ tools/
-│  ├─ build.py
-│  └─ validate.py
-│
 ├─ src/
 │
 ├─ extend_script/
