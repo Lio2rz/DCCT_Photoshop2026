@@ -14,6 +14,7 @@
     "cli": "node src/cli.ts",
     "create:extendscript": "node src/cli.ts create extend_script",
     "package:extendscript": "node src/cli.ts package extend_script",
+    "test": "node --test --test-isolation=none tests/extendscript-cli.test.ts",
     "validate:extendscript": "node src/cli.ts validate extend_script"
   },
   "devDependencies": {
