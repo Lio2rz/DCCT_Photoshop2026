@@ -8,8 +8,13 @@
   },
   "packageManager": "pnpm@11.22.0",
   "scripts": {
+    "build:extendscript": "node src/cli.ts build extend_script",
     "check:types": "tsc --project tsconfig.cli.json",
-    "check:workspace": "tsc --showConfig --project tsconfig.base.json"
+    "check:workspace": "tsc --showConfig --project tsconfig.base.json",
+    "cli": "node src/cli.ts",
+    "create:extendscript": "node src/cli.ts create extend_script",
+    "package:extendscript": "node src/cli.ts package extend_script",
+    "validate:extendscript": "node src/cli.ts validate extend_script"
   },
   "devDependencies": {
     "@types/node": "24.13.3",
