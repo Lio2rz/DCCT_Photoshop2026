@@ -1,0 +1,59 @@
+# 开发环境
+<!-- BEGIN: auto-generated -->
+
+开发环境以 Node.js 24 LTS、pnpm Workspace 和 TypeScript 为统一基线，同时保留 ExtendScript ES3 与 UXP V8 的 Runtime 差异。当前仓库尚无根 `package.json`、`pnpm-workspace.yaml`、Lockfile、TypeScript 配置和源码 Package；本页定义落地这些文件时必须遵守的流程。
+
+## 前置工具
+
+1. 安装 Node.js 24 LTS，并确认使用受支持的 LTS 版本。
+2. 按 pnpm 官方方式安装 pnpm；精确版本随后由根 `package.json` 的 `packageManager` 固定。
+3. 安装 VS Code 或具备同等 TypeScript Language Service 能力的编辑器。
+4. 安装目标 Photoshop 版本。开发 UXP Plugin 或调试 UXP Script 时，另行安装并验证 UXP Developer Tool。
+5. 只有引入 Hybrid Plugin 时才配置目标平台的 Native C++ 工具链。
+
+在目标配置文件创建并提交后，开发者才执行以下检查；当前仓库直接运行安装命令会因为缺少配置而失败：
+
+```powershell
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+```
+
+本地开发与 CI 都必须使用同一 Lockfile。不得以未提交的全局包或本机缓存替代声明的 Workspace 依赖。
+
+## 固定源码位置
+
+| 路径 | 内容 | 构建结果 |
+| --- | --- | --- |
+| `extendscript/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `extendscript/dist/` 下的自包含 `.jsx` 与 Sidecar Metadata |
+| `uxp/scripts/src/` | TypeScript UXP Script 源码与 Metadata | `uxp/scripts/dist/` 下的 `.psjs` 与 Sidecar Metadata |
+| `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | 同一 Plugin 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
+| `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | 同一 Hybrid 项目 `dist/` 下的 `.ccx` 与 Sidecar Metadata |
+
+`src/`、`extendscript/` 与 `uxp/` 均为仓库根级目录。不得把两个 Runtime 目录移入 `src/`，不得把 Runtime-local `dist/` 改成根级统一输出。详见[目录结构](../../structures/directory-structure.md)。
+
+## ExtendScript 开发循环
+
+1. 在 `extendscript/src/` 编写 ES3 兼容 `.jsx` / `.jsxinc`。
+2. 从 `extendscript/typings/*.d.ts` 加载项目维护的 ExtendScript、Photoshop DOM 与项目契约类型。
+3. 对 TypeScript 能解析的 `.jsx` 使用 `allowJs + checkJs + noEmit`；由目标 Builder 为 `.jsxinc` 生成临时检查投影或先解析 Include 后检查，临时文件不得写入 `extendscript/src/`。
+4. 运行独立 ES3 Policy Check。类型检查不能证明语法和 API 在 ExtendScript Runtime 中可用。
+5. 解析 `.jsxinc`、构建自包含 `.jsx`，再在明确版本的 Photoshop 中进行 Host Test。
+
+`.d.ts` 不是 Adobe Runtime 文件，不参与 Include Resolution、不生成代码、不复制到 `dist/`。TypeScript 的 `target: ES3` 已不能作为转译方案，因此项目不以 `.ts` 作为 ExtendScript Runtime Source。
+
+## UXP 开发循环
+
+UXP Script 与 UXP Plugin 都可以使用 TypeScript，但必须使用独立入口、配置和 Bundle：
+
+- UXP Script 构建为 Photoshop 可读取的纯文本 `.psjs`，不经过 Plugin Manifest 或 `.ccx` 安装流程。
+- UXP Plugin 先构建 Runtime Files，再由 UXP Developer Tool 加载、调试和打包 `.ccx`。
+- Hybrid Plugin 在 Plugin 流程上增加 Native C++ Build，不与 ExtendScript 混合。
+
+Adobe 的公开示例证明 UXP Plugin 可以结合 TypeScript、webpack 和 `@types/photoshop`，但 Bundler 的最终选择与脚本流水线仍是本项目待实现的工程决策。详见[工具链](../../development/engineering-baseline/toolchain.md)。
+
+## 开发完成条件
+
+一次开发构建只有同时满足以下条件才可进入测试：依赖可从 Lockfile 复现、静态检查通过、源目录没有构建残留、目标 Artifact 结构通过校验、开发依赖未进入 `dist/`。真实兼容性仍由[测试环境](../testing-environment.md)中的 Photoshop Host Test 决定。
+
+<!-- END: auto-generated -->

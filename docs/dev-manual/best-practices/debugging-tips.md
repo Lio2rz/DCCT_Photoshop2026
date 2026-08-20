@@ -5,7 +5,7 @@
 
 ## ExtendScript
 
-VS Code、`.d.ts`、ExtendScript Debugger、Python Builder 与 Photoshop 的关系见[工具链](../development/engineering-baseline/toolchain.md)；ES3 语法限制见[代码规则](../code-guidelines/code-guidelines.md)，执行调用顺序见[时序图](../structures/uml/sequence-diagram.md)。
+VS Code、`typings/*.d.ts`、TypeScript 静态检查、Node Builder、ExtendScript Debugger 与 Photoshop 的关系见[工具链](../development/engineering-baseline/toolchain.md)；ES3 语法限制见[代码规则](../code-guidelines/code-guidelines.md)，执行调用顺序见[时序图](../structures/uml/sequence-diagram.md)。
 
 排查顺序：
 

@@ -1,7 +1,7 @@
 # 骨架实现计划
 <!-- BEGIN: auto-generated -->
 
-本计划把 README 的目标结构和流水线按依赖顺序排列，不增加发布日期、负责人或已经完成的断言。
+本计划把历史 README 审计结果与后续确认的目录、环境和工具链决策按依赖顺序排列，不增加发布日期、负责人或已经完成的断言。
 
 ## 阶段一：锁定 Contract 与 Metadata
 
@@ -23,29 +23,34 @@ schemas/
 
 ## 阶段二：建立仓库级工具入口
 
-计划建立发现、结构校验、Metadata 校验、构建调度和输出验证能力：
+采用 Node.js 24 LTS、pnpm Workspace 与 TypeScript，先建立可复现依赖和仓库级工具入口：
 
 ```text
+package.json
+pnpm-workspace.yaml
+pnpm-lock.yaml
+tsconfig.base.json
 tools/
 ├─ build.py
 └─ validate.py
 ```
 
-工具必须以实际 Package Metadata 为输入，不从目录名或文件名推导身份、Runtime 或 Entry。
+根配置必须固定 Node、pnpm 与 TypeScript 范围。工具以实际 Package Metadata 为输入，不从目录名或文件名推导身份、Runtime 或 Entry。`build.py`、`validate.py` 是当前权威目录树中的保留入口名；在另行确认其实现职责前，本计划不擅自重命名或宣称已经实现。
 
 ## 阶段三：稳定 ExtendScript 路径
 
-1. 建立 ES3 源码、`.jsxinc` 共享模块、类型提示、测试和构建目录。
-2. 校验 ES3 Policy，解析并打包 `.jsxinc`。
-3. 生成 Self-contained `.jsx` 与 Sidecar Metadata。
-4. 实现经校验的外部执行通道，并明确 `DoJavaScript` 与 `DoJavaScriptFile` 的输入差异。
-5. 对请求、结果、错误和序列化执行 Contract Test 与 Photoshop Host Test。
+1. 建立根级 `extendscript/`，在 `extendscript/src/` 维护 ES3 源码与 `.jsxinc` 共享模块，在 `extendscript/typings/` 维护 `.d.ts`，并保留独立工具、测试和输出目录。
+2. 建立 `checkJs + noEmit` 检查配置和 `.jsxinc` 临时检查投影，同时独立校验 ES3 Policy。
+3. 解析并打包 `.jsxinc`。
+4. 在 `extendscript/dist/` 生成 Self-contained `.jsx` 与 Sidecar Metadata，排除 `.d.ts`、`extendscript/src/` 和开发工具。
+5. 实现经校验的外部执行通道，并明确 `DoJavaScript` 与 `DoJavaScriptFile` 的输入差异。
+6. 对请求、结果、错误和序列化执行 Contract Test 与 Photoshop Host Test。
 
 ExtendScript 是目标设计首先保持稳定的外部自动化路径。
 
 ## 阶段四：建立 UXP Script 独立流水线
 
-1. 建立 TypeScript / Modern JavaScript 源码和测试目录。
+1. 建立根级 `uxp/` 与 `uxp/scripts/`，在 `uxp/scripts/src/` 维护 TypeScript 源码和 Metadata。
 2. Type Check、Bundle / Transform 后生成 `.psjs`。
 3. 与 `package.metadata.json` 组成 Self-contained Script Package。
 4. 使用 Photoshop 与 UXP Developer Tool 文档支持的入口验证。
@@ -53,7 +58,7 @@ ExtendScript 是目标设计首先保持稳定的外部自动化路径。
 
 ## 阶段五：建立 UXP Plugin 流水线
 
-1. 建立 Plugin Source、Adobe `manifest.json` 和 Node / TypeScript Toolchain。
+1. 在 `uxp/plugins/<plugin_name>/` 建立 Adobe `manifest.json`、项目 Metadata、pnpm / TypeScript Toolchain、`src/`、`build/` 与 `dist/`。
 2. 构建 Plugin Runtime Files。
 3. 使用 UXP Developer Tool 进行开发期 Load / Debug 和 Package。
 4. 生成 `.ccx` 与外部 Framework 可读取的 Sidecar Metadata。

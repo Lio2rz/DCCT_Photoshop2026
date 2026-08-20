@@ -1,0 +1,44 @@
+# 全局环境配置
+<!-- BEGIN: auto-generated -->
+
+本页规定目标 Monorepo 的全局配置职责。所列文件当前尚未创建；创建时必须保持根级 `src/`、`extendscript/`、`uxp/` 及各 Runtime-local `dist/` 的结构定位，不得把文档中的目标配置描述成已经可用。
+
+## 目标配置文件
+
+| 文件 | 必须承担的职责 | 不得承担的职责 |
+| --- | --- | --- |
+| `package.json` | 标记私有仓库，固定 `packageManager` 与 Node.js 范围，暴露统一 Build / Validate / Test / Package 脚本 | 不描述 Photoshop Runtime Compatibility |
+| `pnpm-workspace.yaml` | 声明 Node 工具和需要依赖管理的 UXP Workspace 范围 | 不把 `dist/` 或交付包纳入 Workspace |
+| `pnpm-lock.yaml` | 固定完整开发依赖解析 | 不复制进 Photoshop Artifact |
+| `tsconfig.base.json` | 提供 Node、UXP Script 与 ExtendScript 静态检查的共享基线 | 不作为 ExtendScript ES3 能力声明或直接生成 `.jsx` |
+| `uxp/plugins/<plugin_name>/tsconfig.json` | 为各 UXP Plugin 定义类型、模块和构建边界 | 不与 ExtendScript 共享 Runtime 配置 |
+
+`package.json` 中的 Node.js 范围应约束到 24 LTS，pnpm 和 TypeScript 精确版本由 `packageManager`、开发依赖与 Lockfile 固定。升级必须同时验证构建器、所有 Runtime Package 和 CI，不得只修改开发者机器上的全局工具。
+
+## ExtendScript Typings 规则
+
+`extendscript/typings/*.d.ts` 是项目维护的 Ambient Declaration 集合，可以按职责拆分为 ExtendScript 全局对象、Photoshop ExtendScript DOM 和项目 Contract。当前权威树已固定 `extendscript.d.ts` 与 `photoshop.d.ts` 两个目标文件；增加其他声明文件前应先更新[目录结构](../../structures/directory-structure.md)。所有声明必须遵循以下规则：
+
+- 只描述实际要使用且有 Adobe 资料或 Host Test 依据的 API。
+- Adobe API 声明保留来源和适用 Photoshop 版本；项目 Contract 明确标记为项目定义。
+- 声明文件只能改善编辑器提示和类型检查，不能证明 Runtime 支持。
+- 不在 `.d.ts` 中加入 Polyfill、可执行初始化逻辑或构建副作用。
+- 不将 `.d.ts` 拼接到 `.jsx`、复制到 `dist/` 或列为 Runtime 依赖。
+
+`.jsxinc` 不是 TypeScript 的标准 JavaScript 扩展名。目标 Builder 必须在可清理的临时目录生成检查投影，或在 Include Resolution 后检查合并结果；不能为了迎合检查器而改变 `extendscript/src/` 的源码扩展名和目录语义。
+
+## 配置隔离
+
+- Node 工具、ExtendScript Check、UXP Script、UXP Plugin 与 Hybrid JS 层使用独立 TypeScript 配置入口。
+- 类型可见性按 Runtime 收窄；Node 类型不得泄漏到 Photoshop Runtime Source。
+- UXP 的 `@types/photoshop` 不得用于伪装 ExtendScript DOM，ExtendScript 声明也不得用于 UXP。
+- 构建缓存和临时检查投影写入 Runtime 自己的可清理 Build/Staging 位置；不得污染 `extendscript/src/`、`uxp/**/src/` 或根 `src/`。
+- 不依赖未声明的全局环境变量。未来若引入配置项，必须同时记录名称、用途、默认值、敏感性和适用环境。
+
+## 安装与 CI 约束
+
+配置落地后，本地首次安装可以按项目固定版本执行 pnpm；CI 和可复现验证使用 `pnpm install --frozen-lockfile`。任何 Lockfile 差异、未声明依赖、Build 后工作树污染或源码、声明文件泄漏到任一 `dist/` 都应使验证失败。
+
+官方依据：[pnpm Workspace](https://pnpm.io/workspaces)、[pnpm install](https://pnpm.io/cli/install)、[TypeScript allowJs](https://www.typescriptlang.org/tsconfig/allowJs.html)、[TypeScript checkJs](https://www.typescriptlang.org/tsconfig/checkJs.html)、[TypeScript noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html)。
+
+<!-- END: auto-generated -->

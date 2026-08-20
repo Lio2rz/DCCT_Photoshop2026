@@ -25,6 +25,19 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 
 四类 Runtime 可以实现同一个 Capability Contract，但不共享 Runtime 源码。Runtime Resolution 必须依据 Host Version、Runtime Availability 和 Package Compatibility 显式选择实现，不进行透明的 ExtendScript → UXP Script 自动切换。
 
+## 开发技术选型
+
+项目统一采用 **Node.js 24 LTS + pnpm Workspace + TypeScript** 作为主要目标开发与构建环境。版本将在根 `package.json`、`pnpm-lock.yaml` 和工具链配置实际创建时固定；当前仓库尚未落地这些配置。权威目录树仍保留 `tools/build.py`、`tools/validate.py` 和 `extendscript/tools/build.py` 名称，本次技术选型不擅自重命名这些入口，其实现职责需在工具落地前另行确认。
+
+源码位置保持不变：
+
+- `src/`、`extendscript/` 与 `uxp/` 均保持为仓库根级目录；不得把 `extendscript/` 或 `uxp/` 移入 `src/`。
+- `src/` 保留项目开发源码目录的既有位置，不进入最终交付产物；其内部职责不由本次技术选型重新设计。
+- `extendscript/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extendscript/typings/*.d.ts` 是项目维护的开发期类型声明，只参与编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建结果写入 `extendscript/dist/`。
+- `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于 `uxp/scripts/src/` 和 `uxp/scripts/dist/`，Plugin 与 Hybrid 各自在自己的目录中维护 `src/`、`build/` 和 `dist/`。
+
+ExtendScript Runtime 仍是 ES3 环境。TypeScript 只通过 `allowJs`、`checkJs` 和 `noEmit` 检查原生 JavaScript，不使用 TypeScript 编译器直接生成 ES3；UXP 源码则由 TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境](docs/dev-manual/environments/developments/developments.md)与[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)。
+
 ## 核心模型
 
 - **Capability**：稳定的业务能力，例如创建文档、保存文档或导出图像。
@@ -51,8 +64,9 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 仓库目前处于设计与文档基线阶段：
 
 - 已完成根 README 的逐项事实审阅和开发手册主题化重建。
-- 已建立目标架构、Metadata 草案、Runtime Boundary、工具链、部署与测试策略。
+- 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，并确定 Node.js、pnpm 与 TypeScript 技术基线。
 - 尚未提供实现源码、正式 Schema、构建器、安装器、测试代码或公共 API。
+- 尚未创建根级 `extendscript/`、`uxp/`、工具链配置或 `extendscript/typings/*.d.ts`；本文只声明其稳定位置和职责。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
 ## 文档入口
@@ -62,6 +76,7 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 - [项目介绍](docs/dev-manual/introduction/introduction.md)
 - [项目架构](docs/dev-manual/overviews/project-architecture.md)
 - [配置与 Package Metadata 草案](docs/dev-manual/getting-started/configuration.md)
+- [开发环境](docs/dev-manual/environments/developments/developments.md)
 - [工程基线](docs/dev-manual/development/engineering-baseline/engineering-baseline.md)
 - [测试策略](docs/dev-manual/tests/tests.md)
 - [部署与 Artifact](docs/dev-manual/deploy/deployment.md)
@@ -74,6 +89,15 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 .
 ├─ README.md
 ├─ COPYRIGHT
+├─ src/                         # 项目开发源码目录；不进入最终交付产物
+├─ extendscript/                # 目标 Runtime 目录，待创建
+│  ├─ src/
+│  ├─ typings/
+│  └─ dist/
+├─ uxp/                         # 目标 Runtime 目录，待创建
+│  ├─ scripts/
+│  ├─ plugins/
+│  └─ hybrid/
 └─ docs/
    ├─ dev-manual/
    │  ├─ SUMMARY.md
@@ -82,7 +106,7 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
       └─ SUMMARY.md
 ```
 
-目标源码、Schema 和工具目录以[目录结构](docs/dev-manual/structures/directory-structure.md)为准；该结构尚未在仓库中实现。
+`src/` 当前为空，根级 `extendscript/` 与 `uxp/` 尚未创建。完整目标源码、Schema、工具和 Runtime 输出位置以[目录结构](docs/dev-manual/structures/directory-structure.md)为唯一依据。
 
 ## 设计原则
 

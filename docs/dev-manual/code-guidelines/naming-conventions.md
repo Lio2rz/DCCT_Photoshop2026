@@ -94,7 +94,7 @@ package.metadata.json.id
 - UXP Script Entry 使用 `.psjs`。
 - UXP Plugin 与 Hybrid Plugin 的安装 Artifact 使用 `.ccx`。
 - 项目 Sidecar 固定命名为 `package.metadata.json`。
-- npm 工具链文件固定命名为 `package.json`。
+- Node.js / pnpm 工具链的 Package Manifest 固定命名为 `package.json`。
 - Adobe UXP Runtime Manifest 固定命名为 `manifest.json`。
 
 完整字段、Locale Key 和 fallback 规则见[配置](../getting-started/configuration.md)。

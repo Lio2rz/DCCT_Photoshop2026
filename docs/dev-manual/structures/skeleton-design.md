@@ -5,6 +5,8 @@
 
 > **Monorepo + Runtime Boundary + Unified Package Metadata**
 
+开发技术基线是 Node.js 24 LTS、pnpm Workspace 与 TypeScript。`src/`、`extendscript/` 与 `uxp/` 保持为仓库根级目录；各 Runtime 的源码和 `dist/` 位置以[目录结构](directory-structure.md)为唯一依据。
+
 ## 设计决定
 
 ### 仓库级共享
@@ -27,7 +29,7 @@ Async Model、UI Code 或 Execution Mechanism。
 ### Package 级交付
 
 - Script Package 由 Runtime Artifact 与 `package.metadata.json` 组成。
-- Plugin Source 同时需要项目 Metadata、Adobe `manifest.json` 和 Node / TypeScript 工具链配置。
+- Plugin Source 同时需要项目 Metadata、Adobe `manifest.json` 和 pnpm / TypeScript 工具链配置。
 - Plugin Distribution 由 `.ccx` 与供 Automation Framework 读取的 Sidecar Metadata 组成。
 - Loader 读取 Metadata 中明确声明的身份和入口，不通过目录名推导。
 

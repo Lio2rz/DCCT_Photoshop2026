@@ -1,13 +1,13 @@
 # 工程骨架
 <!-- BEGIN: auto-generated -->
 
-以下是 README L445–L550 定义的**完整目标目录结构**，不是当前文件系统快照。实现时可以按路线图分阶段创建；没有 Native C++ 需求时可暂不创建 `uxp/hybrid/`。
+本页保留历史 README 审计得出的 Automation Package 最小骨架，并应用后续确认的技术选型。它不是当前文件系统快照；没有 Native C++ 需求时可暂不创建 `uxp/hybrid/`。
 
 ## 完整目标仓库树
 
 完整目标树及各目录职责以[目录结构](../../structures/directory-structure.md#目录结构)为权威来源。本页不保留目录树副本。
 
-根级 `src/` 的职责仍需在工程实现前确定：它只能在明确承载跨 Runtime Contract/Capability 源文件时创建，否则不应留下无职责目录。
+`src/`、`extendscript/` 与 `uxp/` 均保持为仓库根级目录。不得把两个 Runtime 目录移动到 `src/` 下，也不得把各 Runtime 的 `dist/` 合并成根级 `dist/`；完整位置以[目录结构](../../structures/directory-structure.md#目录结构)为唯一依据。
 
 ## Automation Package 最小结构
 

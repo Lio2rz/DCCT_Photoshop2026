@@ -22,7 +22,7 @@ Capability 层定义“做什么”；Runtime Implementation 定义“如何在�
 开发源码允许三层共享：仓库 Runtime 级 `_shared`、Group 级 `_shared`、Package 私有 `lib`。
 
 ```text
-src/
+extendscript/src/
 ├─ _shared/
 │  ├─ core/
 │  │  ├─ result.jsxinc
@@ -42,10 +42,10 @@ Build 必须解析 `.jsxinc` 并生成尽可能 Self-contained 的 `.jsx`。最�
 
 ## UXP Script 组织
 
-每个 Package 将 TypeScript/现代 JavaScript源码与 Metadata 放在独立目录。构建后只交付 `.psjs` 和 Sidecar；Node、TypeScript 与测试文件不得泄漏为 Runtime 依赖。
+每个 Package 将 TypeScript/现代 JavaScript 源码与 Metadata 放在 `uxp/scripts/src/` 的独立目录。构建后只交付 `.psjs` 和 Sidecar；Node、pnpm、TypeScript 与测试文件不得泄漏为 Runtime 依赖。
 
 ```text
-dist/
+uxp/scripts/dist/
 └─ document/
    └─ create/
       ├─ create.psjs
@@ -54,27 +54,33 @@ dist/
 
 ## UXP Plugin 与 Hybrid 组织
 
-Plugin Source 必须把 Adobe Manifest、npm 工具链和项目 Metadata 分开。Hybrid 进一步隔离 UXP 与 Native 源码：
+`uxp/plugins/` 中的 Plugin Source 必须把 Adobe Manifest、pnpm / TypeScript 工具链和项目 Metadata 分开。Hybrid 在 `uxp/hybrid/<plugin_name>/src/` 内进一步隔离 UXP 与 Native 源码：
 
 ```text
-src/
+uxp/hybrid/<plugin_name>/src/
 ├─ uxp/
 └─ native/
 ```
 
 构建目录不是正式发行目录；正式发行模型是 `.ccx` 加外置 `package.metadata.json`。Source Metadata 中的 `runtime.manifest` 不得被误用为发行 Sidecar 相邻路径。
 
-## `src/` 与 `dist/`
+## Runtime `src/` 与 `dist/`
 
 ```text
-Source of Truth
-    = src/
+ExtendScript Source of Truth
+    = extendscript/src/
+
+UXP Script Source of Truth
+    = uxp/scripts/src/
+
+UXP Plugin Source of Truth
+    = uxp/plugins/<plugin_name>/src/
 
 Build Result
-    = dist/
+    = each Runtime subtree dist/
 ```
 
-禁止直接修改 `dist/`。任何 Artifact 变更都必须回到源码、Metadata 或构建工具后重新生成，并接受结构与内容校验。
+禁止直接修改各 Runtime 的 `dist/`。任何 Artifact 变更都必须回到对应源码、Metadata 或构建工具后重新生成，并接受结构与内容校验。
 
 ## 协议与测试组织
 

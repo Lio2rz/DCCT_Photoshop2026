@@ -1,7 +1,20 @@
 # 系统要求
 <!-- BEGIN: auto-generated -->
 
-本页记录目标开发环境和 Runtime 约束，不表示仓库已经安装或配置这些工具。具体版本必须由目标 Capability 的 Adobe API 需求和 Photoshop Host Test 决定。
+本页记录目标开发环境和 Runtime 约束，不表示仓库已经安装或配置这些工具。通用构建环境采用 Node.js 24 LTS、pnpm 与 TypeScript；Photoshop 版本仍必须由目标 Capability 的 Adobe API 需求和 Photoshop Host Test 决定。安装和配置流程见[开发环境](../environments/developments/developments.md)。
+
+## 通用开发工具
+
+| 工具 | 目标基线 | 职责 |
+| --- | --- | --- |
+| Node.js | 24 LTS | 执行构建、校验、测试和打包工具；不属于 Photoshop Runtime |
+| pnpm | 由根 `package.json` 的 `packageManager` 固定 | 管理 Monorepo Workspace、依赖和唯一 Lockfile |
+| TypeScript | 由 `pnpm-lock.yaml` 固定 | 构建 UXP 源码；为 ExtendScript JavaScript 提供无输出静态检查 |
+| VS Code | 团队支持版本 | 编辑 `.jsx`、`.jsxinc`、`.ts`、JSON 与 `.d.ts` |
+| Photoshop | 按 Package 兼容范围 | 执行真实 Host Test |
+| UXP Developer Tool | 与目标 UXP/Photoshop 组合验证 | 加载、调试和打包 UXP Plugin，并支持 Adobe 文档列出的 UXP Script 调试流程 |
+
+Node.js 官方建议生产应用使用 Active LTS 或 Maintenance LTS；截至本基线日期，24 为 LTS，因此项目选择 Node.js 24 LTS。pnpm 和 TypeScript 的精确版本必须在配置落地时提交到版本控制，不能依赖开发者机器上的未固定全局版本。
 
 ## Photoshop Host 基线
 
@@ -29,12 +42,14 @@ ExtendScript Runtime 以 ECMAScript 3 兼容性为开发基线。编辑器能够
 目标开发环境包括：
 
 - VS Code，用于编辑。
-- ExtendScript/Photoshop `.d.ts`，仅提供 IDE 类型信息。
+- 项目维护的 `extendscript/typings/*.d.ts`，仅提供 ExtendScript、Photoshop DOM 与项目契约的开发期类型信息。
 - 经版本验证的 ExtendScript 调试工具，用于 Photoshop Host 调试。
-- Python 3，供规划中的 Build、Validate、Package 和 Test 工具使用。
+- Node.js 24 LTS、pnpm 与 TypeScript，供规划中的 Build、Validate、Package 和 Test 工具使用。
 - 安装了目标 Photoshop 版本的真实 Host 环境。
 
-最终 ExtendScript Package 不得依赖 Python、Poetry、pip、Node.js、npm、TypeScript、`.d.ts` 或源码树中的共享 include 路径。
+TypeScript 对可直接解析的 `.jsx` 以及 Builder 为 `.jsxinc` 生成的临时检查投影启用 `allowJs`、`checkJs` 与 `noEmit`。`.d.ts` 不参与拼接或打包；ES3 语法兼容性必须由独立检查器和 Photoshop Host Test 保障。TypeScript 5.5 已使 `target: ES3` 不再生效，因此不得把 `tsc` 当作 ExtendScript ES3 代码生成器。
+
+最终 ExtendScript Package 不得依赖 Node.js、pnpm、TypeScript、`.d.ts`、Python、Poetry、pip 或源码树中的共享 include 路径。权威目录树中的 `.py` 工具入口名称保持不变，但不因此成为 Photoshop Runtime 依赖；其开发期实现职责仍待单独确认。
 
 若 Windows 外部程序经 Photoshop Automation/COM 调用脚本，集成层必须明确使用 `DoJavaScript` 传递脚本文本，还是使用 `DoJavaScriptFile` 传递文件路径。
 
@@ -44,7 +59,7 @@ ExtendScript Runtime 以 ECMAScript 3 兼容性为开发基线。编辑器能够
 
 - 支持 `.psjs` 的 Photoshop 23.5 或更高版本。
 - VS Code。
-- 规划中的 TypeScript/现代 JavaScript检查和转换工具链。
+- Node.js 24 LTS、pnpm 和 TypeScript 构建工具链。
 - UXP Developer Tool，用于 Adobe 支持范围内的脚本调试。
 
 最终 Runtime Artifact 必须是 `.psjs`；TypeScript 与 Node.js 只属于开发和 Build Toolchain。UXP Script 不需要 UXP Plugin `manifest.json`，也不经过 `.ccx`、CCD Install 或 UPIA Install。
