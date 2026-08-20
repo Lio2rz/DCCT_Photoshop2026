@@ -445,14 +445,11 @@ Hybrid Plugin 仍然使用 Plugin Installation Lifecycle。
 # 9. 项目结构
 
 ```text
+
 photoshop/
 ├─ README.md
 │
 ├─ docs/
-│  ├─ architecture/
-│  ├─ contracts/
-│  ├─ migration/
-│  └─ runtimes/
 │
 ├─ schemas/
 │  ├─ package-metadata.schema.json
@@ -463,6 +460,8 @@ photoshop/
 ├─ tools/
 │  ├─ build.py
 │  └─ validate.py
+|
+├─ src/
 │
 ├─ extendscript/
 │  ├─ README.md
