@@ -41,7 +41,7 @@ manifest.json.version
 runtime.entry
 ```
 
-必须在最终 Distribution Package 中存在。
+对于非 `example` 组的可发行 Script，必须在最终 Distribution ZIP 的对应 `<group>/<package>/` 中存在。
 
 ## 四层测试模型
 

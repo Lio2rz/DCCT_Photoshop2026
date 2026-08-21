@@ -12,7 +12,7 @@
 | 操作 | 输入 | 输出或结果 | 适用对象 |
 |---|---|---|---|
 | Build | 开发源码 | Runtime Files 或 Runtime Artifact | 全部 Runtime |
-| Package | Runtime Artifact 与 Metadata | Script Package 目录或 `.ccx` | 全部 Runtime，工具边界不同 |
+| Package | Runtime Artifact 与 Metadata | ExtendScript 聚合 ZIP、Script Package 目录或 `.ccx` | 全部 Runtime，工具边界不同 |
 | Install | `.ccx` | Installed Plugin | UXP Plugin、UXP Hybrid Plugin |
 | Execute | Script Artifact 或已加载插件命令 | Runtime Result | `.jsx`、`.psjs` 或已安装插件 |
 
@@ -33,12 +33,15 @@ TypeScript UXP Plugin
 
 ## Package
 
-ExtendScript Package 由仓库 TypeScript CLI 将构建结果与 Sidecar Metadata 组成目录：
+ExtendScript Package 由仓库 TypeScript CLI 将非 `example` 组的构建目录聚合为一个 ZIP：
 
 ```text
-Self-contained .jsx + package.metadata.json
+extend_script/build/<group>/<package>/
+    self-contained .jsx
+    package.metadata.json
     ↓
-extend_script/dist/<group>/<package>/
+extend_script/dist/extend_script.zip
+    <group>/<package>/...
 ```
 
 该目录不是压缩包或安装包。UXP Plugin Package 则由 UDT 将 Plugin Runtime Files 创建为正式安装包：

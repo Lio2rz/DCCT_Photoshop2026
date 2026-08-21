@@ -32,10 +32,13 @@ type-check projections remain a later Builder step because ExtendScript preproce
 TypeScript input. ScriptUI, BridgeTalk, Socket, ExternalObject, E4X, UXP, Web DOM, and Node.js types are intentionally
 absent from this baseline.
 
-`build` resolves repository-local `.jsxinc` dependencies and writes self-contained JSX to `extend_script/build/`.
-`package` always validates and rebuilds before writing JSX plus `package.metadata.json` to `extend_script/dist/`.
-Neither command executes Photoshop, installs scripts, creates ZIP files, or creates `.ccx` packages.
-Neither command copies `.d.ts` files into `build/` or `dist/`.
+`build` resolves repository-local `.jsxinc` dependencies and writes self-contained JSX plus `package.metadata.json`
+to `extend_script/build/<group>/<package>/`.
+`package` always validates and rebuilds before creating `extend_script/dist/extend_script.zip`. The archive preserves
+the `<group>/<package>/` layout and excludes the top-level `example` group. Because it produces one workspace-wide
+archive, `package` does not accept `--id` or `--path`; those selectors remain available to `validate` and `build`.
+Neither command executes Photoshop, installs scripts, or creates `.ccx` packages. Neither command copies `.d.ts`
+files into `build/` or the ZIP archive.
 
 Absolute includes, `JSINCLUDE`, paths outside `extend_script/src/`, E4X, `for each`, modern JavaScript syntax, and
 Node/Browser/UXP runtime APIs are outside the current reproducible ES3 policy. A successful offline package still

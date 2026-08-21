@@ -63,9 +63,9 @@ src/
 ```
 
 ExtendScript Build Tool 已实现 Discover Packages、Validate Structure、Validate Metadata、Validate ES3 Policy、
-Resolve `.jsxinc`、Bundle JSX 和 Generate `build/`。独立 Package 命令会重新执行校验与构建，再事务式生成
-`dist/` 下的自包含 JSX 与 Sidecar Metadata。隔离的 Typings 配置与编译型 Fixtures 已实现；原始源码的
-TypeScript `checkJs` 临时投影与 Photoshop Host Test 仍待实现。
+Resolve `.jsxinc`、Bundle JSX，以及在 `build/` 生成自包含 JSX 与 Sidecar Metadata。独立 Package 命令会
+重新执行校验与构建，再把非 `example` 组事务式聚合为 `dist/extend_script.zip`。隔离的 Typings 配置与
+编译型 Fixtures 已实现；原始源码的 TypeScript `checkJs` 临时投影与 Photoshop Host Test 仍待实现。
 
 ## UXP Script Toolchain
 

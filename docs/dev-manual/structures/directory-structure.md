@@ -75,13 +75,11 @@ photoshop/
 │  ├─ build/
 │  │  └─ <group>/
 │  │     └─ <package_name>/
-│  │        └─ <package_name>.jsx
+│  │        ├─ <package_name>.jsx
+│  │        └─ package.metadata.json
 │  │
 │  └─ dist/
-│     └─ <group>/
-│        └─ <package_name>/
-│           ├─ <package_name>.jsx
-│           └─ package.metadata.json
+│     └─ extend_script.zip      # 保留 <group>/<package_name>/，排除 example 组
 │
 └─ uxp/
    ├─ README.md

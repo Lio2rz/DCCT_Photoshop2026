@@ -50,8 +50,8 @@ ExtendScript 子功能位于 `src/extendscript/`；工具以 Package Metadata �
 2. `noEmit` Typings 检查与编译型 Fixtures 已实现；原始 `.jsx` / `.jsxinc` 的临时检查投影仍待实现，
    ES3 Policy 继续独立校验 Runtime 语法边界。
 3. 解析并打包 `.jsxinc`。ES3 Policy、Include Resolution 与循环/越界检查已经实现。
-4. 在 `extend_script/build/` 生成 Self-contained `.jsx`，再由独立 Package 命令在 `extend_script/dist/`
-   生成 `.jsx` 与 Sidecar Metadata；该链路已经实现。
+4. 在 `extend_script/build/` 生成 Self-contained `.jsx` 与 Sidecar Metadata，再由独立 Package 命令将非
+   `example` 组聚合为 `extend_script/dist/extend_script.zip`；该链路已经实现。
 5. 实现经校验的外部执行通道，并明确 `DoJavaScript` 与 `DoJavaScriptFile` 的输入差异。
 6. 对请求、结果、错误和序列化执行 Contract Test 与 Photoshop Host Test。
 

@@ -35,7 +35,7 @@ pnpm package:extendscript
 | 路径 | 内容 | 构建结果 |
 | --- | --- | --- |
 | `src/` | 根级 TypeScript CLI 源码 | 仅供开发与 CI 使用，不进入任何 Photoshop Artifact |
-| `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `build/` 中间 JSX；`dist/` JSX 与 Sidecar Metadata |
+| `extend_script/src/` | 原生 ES3 `.jsx` / `.jsxinc` 与 Metadata | `build/` 中间 JSX 与 Metadata；`dist/extend_script.zip` 聚合包 |
 | `uxp/scripts/src/` | TypeScript UXP Script 源码与 Metadata | `uxp/scripts/dist/` 下的 `.psjs` 与 Sidecar Metadata |
 | `uxp/plugins/<plugin_name>/src/` | TypeScript UXP Plugin Runtime Files | `build/` 下供 UDT 加载的开发输出 |
 | `uxp/hybrid/<plugin_name>/src/` | 可选 UXP + Native C++ 源码 | `build/` 下供 UDT 加载的开发输出 |
@@ -50,8 +50,8 @@ pnpm package:extendscript
 3. `pnpm check:types:extendscript` 当前验证 Ambient Declarations 与编译型 Fixtures。目标 Builder 后续必须为
    含预处理指令的 `.jsx` / `.jsxinc` 生成临时检查投影或在 Include Resolution 后检查，且不得写入源码目录。
 4. 运行独立 ES3 Policy Check。类型检查不能证明语法和 API 在 ExtendScript Runtime 中可用。
-5. 解析 `.jsxinc` 并在 `extend_script/build/` 构建自包含 `.jsx`。
-6. 运行 Package 命令重新校验和构建，并向 `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。
+5. 解析 `.jsxinc` 并在 `extend_script/build/` 构建自包含 `.jsx` 与 Sidecar Metadata。
+6. 运行 Package 命令重新校验和构建，将非 `example` 组写入 `extend_script/dist/extend_script.zip`。
 7. 在明确版本的 Photoshop 中进行 Host Test。
 
 `.d.ts` 不是 Adobe Runtime 文件，不参与 Include Resolution、不生成代码、不复制到 `dist/`。TypeScript 的 `target: ES3` 已不能作为转译方案，因此项目不以 `.ts` 作为 ExtendScript Runtime Source。

@@ -19,7 +19,8 @@ Photoshop Host Test 与已验证兼容矩阵仍未建立。
 ## ExtendScript 检查
 
 - 独立 ES3 Policy Check 已实现，拒绝现代语法和高置信度的未允许 Runtime API。
-- Builder 已验证 `.jsxinc` 可解析且最终 `.jsx` 自包含；Packager 只写入 JSX 与 Sidecar Metadata。
+- Builder 已验证 `.jsxinc` 可解析且最终 `.jsx` 自包含，并把 JSX 与 Sidecar Metadata 写入 `build/`；
+  Packager 验证单一 ZIP 的聚合布局与 `example` 组排除规则。
 - `extend_script/typings/*.d.ts`、隔离的 `noEmit` 配置和编译型 Fixtures 已实现；Fixtures 同时验证 Node、
   Browser、UXP 与未纳入子系统的类型不会泄漏。
 - 原始 `.jsx` / `.jsxinc` 的 TypeScript 临时检查投影仍待实现；当前 Typings 检查不能替代该投影。

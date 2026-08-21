@@ -27,9 +27,9 @@ flowchart TD
     Policy["Validate ES3 Policy"]
     Includes["Resolve .jsxinc"]
     Bundle["Bundle JSX"]
-    Build["Generate build"]
-    Package["Package JSX + Metadata"]
-    Output["Generate dist"]
+    Build["Generate build JSX + Metadata"]
+    Package["Aggregate non-example packages"]
+    Output["Generate extend_script.zip"]
 
     Discover --> Structure
     Structure --> Metadata
@@ -40,8 +40,10 @@ flowchart TD
     Build --> Package --> Output
 ```
 
-ExtendScript `build` 只生成自包含 JSX 中间产物。独立 `package` 命令始终重新校验并构建，再事务式更新
-`extend_script/dist/`。这里的 Script Package 是目录化发行结果，不是 ZIP、`.ccx` 或安装操作。
+ExtendScript `build` 在 `extend_script/build/<group>/<package>/` 生成自包含 JSX 与 Sidecar Metadata。独立
+`package` 命令始终重新校验并构建，再把非 `example` 组事务式聚合为
+`extend_script/dist/extend_script.zip`。聚合打包不接受 `--id` 或 `--path` 选择器；该 ZIP 是 Script 分发包，
+不是 `.ccx` 或安装操作。
 
 ### UXP Script
 

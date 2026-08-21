@@ -16,7 +16,7 @@ Request / Result Schema
 最小断言包括：
 
 - `package.metadata.json` 可以解析，且 `schemaVersion`、`id`、`version`、`runtime.type` 合法。
-- Script 的 `runtime.entry` 存在于最终 Package Root 下。
+- 非 `example` 组 Script 的 `runtime.entry` 存在于最终 Distribution ZIP 的对应 Package Root 下。
 - Plugin 的 `runtime.manifest` 指向构建输入中的 Adobe `manifest.json`。
 - 同一 `(id, runtime.type)` 不出现重复实现。
 - `displayName` 等本地化字段结构一致。

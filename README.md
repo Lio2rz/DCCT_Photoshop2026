@@ -39,8 +39,8 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 - `src/` 是根级 TypeScript CLI：`cli.ts` 与 `commands/*.ts` 是封装入口，`extendscript/*` 承载独立业务模块，
   `utils/*` 只提供通用基础设施。
 - `extend_script/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extend_script/typings/*.d.ts` 只参与
-  编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。中间构建写入 `extend_script/build/`，
-  打包结果写入 `extend_script/dist/`。
+  编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建后的 JSX 与 Metadata 写入
+  `extend_script/build/<group>/<package>/`，非 `example` 组统一打包为 `extend_script/dist/extend_script.zip`。
 - `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于
   `uxp/scripts/src/` 和 `uxp/scripts/dist/`。Plugin 与 Hybrid 的 Node 工具只生成供 UDT 加载的开发输出；
   `.ccx` Package 由 UDT 创建，安装由 Creative Cloud Desktop 执行，不进入根级 CLI。
@@ -79,8 +79,8 @@ TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境
 - 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，以及可复现的私有 pnpm / TypeScript Workspace 基线。
 - 已实现 ExtendScript v1 Metadata Schema，以及分层的 Create、Validate、Build、Package TypeScript CLI 和自动测试。
 - 已实现 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 的开发期 Ambient Declarations；它们不构成 Host 兼容性证明。
-- `build` 在 `extend_script/build/` 生成自包含 JSX；`package` 自动重新验证和构建，再向
-  `extend_script/dist/` 写入 JSX 与 Sidecar Metadata。
+- `build` 在 `extend_script/build/` 生成自包含 JSX 与 Sidecar Metadata；`package` 自动重新验证和构建，
+  再把非 `example` 组聚合为 `extend_script/dist/extend_script.zip`。
 - 尚未实现 Request/Result Schema、Catalog、Resolver、Executor、Photoshop Runtime 源码和 Host Test。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
@@ -108,8 +108,8 @@ TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境
 ├─ extend_script/               # ExtendScript 源码、构建与发行目录
 │  ├─ src/
 │  ├─ typings/                  # 已实现的 ExtendScript / Photoshop 2020 开发期声明
-│  ├─ build/
-│  └─ dist/
+│  ├─ build/                    # <group>/<package>/ 下的 JSX 与 Metadata
+│  └─ dist/                     # 非 example 组聚合为 extend_script.zip
 ├─ uxp/                         # UXP Runtime 目标目录
 │  ├─ scripts/
 │  ├─ plugins/

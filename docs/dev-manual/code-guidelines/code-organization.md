@@ -77,10 +77,10 @@ UXP Plugin Source of Truth
     = uxp/plugins/<plugin_name>/src/
 
 ExtendScript Build Result
-    = extend_script/build/
+    = extend_script/build/<group>/<package>/
 
 ExtendScript Package Result
-    = extend_script/dist/
+    = extend_script/dist/extend_script.zip
 ```
 
 禁止直接修改 Runtime 的 `build/` 或 `dist/`。任何 Artifact 变更都必须回到对应源码、Metadata 或构建工具后

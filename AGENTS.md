@@ -20,15 +20,17 @@ The private pnpm workspace, ExtendScript CLI, Metadata Schema, and automated tes
 - `pnpm check:types:extendscript` — check the isolated ExtendScript typings and compile-time fixtures.
 - `pnpm test` — run the Node test suite without worker-process isolation.
 - `pnpm validate:extendscript` — validate all discovered ExtendScript packages.
-- `pnpm build:extendscript` — generate self-contained JSX under `extend_script/build/`.
-- `pnpm package:extendscript` — validate, rebuild, and stage JSX plus Metadata under `extend_script/dist/`.
+- `pnpm build:extendscript` — generate self-contained JSX plus Metadata under `extend_script/build/`.
+- `pnpm package:extendscript` — validate and rebuild the workspace, then create
+  `extend_script/dist/extend_script.zip`; this aggregate command does not accept package selectors.
 
 - `git status --short` — inspect changed and untracked files.
 - `git diff --check` — detect whitespace errors before committing.
 - `git log -5 --oneline` — review recent commit style and repository direction.
 
-Node.js 24 LTS, pnpm 11.22.0, and TypeScript 7.0.2 are pinned. ExtendScript Package means a staged script directory,
-not a ZIP or `.ccx`. Do not add UXP package or install commands.
+Node.js 24 LTS, pnpm 11.22.0, and TypeScript 7.0.2 are pinned. The ExtendScript distribution is one ZIP containing
+all staged `<group>/<package>/` directories except the top-level `example` group; it is not a `.ccx`. Do not add UXP
+package or install commands.
 
 Do not add Vite at the workspace root without a concrete UXP package requirement. UXP package-specific bundlers may
 prepare development output for UDT, but `.ccx` packaging belongs to UDT and installation belongs to Creative Cloud
