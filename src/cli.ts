@@ -19,7 +19,7 @@ Usage:
     pnpm cli -- create extend_script <group>/<package> [options]
     pnpm cli -- validate extend_script [--id <id> | --path <group>/<package>]
     pnpm cli -- build extend_script [--id <id> | --path <group>/<package>]
-    pnpm cli -- package extend_script [--id <id> | --path <group>/<package>]
+    pnpm cli -- package extend_script
 
 create required options:
     --id <photoshop.group.capability>

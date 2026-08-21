@@ -19,13 +19,24 @@ export async function readText(path: string): Promise<string> {
     return readFile(path, "utf8");
 }
 
+export async function readBinary(path: string): Promise<Uint8Array> {
+    return readFile(path);
+}
+
 export async function writeText(path: string, value: string): Promise<void> {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, normalizeCrLf(value), "utf8");
 }
 
-export function sha256(value: string): string {
-    return createHash("sha256").update(value, "utf8").digest("hex");
+export async function writeBinary(path: string, value: Uint8Array): Promise<void> {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, value);
+}
+
+export function sha256(value: string | Uint8Array): string {
+    return typeof value === "string"
+        ? createHash("sha256").update(value, "utf8").digest("hex")
+        : createHash("sha256").update(value).digest("hex");
 }
 
 export async function createDirectoryAtomically(

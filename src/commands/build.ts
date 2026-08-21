@@ -31,7 +31,8 @@ export async function runBuildCommand(args: string[], context: CommandContext): 
         return successResult(["No ExtendScript packages found."]);
     }
 
-    return successResult(build.artifacts.map((artifact) => (
-        `Built ${artifact.outputPath} (sha256 ${artifact.sha256}).`
-    )));
+    return successResult(build.artifacts.flatMap((artifact) => [
+        `Built ${artifact.entryPath} (sha256 ${artifact.entrySha256}).`,
+        `Built ${artifact.metadataPath} (sha256 ${artifact.metadataSha256}).`,
+    ]));
 }

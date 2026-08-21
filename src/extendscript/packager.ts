@@ -1,21 +1,24 @@
 import { join } from "node:path";
+import { zipSync, type Zippable } from "fflate";
 import { errorDiagnostic, type Diagnostic } from "../utils/diagnostics.ts";
 import {
-    normalizeCrLf,
-    readText,
+    readBinary,
     replaceDirectoryAtomically,
     sha256,
-    writeText,
+    writeBinary,
 } from "../utils/filesystem.ts";
-import { fromPortablePath, type WorkspacePaths } from "../utils/paths.ts";
+import type { WorkspacePaths } from "../utils/paths.ts";
 import type { BuildArtifact } from "./builder.ts";
-import { serializeMetadata } from "./metadata.ts";
+
+export const EXTENDSCRIPT_ARCHIVE_NAME = "extend_script.zip";
+
+const EXAMPLE_GROUP = "example";
+const ZIP_TIMESTAMP = new Date(1980, 0, 1, 0, 0, 0);
 
 export interface PackageArtifact {
-    entryPath: string;
-    entrySha256: string;
-    metadataPath: string;
-    metadataSha256: string;
+    archivePath: string;
+    packageCount: number;
+    sha256: string;
 }
 
 export interface PackageResult {
@@ -25,37 +28,28 @@ export interface PackageResult {
 
 interface PreparedPackage {
     artifact: BuildArtifact;
-    entryCode: string;
-    metadataCode: string;
-    entryPath: string;
-    metadataPath: string;
+    entryCode: Uint8Array;
+    metadataCode: Uint8Array;
 }
 
 export async function packageBuildArtifacts(
     paths: WorkspacePaths,
     buildArtifacts: BuildArtifact[],
-    replaceEntireRoot: boolean,
 ): Promise<PackageResult> {
+    const distributableArtifacts = buildArtifacts
+        .filter((artifact) => artifact.packageRecord.relativeDirectory.split("/")[0] !== EXAMPLE_GROUP)
+        .sort((left, right) => left.packageRecord.relativeDirectory.localeCompare(
+            right.packageRecord.relativeDirectory,
+            "en",
+        ));
+
     let prepared: PreparedPackage[];
     try {
-        prepared = await Promise.all(buildArtifacts.map(async (artifact) => {
-            const entryCode = await readText(artifact.outputPath);
-            const metadataCode = serializeMetadata(artifact.packageRecord.metadata);
-            const distributionPackage = fromPortablePath(
-                paths.distributionRoot,
-                artifact.packageRecord.relativeDirectory,
-            );
-            return {
-                artifact,
-                entryCode,
-                metadataCode,
-                entryPath: join(
-                    distributionPackage,
-                    ...artifact.packageRecord.metadata.runtime.entry.split("/"),
-                ),
-                metadataPath: join(distributionPackage, "package.metadata.json"),
-            };
-        }));
+        prepared = await Promise.all(distributableArtifacts.map(async (artifact) => ({
+            artifact,
+            entryCode: await readBinary(artifact.entryPath),
+            metadataCode: await readBinary(artifact.metadataPath),
+        })));
     } catch (error) {
         return {
             artifacts: [],
@@ -67,25 +61,36 @@ export async function packageBuildArtifacts(
         };
     }
 
+    const archivePath = join(paths.distributionRoot, EXTENDSCRIPT_ARCHIVE_NAME);
+    let archiveCode: Uint8Array | undefined;
     try {
-        if (replaceEntireRoot) {
-            await replaceDirectoryAtomically(paths.distributionRoot, async (temporaryRoot) => {
-                for (const item of prepared) {
-                    await writePackagedItem(temporaryRoot, item);
-                }
-            });
-        } else {
+        if (prepared.length > 0) {
+            const entries: Zippable = {};
             for (const item of prepared) {
-                const target = fromPortablePath(paths.distributionRoot, item.artifact.packageRecord.relativeDirectory);
-                await replaceDirectoryAtomically(target, async (temporaryDirectory) => {
-                    await writeText(
-                        fromPortablePath(temporaryDirectory, item.artifact.packageRecord.metadata.runtime.entry),
-                        item.entryCode,
-                    );
-                    await writeText(join(temporaryDirectory, "package.metadata.json"), item.metadataCode);
-                });
+                const packagePath = item.artifact.packageRecord.relativeDirectory;
+                const entryPath = `${packagePath}/${item.artifact.packageRecord.metadata.runtime.entry}`;
+                entries[entryPath] = item.entryCode;
+                entries[`${packagePath}/package.metadata.json`] = item.metadataCode;
             }
+            archiveCode = zipSync(entries, { level: 9, mtime: ZIP_TIMESTAMP });
         }
+    } catch (error) {
+        return {
+            artifacts: [],
+            diagnostics: [errorDiagnostic(
+                "PACKAGE_ZIP",
+                error instanceof Error ? error.message : String(error),
+                archivePath,
+            )],
+        };
+    }
+
+    try {
+        await replaceDirectoryAtomically(paths.distributionRoot, async (temporaryRoot) => {
+            if (archiveCode !== undefined) {
+                await writeBinary(join(temporaryRoot, EXTENDSCRIPT_ARCHIVE_NAME), archiveCode);
+            }
+        });
     } catch (error) {
         return {
             artifacts: [],
@@ -98,24 +103,11 @@ export async function packageBuildArtifacts(
     }
 
     return {
-        artifacts: prepared.map((item) => ({
-            entryPath: item.entryPath,
-            entrySha256: sha256(normalizeCrLf(item.entryCode)),
-            metadataPath: item.metadataPath,
-            metadataSha256: sha256(normalizeCrLf(item.metadataCode)),
-        })),
+        artifacts: archiveCode === undefined ? [] : [{
+            archivePath,
+            packageCount: prepared.length,
+            sha256: sha256(archiveCode),
+        }],
         diagnostics: [],
     };
-}
-
-async function writePackagedItem(
-    temporaryRoot: string,
-    item: PreparedPackage,
-): Promise<void> {
-    const packageRoot = fromPortablePath(temporaryRoot, item.artifact.packageRecord.relativeDirectory);
-    await writeText(
-        fromPortablePath(packageRoot, item.artifact.packageRecord.metadata.runtime.entry),
-        item.entryCode,
-    );
-    await writeText(join(packageRoot, "package.metadata.json"), item.metadataCode);
 }
