@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.example.hello_world",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "hello_world.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "23.0"
+  },
+  "displayName": {
+    "en-US": "Hello World"
+  },
+  "description": {
+    "en-US": "Displays a Hello World alert in Photoshop."
+  },
+  "interactive": true
+}
