@@ -55,7 +55,7 @@
         - [工程骨架](development/engineering-baseline/project-scaffold.md)
         - [骨架实现计划](development/engineering-baseline/skeleton-implementation-plan.md)
         - [工具链](development/engineering-baseline/toolchain.md)
-    - [ExtendScript](development/extend-script/extend_script.md)
+    - [ExtendScript](development/extend-script/extend-script.md)
         - [Example Packages](development/extend-script/example/example.md)
             - [hello_world](development/extend-script/example/hello-world.md)
             - [host_result_rule](development/extend-script/example/host-result-rule.md)

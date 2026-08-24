@@ -67,7 +67,7 @@ Sidecar Metadata 计划描述：
     "id": "photoshop.document.create",
     "version": "1.0.0",
     "runtime": {
-        "type": "extend-script",
+        "type": "extend_script",
         "entry": "create.jsx"
     },
     "host": {
@@ -217,7 +217,7 @@ uxp-hybrid
 ```json
 {
     "runtime": {
-        "type": "extend-script",
+        "type": "extend_script",
         "entry": "create.jsx"
     }
 }

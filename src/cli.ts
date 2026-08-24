@@ -46,8 +46,8 @@ export async function runCli(
     }
 
     const [command, runtime, ...commandArgs] = args;
-    if (runtime !== "extend-script") {
-        return usageResult("Runtime must be extend-script.");
+    if (runtime !== "extend_script") {
+        return usageResult("Runtime must be extend_script.");
     }
 
     try {

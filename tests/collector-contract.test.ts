@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 import { resolveIncludes } from "../src/extendscript/include-resolver.ts";
 
 const repositoryRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const sourceRoot = join(repositoryRoot, "extend-script", "src");
+const sourceRoot = join(repositoryRoot, "extend_script", "src");
 const qaRoot = join(sourceRoot, "qa");
 const sharedRoot = join(qaRoot, "_shared");
 
@@ -128,10 +128,16 @@ test("C15 reads RGB histograms in an isolated duplicate without changing the sel
     let duplicateDeselected = 0;
     let originalSelectionTouched = false;
     const selectedComponents: number[] = [];
-    const componentChannels = [{ index: 0 }, { index: 1 }, { index: 2 }];
     const sourceHistograms = [[1, 2], [3, 4], [5, 6]];
     const duplicateLayer = { name: "duplicate", visible: true };
     let activeChannels: Array<{ index: number }> = [];
+    const componentChannels = sourceHistograms.map((histogram, index) => ({
+        index,
+        get histogram(): number[] {
+            if (activeChannels[0]?.index !== index) { throw new Error("component channel is not active"); }
+            return histogram;
+        },
+    }));
     const duplicate = {
         get activeChannels(): Array<{ index: number }> { return activeChannels; },
         set activeChannels(value: Array<{ index: number }>) {
@@ -142,7 +148,6 @@ test("C15 reads RGB histograms in an isolated duplicate without changing the sel
         artLayers: [duplicateLayer],
         close: () => { duplicateClosed = true; },
         componentChannels,
-        get histogram(): number[] { return sourceHistograms[activeChannels[0]?.index ?? -1] ?? []; },
         layerSets: [],
         selection: { deselect: () => { duplicateDeselected += 1; } },
     };
@@ -226,7 +231,13 @@ test("C15 reads the HSB saturation histogram from the isolated duplicate when th
     let duplicateClosed = false;
     let selectedComponent = -1;
     const saturationHistogram = [0, 7, 0];
-    const componentChannels = [{ index: 0 }, { index: 1 }, { index: 2 }];
+    const componentChannels = [0, 1, 2].map((index) => ({
+        index,
+        get histogram(): number[] {
+            if (selectedComponent !== index) { throw new Error("component channel is not active"); }
+            return index === 1 ? saturationHistogram : [];
+        },
+    }));
     const duplicateLayer = { name: "duplicate", visible: true };
     const duplicate = {
         set activeChannels(value: Array<{ index: number }>) { selectedComponent = value[0]?.index ?? -1; },
@@ -234,7 +245,6 @@ test("C15 reads the HSB saturation histogram from the isolated duplicate when th
         artLayers: [duplicateLayer],
         close: () => { duplicateClosed = true; },
         componentChannels,
-        get histogram(): number[] { return selectedComponent === 1 ? saturationHistogram : []; },
         layerSets: [],
         mergeVisibleLayers: () => undefined,
         selection: { deselect: () => undefined },

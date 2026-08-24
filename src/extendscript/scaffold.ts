@@ -48,7 +48,7 @@ export async function scaffoldPackage(paths: WorkspacePaths, options: ScaffoldOp
         id: options.id,
         version: options.version,
         runtime: {
-            type: "extend-script",
+            type: "extend_script",
             entry: options.entry,
         },
         host: {

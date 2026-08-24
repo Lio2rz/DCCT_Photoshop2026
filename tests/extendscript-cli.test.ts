@@ -41,7 +41,7 @@ test("create, validate, build, and package an ExtendScript package", async (cont
     ), commandContext);
     assert.equal(createAdditionalPackage.exitCode, 0);
 
-    const packageRoot = join(commandContext.repositoryRoot, "extend-script", "src", "document", "create");
+    const packageRoot = join(commandContext.repositoryRoot, "extend_script", "src", "document", "create");
     const entryPath = join(packageRoot, "create.jsx");
     const includeDirectory = join(packageRoot, "lib");
     await mkdir(includeDirectory, { recursive: true });
@@ -64,7 +64,7 @@ test("create, validate, build, and package an ExtendScript package", async (cont
     assert.equal(build.exitCode, 0);
     const buildEntry = join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "build",
         "document",
         "create",
@@ -75,10 +75,10 @@ test("create, validate, build, and package an ExtendScript package", async (cont
     assert.doesNotMatch(builtCode, /@include/);
     assert.doesNotMatch(builtCode, /^\s*#include\b/m);
     const buildMetadata = join(dirname(buildEntry), "package.metadata.json");
-    assert.equal(JSON.parse(await readFile(buildMetadata, "utf8")).runtime.type, "extend-script");
+    assert.equal(JSON.parse(await readFile(buildMetadata, "utf8")).runtime.type, "extend_script");
     await readFile(join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "build",
         "example",
         "hello_world",
@@ -91,9 +91,9 @@ test("create, validate, build, and package an ExtendScript package", async (cont
 
     const archivePath = join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "dist",
-        "extend-script.zip",
+        "extend_script.zip",
     );
     const archiveCode = await readFile(archivePath);
     const archive = unzipSync(archiveCode);
@@ -107,11 +107,11 @@ test("create, validate, build, and package an ExtendScript package", async (cont
     assert.match(packagedCode, /includeMarker = \"packaged\"/);
     assert.equal(
         JSON.parse(strFromU8(archive["document/create/package.metadata.json"])).runtime.type,
-        "extend-script",
+        "extend_script",
     );
     await assert.rejects(readFile(join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "dist",
         "document",
         "create",
@@ -147,7 +147,7 @@ test("metadata schema and package path are enforced", async (context) => {
     assert.equal((await runCreateCommand(createArguments(), commandContext)).exitCode, 0);
     const metadataPath = join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "src",
         "document",
         "create",
@@ -165,7 +165,7 @@ test("metadata schema and package path are enforced", async (context) => {
 test("include validation rejects cycles, absolute paths, and source escapes", async (context) => {
     const commandContext = await createTemporaryWorkspace(context);
     assert.equal((await runCreateCommand(createArguments(), commandContext)).exitCode, 0);
-    const packageRoot = join(commandContext.repositoryRoot, "extend-script", "src", "document", "create");
+    const packageRoot = join(commandContext.repositoryRoot, "extend_script", "src", "document", "create");
     const entryPath = join(packageRoot, "create.jsx");
     const includeDirectory = join(packageRoot, "lib");
     await mkdir(includeDirectory, { recursive: true });
@@ -270,7 +270,7 @@ test("execute resolves only current built package artifacts", async (context) =>
 
     const sourceEntry = join(
         commandContext.repositoryRoot,
-        "extend-script",
+        "extend_script",
         "src",
         "document",
         "create",
@@ -405,11 +405,11 @@ test("Windows executor encodes PowerShell requests and maps transport responses"
 
 test("CLI facade reports usage errors and supports an empty workspace", async (context) => {
     const commandContext = await createTemporaryWorkspace(context);
-    assert.equal((await runCli(["unknown", "extend-script"], commandContext)).exitCode, 2);
+    assert.equal((await runCli(["unknown", "extend_script"], commandContext)).exitCode, 2);
     assert.equal((await runCli(["validate", "uxp-script"], commandContext)).exitCode, 2);
-    assert.equal((await runCli(["execute", "extend-script"], commandContext)).exitCode, 2);
+    assert.equal((await runCli(["execute", "extend_script"], commandContext)).exitCode, 2);
 
-    const emptyValidation = await runCli(["validate", "extend-script"], commandContext);
+    const emptyValidation = await runCli(["validate", "extend_script"], commandContext);
     assert.equal(emptyValidation.exitCode, 0);
     assert.deepEqual(emptyValidation.messages, ["No ExtendScript packages found."]);
 });

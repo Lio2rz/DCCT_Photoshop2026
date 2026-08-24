@@ -143,7 +143,7 @@ async function validatePackage(
     if (normalizedPackagePath !== packageRecord.relativeDirectory) {
         diagnostics.push(errorDiagnostic(
             "PACKAGE_PATH",
-            "ExtendScript packages must use extend-script/src/<snake_case group>/<snake_case package>.",
+            "ExtendScript packages must use extend_script/src/<snake_case group>/<snake_case package>.",
             packageRecord.directory,
         ));
     }

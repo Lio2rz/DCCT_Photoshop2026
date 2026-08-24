@@ -24,80 +24,69 @@ function colorThresholdDocumentMode(value) {
     return Number(value);
 }
 
-function colorThresholdCaptureState(psDocument) {
-    var selectionChannel = null;
-    var hasSelection = false;
-    try {
-        psDocument.selection.bounds;
-        selectionChannel = psDocument.channels.add();
-        psDocument.selection.store(selectionChannel);
-        hasSelection = true;
-    } catch (error) {
-        if (selectionChannel !== null) {
-            try { selectionChannel.remove(); } catch (ignore) {}
-            selectionChannel = null;
-        }
-    }
-    return {
-        activeLayer: psDocument.activeLayer,
-        hasSelection: hasSelection,
-        selectionChannel: selectionChannel
-    };
+function colorThresholdFirstReadableHistogram(psDocument, reader) {
+    var output = null;
+    var found = false;
+    qaForEachContainer(psDocument, [], {
+        artLayer: function (layer) {
+            if (found) { return; }
+            try {
+                psDocument.activeLayer = layer;
+                output = reader(psDocument);
+                found = true;
+            } catch (error) {
+                output = null;
+            }
+        },
+        layerSet: function () {}
+    });
+    return found ? output : null;
 }
 
-function colorThresholdRestoreState(psDocument, state) {
-    app.activeDocument = psDocument;
-    try {
-        if (state.hasSelection && state.selectionChannel !== null) {
-            psDocument.selection.load(state.selectionChannel);
-        } else {
-            psDocument.selection.deselect();
-        }
-    } finally {
-        if (state.selectionChannel !== null) {
-            try { state.selectionChannel.remove(); } catch (ignore) {}
-        }
-        try { psDocument.activeLayer = state.activeLayer; } catch (ignoreLayer) {}
-    }
+function colorThresholdReadComponent(psDocument, index) {
+    var componentChannel = psDocument.componentChannels[index];
+    psDocument.activeChannels = [componentChannel];
+    return qaHistogramArray(componentChannel.histogram);
 }
 
 function colorThresholdReadRgb(psDocument, channel) {
-    return qaFirstReadableHistogram(psDocument, function (currentDocument) {
+    return colorThresholdFirstReadableHistogram(psDocument, function (currentDocument) {
         var output = [];
         var first = channel === 0 ? 0 : channel - 1;
         var last = channel === 0 ? 2 : first;
         var index;
         for (index = first; index <= last; index += 1) {
-            output.push(qaHistogramArray(currentDocument.channels[index].histogram));
+            output.push(colorThresholdReadComponent(currentDocument, index));
         }
         return output;
     });
 }
 
 function colorThresholdReadHsb(psDocument, channel) {
+    psDocument.mergeVisibleLayers();
+    // Adobe Photoshop JavaScript Reference 2020, Appendix A: HSBHSL event = 'HsbP'.
+    executeAction(charIDToTypeID("HsbP"), undefined, DialogModes.NO);
+    return colorThresholdFirstReadableHistogram(psDocument, function (currentDocument) {
+        return [colorThresholdReadComponent(currentDocument, channel === 4 ? 1 : 2)];
+    });
+}
+
+function colorThresholdReadIsolated(psDocument, channel) {
     var duplicate = null;
-    var temporaryLayer = null;
     try {
         app.activeDocument = psDocument;
         duplicate = psDocument.duplicate();
-        duplicate.mergeVisibleLayers();
-        duplicate.activeLayer.copy();
-        duplicate.close(SaveOptions.DONOTSAVECHANGES);
-        duplicate = null;
-        app.activeDocument = psDocument;
-        temporaryLayer = psDocument.paste();
-        // Adobe Photoshop JavaScript Reference 2020, Appendix A: HSBHSL event = 'HsbP'.
-        executeAction(charIDToTypeID("HsbP"), undefined, DialogModes.NO);
-        return qaFirstReadableHistogram(psDocument, function (currentDocument) {
-            return [qaHistogramArray(currentDocument.channels[channel === 4 ? 1 : 2].histogram)];
-        });
+        duplicate.selection.deselect();
+        return channel <= 3
+            ? colorThresholdReadRgb(duplicate, channel)
+            : colorThresholdReadHsb(duplicate, channel);
     } finally {
-        if (duplicate !== null) {
-            try { duplicate.close(SaveOptions.DONOTSAVECHANGES); } catch (ignoreDuplicate) {}
-        }
-        app.activeDocument = psDocument;
-        if (temporaryLayer !== null) {
-            try { temporaryLayer.remove(); } catch (ignoreLayer) {}
+        try {
+            if (duplicate !== null) {
+                duplicate.close(SaveOptions.DONOTSAVECHANGES);
+            }
+        } finally {
+            app.activeDocument = psDocument;
         }
     }
 }
@@ -106,29 +95,28 @@ function colorThresholdReadHsb(psDocument, channel) {
     var psDocument = qaActiveDocument();
     var parameters = colorThresholdArguments();
     var channel = Number(parameters.channel);
-    var state = colorThresholdCaptureState(psDocument);
     var histograms = null;
     var readState = "ok";
-    try {
-        psDocument.selection.deselect();
-        if (colorThresholdDocumentMode(psDocument.mode) !== 2) {
-            readState = "notRgb";
-        } else if (channel < 0 || channel > 5 || isNaN(channel)) {
-            readState = "parameterMissing";
-        } else if (channel <= 3) {
-            histograms = colorThresholdReadRgb(psDocument, channel);
+    if (colorThresholdDocumentMode(psDocument.mode) !== 2) {
+        readState = "notRgb";
+    } else if (channel < 0 || channel > 5 || isNaN(channel)) {
+        readState = "parameterMissing";
+    } else if (channel <= 3) {
+        try {
+            histograms = colorThresholdReadIsolated(psDocument, channel);
             if (histograms === null) { readState = "noReadableLayer"; }
-        } else {
-            try {
-                histograms = colorThresholdReadHsb(psDocument, channel);
-                if (histograms === null) { readState = "noReadableLayer"; }
-            } catch (error) {
-                readState = "hsbUnavailable";
-                histograms = null;
-            }
+        } catch (error) {
+            readState = "noReadableLayer";
+            histograms = null;
         }
-    } finally {
-        colorThresholdRestoreState(psDocument, state);
+    } else {
+        try {
+            histograms = colorThresholdReadIsolated(psDocument, channel);
+            if (histograms === null) { readState = "noReadableLayer"; }
+        } catch (error) {
+            readState = "hsbUnavailable";
+            histograms = null;
+        }
     }
     return qaResult({
         channel: isNaN(channel) ? null : channel,

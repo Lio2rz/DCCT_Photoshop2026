@@ -5,7 +5,5 @@
 
 (function () {
     var psDocument = qaActiveDocument();
-    app.preferences.rulerUnits = Units.PIXELS;
-    app.preferences.typeUnits = TypeUnits.PIXELS;
     return qaResult({ height: qaPixel(psDocument.height), width: qaPixel(psDocument.width) }, []);
 }());

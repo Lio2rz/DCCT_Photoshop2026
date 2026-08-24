@@ -16,7 +16,7 @@ const NAME_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 
 export function createWorkspacePaths(repositoryRoot: string): WorkspacePaths {
     const normalizedRoot = resolve(repositoryRoot);
-    const extendScriptRoot = join(normalizedRoot, "extend-script");
+    const extendScriptRoot = join(normalizedRoot, "extend_script");
 
     return {
         repositoryRoot: normalizedRoot,

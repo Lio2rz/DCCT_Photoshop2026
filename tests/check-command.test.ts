@@ -20,14 +20,14 @@ async function createRuleWorkspace(): Promise<string> {
     const root = await mkdtemp(join(tmpdir(), "dcctool-check-"));
     await cp(join(repositoryRoot, "schemas"), join(root, "schemas"), { recursive: true });
     await cp(
-        join(repositoryRoot, "extend-script", "src", "qa", "_shared"),
-        join(root, "extend-script", "src", "qa", "_shared"),
+        join(repositoryRoot, "extend_script", "src", "qa", "_shared"),
+        join(root, "extend_script", "src", "qa", "_shared"),
         { recursive: true },
     );
     for (const packageName of ["color_mode_check", "ext_is_lowercase", "naming_with_space"]) {
         await cp(
-            join(repositoryRoot, "extend-script", "src", "qa", packageName),
-            join(root, "extend-script", "src", "qa", packageName),
+            join(repositoryRoot, "extend_script", "src", "qa", packageName),
+            join(root, "extend_script", "src", "qa", packageName),
             { recursive: true },
         );
     }
@@ -113,10 +113,10 @@ test("check selector errors use CLI exit code 2", async () => {
 
 test("build and ZIP preserve rule.json as a first-class artifact", async () => {
     const root = await createRuleWorkspace();
-    const builtRulePath = join(root, "extend-script", "build", "qa", "ext_is_lowercase", "rule.json");
+    const builtRulePath = join(root, "extend_script", "build", "qa", "ext_is_lowercase", "rule.json");
     const builtMetadataPath = join(
         root,
-        "extend-script",
+        "extend_script",
         "build",
         "qa",
         "ext_is_lowercase",
@@ -127,7 +127,7 @@ test("build and ZIP preserve rule.json as a first-class artifact", async () => {
     const packaged = await runPackageCommand([], { repositoryRoot: root });
     assert.equal(packaged.exitCode, 0, JSON.stringify(packaged.diagnostics));
     const archive = unzipSync(new Uint8Array(await readFile(
-        join(root, "extend-script", "dist", "extend-script.zip"),
+        join(root, "extend_script", "dist", "extend_script.zip"),
     )));
     const archivedRule = archive["qa/ext_is_lowercase/rule.json"];
     const archivedMetadata = archive["qa/ext_is_lowercase/package.metadata.json"];
@@ -141,7 +141,7 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     const categoryRoot = await createRuleWorkspace();
     const categoryPath = join(
         categoryRoot,
-        "extend-script",
+        "extend_script",
         "src",
         "qa",
         "ext_is_lowercase",
@@ -156,7 +156,7 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     assert.ok(missingCategory.diagnostics.some((diagnostic) => diagnostic.code === "RULE_CATEGORY_METADATA"));
 
     const mismatchRoot = await createRuleWorkspace();
-    const mismatchPath = join(mismatchRoot, "extend-script", "src", "qa", "ext_is_lowercase", "rule.json");
+    const mismatchPath = join(mismatchRoot, "extend_script", "src", "qa", "ext_is_lowercase", "rule.json");
     const mismatchRule = JSON.parse(await readFile(mismatchPath, "utf8"));
     mismatchRule.id = "photoshop.qa.different_rule";
     await writeFile(mismatchPath, JSON.stringify(mismatchRule), "utf8");
@@ -166,7 +166,7 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     assert.ok(mismatch.diagnostics.some((diagnostic) => diagnostic.code === "RULE_ID_MISMATCH"));
 
     const unknownRoot = await createRuleWorkspace();
-    const unknownPath = join(unknownRoot, "extend-script", "src", "qa", "ext_is_lowercase", "rule.json");
+    const unknownPath = join(unknownRoot, "extend_script", "src", "qa", "ext_is_lowercase", "rule.json");
     const unknownRule = JSON.parse(await readFile(unknownPath, "utf8"));
     unknownRule.checker = "photoshop.qa.unknownChecker";
     await writeFile(unknownPath, JSON.stringify(unknownRule), "utf8");
@@ -176,13 +176,13 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     assert.ok(unknown.diagnostics.some((diagnostic) => diagnostic.code === "CHECKER_NOT_FOUND"));
 
     const duplicateRoot = await createRuleWorkspace();
-    const duplicatePath = join(duplicateRoot, "extend-script", "src", "qa", "naming_with_space", "rule.json");
+    const duplicatePath = join(duplicateRoot, "extend_script", "src", "qa", "naming_with_space", "rule.json");
     const duplicateRule = JSON.parse(await readFile(duplicatePath, "utf8"));
     duplicateRule.id = "photoshop.qa.ext_is_lowercase";
     await writeFile(duplicatePath, JSON.stringify(duplicateRule), "utf8");
     const duplicateMetadataPath = join(
         duplicateRoot,
-        "extend-script",
+        "extend_script",
         "src",
         "qa",
         "naming_with_space",
@@ -195,7 +195,7 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     assert.ok(duplicate.diagnostics.some((diagnostic) => diagnostic.code === "DUPLICATE_RULE_ID"));
 
     const defaultRoot = await createRuleWorkspace();
-    const defaultPath = join(defaultRoot, "extend-script", "src", "qa", "color_mode_check", "rule.json");
+    const defaultPath = join(defaultRoot, "extend_script", "src", "qa", "color_mode_check", "rule.json");
     const defaultRule = JSON.parse(await readFile(defaultPath, "utf8"));
     defaultRule.parameters.colorModeCheck_mode_option.default = 99;
     await writeFile(defaultPath, JSON.stringify(defaultRule), "utf8");
