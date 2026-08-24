@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.is_tga_rle",
+  "category": "File",
+  "severity": "Error",
+  "checker": "photoshop.qa.isTgaRLE",
+  "compatibility": {
+    "platforms": [
+      "windows"
+    ],
+    "minHostVersion": "13.0"
+  },
+  "target": {
+    "type": "file"
+  }
+}

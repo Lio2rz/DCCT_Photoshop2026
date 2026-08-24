@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.is_tga_rle",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "is_tga_rle.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Is TGA RLE"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Is TGA RLE."
+  },
+  "interactive": false
+}
