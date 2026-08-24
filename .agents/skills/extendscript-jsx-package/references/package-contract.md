@@ -22,6 +22,11 @@ extend_script/src/<group>/<package>/
 `.jsxinc` includes may be added when they contain genuinely shared or separable logic. Do not add UXP `.psjs`, `.ccx`,
 build output, or distribution artifacts below `extend_script/src/`.
 
+Keep a single-purpose collector directly in its Package entry JSX. Do not introduce a Package-local
+`collector.jsxinc` merely to split an entry from its only implementation. Files under a group-level `_shared/`
+directory must be Package-neutral primitives used by at least three Packages; rule-specific collection,
+ActionDescriptor construction, temporary-object cleanup, and verdict logic do not belong there.
+
 ## Naming and formatting
 
 - Package paths, runtime groups, package names, entries, and includes use `snake_case`.
@@ -74,5 +79,6 @@ Run the skill checker, targeted Validate, targeted Build, and `git diff --check`
 Package selectors execute only current build artifacts; direct `--file` execution bypasses Package and Host-range
 checks.
 
-The current builder writes only the entry JSX and `package.metadata.json`. It does not copy `rule.json` or arbitrary
-sidecars. A source rule collector is valid for development, but its Rule Manifest is not part of built output yet.
+The builder writes the entry JSX and `package.metadata.json`, and also writes a validated `rule.json` when the source
+Package is a Rule Package. Packaging preserves the same three-file boundary and hashes the Rule Manifest as a formal
+artifact. Arbitrary sidecars are not copied.

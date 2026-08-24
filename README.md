@@ -39,7 +39,8 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 - `src/` 是根级 TypeScript CLI：`cli.ts` 与 `commands/*.ts` 是封装入口，`extendscript/*` 承载独立业务模块，
   `utils/*` 只提供通用基础设施。
 - `extend_script/src/` 承载 ES3 兼容的 `.jsx` / `.jsxinc` 源码；`extend_script/typings/*.d.ts` 只参与
-  编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建后的 JSX 与 Metadata 写入
+  编辑器提示和静态检查，不生成 Runtime Code，也不复制到 Artifact。构建后的 JSX、Metadata 与可选
+  `rule.json` 写入
   `extend_script/build/<group>/<package>/`，非 `example` 组统一打包为 `extend_script/dist/extend_script.zip`。
 - `uxp/` 承载 UXP Script、UXP Plugin 与按需创建的 Hybrid Plugin；Script 源码与输出分别位于
   `uxp/scripts/src/` 和 `uxp/scripts/dist/`。Plugin 与 Hybrid 的 Node 工具只生成供 UDT 加载的开发输出；
@@ -74,6 +75,17 @@ pnpm cli -- execute extend_script --file extend_script/build/example/hello_world
 `build` 与 `execute` 始终是两个独立操作；Package 选择器不会隐式重新构建。执行器使用系统自带的 Windows
 PowerShell 连接或启动默认注册的 `Photoshop.Application` COM Host，再通过 `DoJavaScriptFile` 执行文件。
 交互式 JSX 会让 CLI 等待，直到用户关闭 Photoshop 中的对话框。完整流程和错误处理见[快速开始](docs/dev-manual/getting-started/quick-start.md)。
+
+Rule Package 的 JSX 只采集 `actual/evidence`，Node Checker 根据构建后的 `rule.json` 生成最终结果。运行单项或
+全部非 `example` 规则：
+
+```powershell
+pnpm cli -- check extend_script --path qa/ext_is_lowercase --json
+pnpm cli -- check extend_script --request request.json --json
+```
+
+`check` 要求 Build 为最新状态；有参数时将规范化 JSON 注入已构建 JSX，并通过 COM `DoJavaScript` 执行。
+任一 `fail/error` 返回退出码 1，只有 `pass/skip` 返回 0，参数用法错误返回 2。
 
 ## 核心模型
 

@@ -26,7 +26,6 @@ registered in the host. Do not move the verdict back into JSX and do not add exe
 RuleManifest
 ├── schemaVersion
 ├── id
-├── name
 ├── category
 ├── severity
 ├── checker
@@ -37,6 +36,9 @@ RuleManifest
 ├── parameters?
 └── assertion?
 ```
+
+`id` must be identical to the owning Package's `package.metadata.json.id`; it is the single Capability and Rule
+identity. Human-readable names belong in Package Metadata localization and are not duplicated in `rule.json`.
 
 The four decision layers are distinct:
 
@@ -95,8 +97,7 @@ must use their intersection and reject an impossible range while loading the Pac
 ```json
 {
   "schemaVersion": 1,
-  "id": "PS.HOST.MIN_VERSION_26",
-  "name": "Minimum Photoshop Version 26",
+  "id": "photoshop.example.host_result_rule",
   "category": "Host",
   "severity": "Error",
   "checker": "host.version",

@@ -50,5 +50,5 @@ Execute Photoshop only when Host behavior needs verification and the user has au
 
 - Stop rather than overwrite when the requested path already belongs to a different Capability ID.
 - Ask for the missing business decision when idempotency requires a stable Photoshop object identity but none is given.
-- Report that the current Build copies only the entry JSX and `package.metadata.json`; it does not stage `rule.json`.
-  Do not claim a built rule package is deployable until the lifecycle explicitly includes that sidecar.
+- For Rule Packages, verify that Build and Package stage the validated `rule.json` beside the entry JSX and
+  `package.metadata.json`; stale or missing Rule Manifests must fail the `check` lifecycle.
