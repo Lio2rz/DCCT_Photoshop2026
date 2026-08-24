@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.ps_version",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "ps_version.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Photoshop Version"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Photoshop Version."
+  },
+  "interactive": false
+}

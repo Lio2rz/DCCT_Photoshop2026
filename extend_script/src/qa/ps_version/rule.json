@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.ps_version",
+  "category": "Host",
+  "severity": "Warning",
+  "checker": "photoshop.qa.psVersion",
+  "compatibility": {
+    "platforms": [
+      "windows"
+    ],
+    "minHostVersion": "13.0"
+  },
+  "target": {
+    "type": "application"
+  },
+  "parameters": {
+    "psVersion_option": {
+      "type": "select",
+      "options": "CS6|CC2020|CC2021|CC2022|CC2023|CC2024|CC2025|CC2026",
+      "default": 1
+    }
+  }
+}
