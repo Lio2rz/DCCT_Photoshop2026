@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.background_exist",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "background_exist.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Background Exists"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Background Exists."
+  },
+  "interactive": false
+}
