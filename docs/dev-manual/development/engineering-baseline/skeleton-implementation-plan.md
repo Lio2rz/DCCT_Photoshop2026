@@ -57,7 +57,8 @@ ExtendScript 子功能位于 `src/extendscript/`；工具以 Package Metadata �
 
 ExtendScript 是目标设计首先保持稳定的外部自动化路径。
 
-本阶段仍未完成原始源码的 `checkJs` 临时投影、Request/Result Contract、Executor 和 Photoshop Host Test；
+Windows ExtendScript 文件执行通道已经实现；本阶段仍未完成原始源码的 `checkJs` 临时投影、Request/Result
+Contract、跨平台或 UXP Executor 和 Photoshop Host Test；
 离线 CLI 通过不表示 Runtime Compatibility 已验证。
 
 ## 阶段四：建立 UXP Script 独立流水线

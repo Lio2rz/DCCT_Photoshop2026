@@ -1,7 +1,7 @@
 # 技术难点
 <!-- BEGIN: auto-generated -->
 
-> 状态：目标设计。本文整理根 `README.md` 中通过事实审阅的运行时边界；相关执行器、安装器和注册表抽象尚未落地。
+> 状态：部分实现。Windows ExtendScript 文件执行通道已经落地；跨平台或 UXP Executor、安装器和注册表抽象尚未落地。
 
 脚本执行与插件安装的 Domain Operation、接口职责和依赖方向由[模块划分](../structures/module-division.md)统一定义；本文不重复其流程图与接口清单。
 

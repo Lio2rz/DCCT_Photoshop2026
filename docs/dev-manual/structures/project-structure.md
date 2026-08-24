@@ -2,7 +2,8 @@
 <!-- BEGIN: auto-generated -->
 
 本章描述目标技术架构及依赖方向。当前已实现 ExtendScript v1 Schema 与分层开发 CLI；Capability Contract、
-Catalog、Resolver、Executor 和 Photoshop Runtime 模块仍未实现。
+Windows ExtendScript 文件执行通道已经实现；Catalog、Resolver、跨平台或 UXP Executor 和 Photoshop Runtime
+模块仍未实现。
 
 ## 架构策略
 

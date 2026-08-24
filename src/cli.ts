@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runBuildCommand } from "./commands/build.ts";
 import { runCreateCommand } from "./commands/create.ts";
+import { runExecuteCommand } from "./commands/execute.ts";
 import { runPackageCommand } from "./commands/package.ts";
 import { runValidateCommand } from "./commands/validate.ts";
 import {
@@ -19,6 +20,7 @@ Usage:
     pnpm cli -- create extend_script <group>/<package> [options]
     pnpm cli -- validate extend_script [--id <id> | --path <group>/<package>]
     pnpm cli -- build extend_script [--id <id> | --path <group>/<package>]
+    pnpm cli -- execute extend_script (--id <id> | --path <group>/<package> | --file <file.jsx>)
     pnpm cli -- package extend_script
 
 create required options:
@@ -54,6 +56,8 @@ export async function runCli(
                 return runValidateCommand(commandArgs, context);
             case "build":
                 return runBuildCommand(commandArgs, context);
+            case "execute":
+                return runExecuteCommand(commandArgs, context);
             case "package":
                 return runPackageCommand(commandArgs, context);
             default:

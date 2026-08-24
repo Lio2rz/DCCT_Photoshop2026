@@ -1,7 +1,7 @@
 # Adobe Photoshop Automation
 
 > 项目状态：ExtendScript 开发工具已进入实现阶段。当前已提供 Metadata Schema、开发期 Typings 与创建、验证、
-> 构建、打包 CLI；Photoshop Runtime、Executor、Contract 和 Host Test 仍未实现。
+> 构建、执行、打包 CLI；Execute 仅支持 Windows Photoshop Automation/COM，Contract 和 Host Test 仍未实现。
 
 Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交付和管理 Adobe Photoshop 自动化能力。项目以 Capability 作为稳定业务身份，以 Package 作为发现与交付单元，并为不同 Photoshop Runtime 保持清晰的实现边界。
 
@@ -31,7 +31,7 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 项目统一采用 **Node.js 24 LTS + pnpm Workspace + TypeScript** 作为开发与构建环境。
 根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 与 `tsconfig.base.json` 已建立私有 Workspace 基线，
 并固定 pnpm 与 TypeScript 版本。仓库级工具由 `src/cli.ts` 提供 TypeScript CLI，当前实现
-`create`、`validate`、`build` 与 `package` 四个 ExtendScript 子命令。
+`create`、`validate`、`build`、`execute` 与 `package` 五个 ExtendScript 子命令。
 
 源码位置保持不变：
 
@@ -48,6 +48,32 @@ Adobe Photoshop Automation 用于统一组织、描述、验证、构建、交�
 ExtendScript Runtime 仍是 ES3 环境。当前 TypeScript 配置以 `noEmit` 检查 Typings 与编译型 Fixtures；原始
 `.jsx` / `.jsxinc` 的检查需要后续生成临时投影，不能使用 TypeScript 编译器直接生成 ES3。UXP 源码则由
 TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境](docs/dev-manual/environments/developments/developments.md)与[工具链](docs/dev-manual/development/engineering-baseline/toolchain.md)。
+
+## ExtendScript 快速开始
+
+安装依赖并构建示例 Package：
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm cli -- build extend_script --path example/hello_world
+```
+
+在 Windows Photoshop 中执行已构建的自包含 JSX：
+
+```powershell
+pnpm cli -- execute extend_script --path example/hello_world
+```
+
+也可以直接执行可信的 `.jsx` 文件。`--file` 支持绝对路径和仓库根目录相对路径，但会绕过 Package Metadata、
+构建一致性和 Host 兼容范围检查：
+
+```powershell
+pnpm cli -- execute extend_script --file extend_script/build/example/hello_world/hello_world.jsx
+```
+
+`build` 与 `execute` 始终是两个独立操作；Package 选择器不会隐式重新构建。执行器使用系统自带的 Windows
+PowerShell 连接或启动默认注册的 `Photoshop.Application` COM Host，再通过 `DoJavaScriptFile` 执行文件。
+交互式 JSX 会让 CLI 等待，直到用户关闭 Photoshop 中的对话框。完整流程和错误处理见[快速开始](docs/dev-manual/getting-started/quick-start.md)。
 
 ## 核心模型
 
@@ -77,11 +103,12 @@ TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境
 
 - 已完成根 README 的逐项事实审阅和开发手册主题化重建。
 - 已建立目标架构、Metadata 草案、Runtime Boundary、部署与测试策略，以及可复现的私有 pnpm / TypeScript Workspace 基线。
-- 已实现 ExtendScript v1 Metadata Schema，以及分层的 Create、Validate、Build、Package TypeScript CLI 和自动测试。
+- 已实现 ExtendScript v1 Metadata Schema，以及分层的 Create、Validate、Build、Execute、Package TypeScript CLI 和自动测试。
 - 已实现 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 的开发期 Ambient Declarations；它们不构成 Host 兼容性证明。
 - `build` 在 `extend_script/build/` 生成自包含 JSX 与 Sidecar Metadata；`package` 自动重新验证和构建，
   再把非 `example` 组聚合为 `extend_script/dist/extend_script.zip`。
-- 尚未实现 Request/Result Schema、Catalog、Resolver、Executor、Photoshop Runtime 源码和 Host Test。
+- 已实现 Windows ExtendScript 文件执行通道；尚未实现 Request/Result Schema、Catalog、Resolver、跨平台或 UXP
+  Executor、Photoshop Runtime 源码和自动化 Host Test。
 - 尚未定义负责人、里程碑、优先级、时间表和完成标准；相关缺口见[项目开发计划](docs/dev-manual/plans/plans.md)。
 
 ## 文档入口
@@ -91,6 +118,7 @@ TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境
 - [项目介绍](docs/dev-manual/introduction/introduction.md)
 - [项目架构](docs/dev-manual/overviews/project-architecture.md)
 - [配置与 Package Metadata 草案](docs/dev-manual/getting-started/configuration.md)
+- [快速开始](docs/dev-manual/getting-started/quick-start.md)
 - [开发环境](docs/dev-manual/environments/developments/developments.md)
 - [工程基线](docs/dev-manual/development/engineering-baseline/engineering-baseline.md)
 - [测试策略](docs/dev-manual/tests/tests.md)

@@ -2,13 +2,15 @@
 <!-- BEGIN: auto-generated -->
 
 工程基线采用 **Monorepo + Runtime Boundary + Unified Package Metadata**。ExtendScript v1 Schema 与开发 CLI
-已经实现；其余 Runtime Package、Contract、Executor 和集成接口仍是目标架构。
+已经实现，Windows ExtendScript 文件执行通道也已落地；其余 Runtime Package、Contract、跨平台或 UXP
+Executor 和集成接口仍是目标架构。
 
 ## 开发技术基线
 
 - `src/`、`extend_script/` 与 `uxp/` 保持为仓库根级目录；根级 TypeScript CLI 位于 `src/`，
   不得把两个 Runtime 目录移入 `src/`。
-- Node.js 24 LTS 运行仓库级 Create、Validate、Build、Package 与开发检查；不负责 UXP `.ccx` Package 或 Install。
+- Node.js 24 LTS 运行仓库级 Create、Validate、Build、Execute、Package 与开发检查；不负责 UXP `.ccx`
+  Package 或 Install。
 - pnpm Workspace 管理 Monorepo 依赖、脚本与单一 Lockfile。
 - TypeScript 用于 UXP 源码与 Node 工具；ExtendScript 保持原生 ES3 `.jsx` / `.jsxinc`，只借助 TypeScript Language Service 和 `typings/*.d.ts` 做 `noEmit` 静态检查。
 - Distribution Output 保持 Runtime-local：`extend_script/dist/`、`uxp/scripts/dist/` 以及各 Plugin/Hybrid 项目自己的 `dist/`；不得合并为根级 `dist/`。

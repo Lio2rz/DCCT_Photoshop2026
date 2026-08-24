@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -8,9 +8,15 @@ import { strFromU8, unzipSync } from "fflate";
 import { runCli } from "../src/cli.ts";
 import { runBuildCommand } from "../src/commands/build.ts";
 import { runCreateCommand } from "../src/commands/create.ts";
+import { runExecuteCommand } from "../src/commands/execute.ts";
 import { runPackageCommand } from "../src/commands/package.ts";
 import { runValidateCommand } from "../src/commands/validate.ts";
 import { validateEs3Policy } from "../src/extendscript/es3-policy.ts";
+import {
+    executeExtendScriptFile,
+    type ExtendScriptExecutionRequest,
+    type ProcessRequest,
+} from "../src/extendscript/executor.ts";
 import type { CommandContext } from "../src/utils/diagnostics.ts";
 
 const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -197,10 +203,203 @@ test("ES3 policy rejects unsupported syntax, runtime APIs, and undeclared intera
     assert.deepEqual(validateEs3Policy("alert(\"hello\");", "interactive.jsx", true), []);
 });
 
+test("execute accepts exactly one package selector or direct JSX file", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    const executed: ExtendScriptExecutionRequest[] = [];
+    const executor = async (request: ExtendScriptExecutionRequest) => {
+        executed.push(request);
+        return { success: true as const, hostVersion: "27.0", result: "ok" };
+    };
+
+    assert.equal((await runExecuteCommand([], commandContext, executor)).exitCode, 2);
+    assert.equal((await runExecuteCommand([
+        "--id", "photoshop.document.create",
+        "--file", "probe.jsx",
+    ], commandContext, executor)).exitCode, 2);
+    assert.equal((await runExecuteCommand([
+        "--id", "photoshop.document.create",
+        "--path", "document/create",
+    ], commandContext, executor)).exitCode, 2);
+
+    const directDirectory = join(commandContext.repositoryRoot, "脚本 folder");
+    const directFile = join(directDirectory, "版本 probe.jsx");
+    await mkdir(directDirectory, { recursive: true });
+    await writeFile(directFile, "app.version;\n", "utf8");
+
+    const direct = await runExecuteCommand(["--file", directFile], commandContext, executor);
+    assert.equal(direct.exitCode, 0, JSON.stringify(direct.diagnostics));
+    const resolvedDirectFile = await realpath(directFile);
+    assert.equal(executed[0]?.filePath, resolvedDirectFile);
+    assert.equal(executed[0]?.minimumHostVersion, undefined);
+    assert.deepEqual(direct.messages, [
+        `Executed ExtendScript file: ${resolvedDirectFile}`,
+        "Photoshop version: 27.0",
+        "Result: ok",
+    ]);
+
+    const wrongType = await runExecuteCommand(["--file", join(directDirectory, "probe.js")], commandContext, executor);
+    assert.ok(wrongType.diagnostics.some((diagnostic) => diagnostic.code === "EXECUTE_FILE_TYPE"));
+    const missing = await runExecuteCommand(["--file", join(directDirectory, "missing.jsx")], commandContext, executor);
+    assert.ok(missing.diagnostics.some((diagnostic) => diagnostic.code === "EXECUTE_FILE_NOT_FOUND"));
+});
+
+test("execute resolves only current built package artifacts", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    assert.equal((await runCreateCommand(createArguments(), commandContext)).exitCode, 0);
+
+    const unbuilt = await runExecuteCommand(["--path", "document/create"], commandContext, async () => {
+        throw new Error("executor must not run for an unbuilt package");
+    });
+    assert.ok(unbuilt.diagnostics.some((diagnostic) => diagnostic.code === "BUILD_NOT_FOUND"));
+
+    assert.equal((await runBuildCommand(["--path", "document/create"], commandContext)).exitCode, 0);
+    const requests: ExtendScriptExecutionRequest[] = [];
+    const executor = async (request: ExtendScriptExecutionRequest) => {
+        requests.push(request);
+        return { success: true as const, hostVersion: "24.1", result: "created" };
+    };
+    const byPath = await runExecuteCommand(["--path", "document/create"], commandContext, executor);
+    assert.equal(byPath.exitCode, 0, JSON.stringify(byPath.diagnostics));
+    assert.match(requests[0]?.filePath ?? "", /extend_script[\\/]build[\\/]document[\\/]create[\\/]create\.jsx$/);
+    assert.equal(requests[0]?.minimumHostVersion, "24.0");
+    assert.equal(requests[0]?.maximumHostVersion, undefined);
+
+    const byId = await runExecuteCommand(["--id", "photoshop.document.create"], commandContext, executor);
+    assert.equal(byId.exitCode, 0, JSON.stringify(byId.diagnostics));
+
+    const sourceEntry = join(
+        commandContext.repositoryRoot,
+        "extend_script",
+        "src",
+        "document",
+        "create",
+        "create.jsx",
+    );
+    await writeFile(sourceEntry, "var sourceChanged = true;\n", "utf8");
+    const staleSource = await runExecuteCommand(["--path", "document/create"], commandContext, executor);
+    assert.ok(staleSource.diagnostics.some((diagnostic) => diagnostic.code === "BUILD_OUTDATED"));
+
+    assert.equal((await runBuildCommand(["--path", "document/create"], commandContext)).exitCode, 0);
+    const sourceMetadata = join(dirname(sourceEntry), "package.metadata.json");
+    const metadata = JSON.parse(await readFile(sourceMetadata, "utf8"));
+    metadata.description = { "en-US": "Changed after build" };
+    await writeFile(sourceMetadata, JSON.stringify(metadata, undefined, 2), "utf8");
+    const staleMetadata = await runExecuteCommand(["--path", "document/create"], commandContext, executor);
+    assert.ok(staleMetadata.diagnostics.some((diagnostic) => diagnostic.code === "BUILD_OUTDATED"));
+
+    const missingPackage = await runExecuteCommand(["--id", "photoshop.missing"], commandContext, executor);
+    assert.ok(missingPackage.diagnostics.some((diagnostic) => diagnostic.code === "PACKAGE_NOT_FOUND"));
+});
+
+test("Windows executor encodes PowerShell requests and maps transport responses", async () => {
+    const processRequests: ProcessRequest[] = [];
+    const filePath = "C:\\工作 folder\\版本.jsx";
+    const success = await executeExtendScriptFile({
+        filePath,
+        minimumHostVersion: "24.0",
+        maximumHostVersion: "27.0",
+    }, {
+        platform: "win32",
+        runProcess: async (request) => {
+            processRequests.push(request);
+            return {
+                exitCode: 0,
+                stdout: JSON.stringify({ success: true, hostVersion: "26.5", result: "完成" }),
+                stderr: "",
+            };
+        },
+    });
+    assert.deepEqual(success, { success: true, hostVersion: "26.5", result: "完成" });
+    assert.equal(processRequests[0]?.command, "powershell.exe");
+    assert.deepEqual(processRequests[0]?.args.slice(0, 4), [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-EncodedCommand",
+    ]);
+    const encodedCommand = processRequests[0]?.args[4] ?? "";
+    const decodedCommand = Buffer.from(encodedCommand, "base64").toString("utf16le");
+    assert.match(decodedCommand, /New-Object -ComObject "Photoshop\.Application"/);
+    assert.match(decodedCommand, /DoJavaScriptFile/);
+    assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_JSX_PATH, filePath);
+    assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_MIN_VERSION, "24.0");
+    assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_MAX_VERSION, "27.0");
+
+    let nonWindowsProcessCalled = false;
+    const nonWindows = await executeExtendScriptFile({ filePath }, {
+        platform: "darwin",
+        runProcess: async () => {
+            nonWindowsProcessCalled = true;
+            return { exitCode: 0, stdout: "", stderr: "" };
+        },
+    });
+    assert.equal(nonWindows.success, false);
+    assert.equal(nonWindowsProcessCalled, false);
+    if (!nonWindows.success) {
+        assert.equal(nonWindows.code, "EXECUTE_PLATFORM");
+    }
+
+    const hostMismatch = await executeExtendScriptFile({ filePath }, {
+        platform: "win32",
+        runProcess: async () => ({
+            exitCode: 1,
+            stdout: JSON.stringify({
+                success: false,
+                code: "HOST_VERSION_MISMATCH",
+                message: "version mismatch",
+                hostVersion: "23.0",
+            }),
+            stderr: "",
+        }),
+    });
+    assert.equal(hostMismatch.success, false);
+    if (!hostMismatch.success) {
+        assert.equal(hostMismatch.code, "HOST_VERSION_MISMATCH");
+        assert.equal(hostMismatch.hostVersion, "23.0");
+    }
+
+    const missingPowerShell = await executeExtendScriptFile({ filePath }, {
+        platform: "win32",
+        runProcess: async () => ({
+            exitCode: null,
+            stdout: "",
+            stderr: "",
+            errorCode: "ENOENT",
+        }),
+    });
+    assert.equal(missingPowerShell.success, false);
+    if (!missingPowerShell.success) {
+        assert.equal(missingPowerShell.code, "EXECUTE_TRANSPORT");
+    }
+
+    const invalidResponse = await executeExtendScriptFile({ filePath }, {
+        platform: "win32",
+        runProcess: async () => ({ exitCode: 0, stdout: "not-json", stderr: "" }),
+    });
+    assert.equal(invalidResponse.success, false);
+    if (!invalidResponse.success) {
+        assert.equal(invalidResponse.code, "EXECUTE_PROTOCOL");
+    }
+
+    const malformedResponse = await executeExtendScriptFile({ filePath }, {
+        platform: "win32",
+        runProcess: async () => ({
+            exitCode: 0,
+            stdout: JSON.stringify({ success: true, hostVersion: 26.5, result: {} }),
+            stderr: "",
+        }),
+    });
+    assert.equal(malformedResponse.success, false);
+    if (!malformedResponse.success) {
+        assert.equal(malformedResponse.code, "EXECUTE_PROTOCOL");
+    }
+});
+
 test("CLI facade reports usage errors and supports an empty workspace", async (context) => {
     const commandContext = await createTemporaryWorkspace(context);
     assert.equal((await runCli(["unknown", "extend_script"], commandContext)).exitCode, 2);
     assert.equal((await runCli(["validate", "uxp-script"], commandContext)).exitCode, 2);
+    assert.equal((await runCli(["execute", "extend_script"], commandContext)).exitCode, 2);
 
     const emptyValidation = await runCli(["validate", "extend_script"], commandContext);
     assert.equal(emptyValidation.exitCode, 0);

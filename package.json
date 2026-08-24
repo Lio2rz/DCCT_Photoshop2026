@@ -15,6 +15,7 @@
     "check:workspace": "tsc --showConfig --project tsconfig.base.json",
     "cli": "node src/cli.ts",
     "create:extendscript": "node src/cli.ts create extend_script",
+    "execute:extendscript": "node src/cli.ts execute extend_script",
     "package:extendscript": "node src/cli.ts package extend_script",
     "test": "node --test --test-isolation=none tests/extendscript-cli.test.ts",
     "validate:extendscript": "node src/cli.ts validate extend_script"

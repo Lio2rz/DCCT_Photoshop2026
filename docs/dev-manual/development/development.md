@@ -2,7 +2,8 @@
 <!-- BEGIN: auto-generated -->
 
 本页把 README 中的开发生命周期、执行契约和验证要求组织为目标工作流。ExtendScript v1 Metadata Schema
-与 Create、Validate、Build、Package CLI 已实现；Catalog、Resolver、Executor、Installer 和 Registry 尚未实现。
+与 Create、Validate、Build、Execute、Package CLI 已实现；Execute 目前仅提供 Windows ExtendScript 文件通道，
+Catalog、Resolver、跨平台或 UXP Executor、Installer 和 Registry 尚未实现。
 
 ## Capability 优先的开发流程
 

@@ -3,13 +3,14 @@
 
 本页记录各 Runtime 的目标开发、构建、调试和打包工具。项目采用 Node.js 24 LTS、pnpm Workspace 与 TypeScript
 作为主要开发基线；根 Workspace、Lockfile、TypeScript 配置和 ExtendScript v1 开发 CLI 已经落地。
-`src/cli.ts` 提供 Create、Validate、Build 与 Package 命令；Photoshop Executor、Contract 和 Host Test 尚未实现。
+`src/cli.ts` 提供 Create、Validate、Build、Execute 与 Package 命令；Execute 目前仅支持 Windows ExtendScript
+文件，跨平台或 UXP Executor、Contract 和自动化 Host Test 尚未实现。
 
 ## 仓库级 Toolchain
 
 | Tool | 职责 | Runtime 边界 |
 | --- | --- | --- |
-| Node.js 24 LTS | 执行 Create、Validate、Build、Package 与开发检查 | 只存在于开发和 CI 环境，不执行 UXP Package / Install |
+| Node.js 24 LTS | 执行 Create、Validate、Build、Execute、Package 与开发检查 | 只存在于开发和 CI 环境，不执行 UXP Package / Install |
 | pnpm Workspace | 管理工作区、依赖、脚本和 Lockfile | 不进入任何 Photoshop Artifact |
 | TypeScript | 编写 Node/UXP 源码；检查 ExtendScript JavaScript | UXP 可以产出 JavaScript；ExtendScript 必须 `noEmit` |
 | Bundler | 生成自包含 `.jsx`、`.psjs` 或供 UDT 加载的 Plugin Runtime Files | 不生成 `.ccx`，不得跨 Runtime 合并源码 |
@@ -47,7 +48,7 @@ flowchart LR
 | `typings/*.d.ts` | 已实现的 ExtendScript Runtime 与 Photoshop 2020 常用 DOM 声明；只提供 IDE 和静态检查信息 |
 | ExtendScript Debugger | Photoshop Host 调试；采用前需验证具体扩展和目标版本 |
 | TypeScript | 以 `allowJs`、`checkJs`、`noEmit` 检查 `.jsx` 和 `.jsxinc` 的临时投影；不生成 ES3 |
-| Node.js + pnpm | 已实现的 Create / Validate / Build / Package / Test |
+| Node.js + pnpm | 已实现的 Create / Validate / Build / Execute / Package / Test |
 | JSX | Photoshop 实际 Runtime Code |
 
 `.d.ts` 不参与 Runtime Build。TypeScript 5.5 起 `target: ES3` 不再生效，因此 ExtendScript 构建不能依赖 `tsc`

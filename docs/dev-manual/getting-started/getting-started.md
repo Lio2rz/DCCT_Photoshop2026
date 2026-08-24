@@ -2,7 +2,8 @@
 <!-- BEGIN: auto-generated -->
 
 本手册同时描述已实现的 ExtendScript v1 开发工具和仍处于设计阶段的 Automation Framework。
-Create、Validate、Build、Package CLI 与 Metadata Schema 已实现；Runtime、Executor、Contract 和 Host Test 未实现。
+Create、Validate、Build、Execute、Package CLI 与 Metadata Schema 已实现；Execute 目前仅支持 Windows
+ExtendScript 文件，Contract、跨平台或 UXP Executor 和自动化 Host Test 未实现。
 
 ## 项目处理的能力
 
@@ -50,6 +51,7 @@ Build、Package、Install、Execute 与 Load/Runtime 的权威定义及处理规
 
 ## 当前阶段的验收方式
 
-当前文档阶段只定义设计与协议，不新增公共 API、Schema 文件、构建配置或代码。后续实现必须能够逐项追溯到配置、目录、工具链和契约章节，并由真实 Photoshop Host Test 证明 Runtime Compatibility。
+Create、Validate、Build、Execute 与 Package 由自动测试覆盖，但自动测试使用注入的 Process Adapter，不启动 Photoshop。
+任何 Runtime Compatibility 结论仍必须记录目标 Photoshop 版本并由真实 Photoshop Host Test 证明。
 
 <!-- END: auto-generated -->
