@@ -52,12 +52,57 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", (
     assert.equal(evaluate("photoshop.qa.extIsLowercase", { extension: "PNG" }).status, "fail");
 
     const versionParameters = {
-        psVersion_option: { type: "select", options: "CS6|CC2020|CC2021", default: 1 },
+        psVersion_option: {
+            type: "select",
+            options: "CC2026|CC2025|CC2024|CC2023|CC2022|CC2021|CC2020|CS6",
+            default: 0,
+        },
+    } as const;
+    const versionPairs = [
+        ["27.0.0", 27],
+        ["26.0.0", 26],
+        ["25.0.0", 25],
+        ["24.0.0", 24],
+        ["23.0.0", 23],
+        ["22.0.0", 22],
+        ["21.0.0", 21],
+        ["13.0.0", 13],
+    ] as const;
+    for (let index = 0; index < versionPairs.length; index += 1) {
+        assert.equal(evaluate("photoshop.qa.psVersion", {
+            version: versionPairs[index][0],
+            majorVersion: versionPairs[index][1],
+        }, versionParameters, { psVersion_option: index }).status, "pass");
+    }
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "27.0.0",
+        majorVersion: 27,
+    }, versionParameters).status, "pass");
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "13.0.0",
+        majorVersion: 13,
+    }, versionParameters).status, "fail");
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "27.0.0",
+        majorVersion: 27,
+    }, {
+        psVersion_option: { type: "select", options: "Unknown", default: 0 },
+    }).status, "fail");
+    const reorderedVersionParameters = {
+        psVersion_option: { type: "select", options: "CS6|CC2026", default: 0 },
     } as const;
     assert.equal(evaluate("photoshop.qa.psVersion", {
-        version: "21.2.0",
-        majorVersion: 21,
-    }, versionParameters).status, "pass");
+        version: "13.0.0",
+        majorVersion: 13,
+    }, reorderedVersionParameters).status, "pass");
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "27.0.0",
+        majorVersion: 27,
+    }, reorderedVersionParameters, { psVersion_option: 1 }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "27.0.0",
+        majorVersion: 27,
+    }, versionParameters, { psVersion_option: 8 }).status, "error");
 
     const resolutionParameters = {
         resolutionCheck_int: { type: "number", default: 2048 },

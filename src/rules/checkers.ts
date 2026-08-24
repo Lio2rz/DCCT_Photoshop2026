@@ -179,10 +179,19 @@ function evaluatePhotoshopVersion(input: RuleEvaluationInput, parameters: Record
     const version = stringValue(actual.version);
     const major = numberValue(actual.majorVersion);
     const index = parameters.psVersion_option;
-    const names = ["CS6", "CC2020", "CC2021", "CC2022", "CC2023", "CC2024", "CC2025", "CC2026"];
-    const versions = [13, 21, 22, 23, 24, 25, 26, 27];
+    const names = input.manifest.parameters?.psVersion_option?.options?.split("|") ?? [];
+    const versions: Record<string, number> = {
+        CC2026: 27,
+        CC2025: 26,
+        CC2024: 25,
+        CC2023: 24,
+        CC2022: 23,
+        CC2021: 22,
+        CC2020: 21,
+        CS6: 13,
+    };
     const expectedName = typeof index === "number" ? names[index] ?? "" : "";
-    const expectedVersion = typeof index === "number" ? versions[index] : undefined;
+    const expectedVersion = versions[expectedName];
     const passed = expectedVersion !== undefined && major === expectedVersion;
     return result(input, passed ? "pass" : "fail", passed ? "right" : "warn", passed
         ? "The Photoshop version is correct."
