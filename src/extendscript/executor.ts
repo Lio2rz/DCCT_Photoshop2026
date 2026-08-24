@@ -4,6 +4,7 @@ export interface ExtendScriptExecutionRequest {
     filePath: string;
     minimumHostVersion?: string;
     maximumHostVersion?: string;
+    arguments?: Record<string, unknown>;
 }
 
 export type ExtendScriptExecutionErrorCode =
@@ -130,7 +131,17 @@ function Invoke-ExtendScript {
         }
 
         try {
-            $executionResult = $photoshop.DoJavaScriptFile($env:DCCTOOL_PHOTOSHOP_JSX_PATH)
+            $argumentsBase64 = $env:DCCTOOL_PHOTOSHOP_ARGUMENTS_BASE64
+            if ($argumentsBase64) {
+                $argumentsJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($argumentsBase64))
+                $scriptCode = [IO.File]::ReadAllText($env:DCCTOOL_PHOTOSHOP_JSX_PATH, [Text.Encoding]::UTF8)
+                $bootstrap = "var __dcctoolArguments = " + $argumentsJson + ";" + [Environment]::NewLine
+                $targetPattern = '(?m)^[ \t]*#target[ \t]+[^\r\n]*(?:\r?\n|$)'
+                $scriptCode = [Text.RegularExpressions.Regex]::Replace($scriptCode, $targetPattern, "")
+                $executionResult = $photoshop.DoJavaScript($bootstrap + $scriptCode)
+            } else {
+                $executionResult = $photoshop.DoJavaScriptFile($env:DCCTOOL_PHOTOSHOP_JSX_PATH)
+            }
         } catch {
             return [ordered]@{
                 success = $false
@@ -198,6 +209,9 @@ export async function executeExtendScriptFile(
             DCCTOOL_PHOTOSHOP_JSX_PATH: request.filePath,
             DCCTOOL_PHOTOSHOP_MIN_VERSION: request.minimumHostVersion ?? "",
             DCCTOOL_PHOTOSHOP_MAX_VERSION: request.maximumHostVersion ?? "",
+            DCCTOOL_PHOTOSHOP_ARGUMENTS_BASE64: request.arguments === undefined
+                ? ""
+                : Buffer.from(JSON.stringify(request.arguments), "utf8").toString("base64"),
         },
     });
 

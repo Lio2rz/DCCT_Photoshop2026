@@ -9,6 +9,7 @@
   "packageManager": "pnpm@11.22.0",
   "scripts": {
     "build:extendscript": "node src/cli.ts build extend_script",
+    "check:extendscript": "node src/cli.ts check extend_script",
     "check:types": "tsc --project tsconfig.cli.json && tsc --project tsconfig.extendscript.json",
     "check:types:cli": "tsc --project tsconfig.cli.json",
     "check:types:extendscript": "tsc --project tsconfig.extendscript.json",
@@ -17,7 +18,7 @@
     "create:extendscript": "node src/cli.ts create extend_script",
     "execute:extendscript": "node src/cli.ts execute extend_script",
     "package:extendscript": "node src/cli.ts package extend_script",
-    "test": "node --test --test-isolation=none tests/extendscript-cli.test.ts",
+    "test": "node --test --test-isolation=none tests/extendscript-cli.test.ts tests/check-command.test.ts tests/collector-contract.test.ts tests/rules.test.ts",
     "validate:extendscript": "node src/cli.ts validate extend_script"
   },
   "devDependencies": {

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dcctool.local/schemas/contracts/result.schema.json",
+  "title": "DCCTool Rule Check Result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "results", "summary"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "fail", "skip", "error"],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "skip": { "type": "integer", "minimum": 0 },
+        "error": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "checker",
+        "status",
+        "severity",
+        "actual",
+        "evidence",
+        "icon",
+        "res_des"
+      ],
+      "properties": {
+        "ruleId": { "type": "string" },
+        "checker": { "type": "string" },
+        "status": { "enum": ["pass", "fail", "skip", "error"] },
+        "severity": { "enum": ["Info", "Warning", "Error"] },
+        "skipReason": { "enum": ["incompatible", "notApplicable", "noTarget"] },
+        "actual": {},
+        "evidence": { "type": "array" },
+        "icon": { "enum": ["right", "info", "warn", "error"] },
+        "res_des": { "type": "string" },
+        "edit_des": { "type": "string" },
+        "node": { "type": "array" },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
