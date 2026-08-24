@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.color_mode_check",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "color_mode_check.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Color Mode Check"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Color Mode Check."
+  },
+  "interactive": false
+}

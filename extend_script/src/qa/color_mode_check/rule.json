@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.color_mode_check",
+  "category": "Color",
+  "severity": "Error",
+  "checker": "photoshop.qa.colorModeCheck",
+  "compatibility": {
+    "platforms": [
+      "windows"
+    ],
+    "minHostVersion": "13.0"
+  },
+  "target": {
+    "type": "document"
+  },
+  "parameters": {
+    "colorModeCheck_mode_option": {
+      "type": "select",
+      "options": "Grayscale|RGB|CMYK|Lab|Bitmap|IndexedColor|MultiChannel|Duotone",
+      "required": true
+    },
+    "colorModeCheck_channel_option": {
+      "type": "select",
+      "options": "8 bit|16 bit|32 bit",
+      "required": true
+    }
+  }
+}
