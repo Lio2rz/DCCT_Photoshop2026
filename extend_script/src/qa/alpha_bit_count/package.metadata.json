@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.alpha_bit_count",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "alpha_bit_count.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Alpha Bit Count"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Alpha Bit Count."
+  },
+  "interactive": false
+}
