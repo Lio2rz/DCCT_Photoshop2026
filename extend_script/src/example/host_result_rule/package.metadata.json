@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.example.host_result_rule",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "host_result_rule.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "23.0"
+  },
+  "displayName": {
+    "en-US": "Host Result Rule"
+  },
+  "description": {
+    "en-US": "Collects the actual Photoshop version and evidence for host-side Rule Manifest evaluation."
+  },
+  "interactive": false
+}

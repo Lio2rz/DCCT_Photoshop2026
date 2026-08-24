@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "PS.HOST.MIN_VERSION_26",
+  "name": "Minimum Photoshop Version 26",
+  "category": "Host",
+  "severity": "Error",
+  "checker": "host.version",
+  "compatibility": {
+    "platforms": [
+      "windows"
+    ]
+  },
+  "target": {
+    "type": "application"
+  },
+  "assertion": {
+    "op": "gte",
+    "value": "26.0"
+  }
+}
