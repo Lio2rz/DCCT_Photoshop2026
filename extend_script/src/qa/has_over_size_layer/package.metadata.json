@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.has_over_size_layer",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "has_over_size_layer.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Has Oversize Layer"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Has Oversize Layer."
+  },
+  "interactive": false
+}
