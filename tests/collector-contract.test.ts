@@ -270,30 +270,93 @@ test("C15 reads the HSB saturation histogram from the isolated duplicate when th
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 
-test("C17 failure removes its adjustment layer and restores captured document state", async () => {
-    let temporaryRemoved = false;
+test("C17 reads its histogram from a disposable duplicate without mutating the source document", async () => {
+    let duplicateClosed = false;
+    let duplicateDeselected = false;
+    let differenceApplied = false;
+    let sourceTouched = false;
     const originalLayer = { name: "original" };
     const temporaryLayer = {
         name: "temporary",
         visible: true,
-        remove: () => { temporaryRemoved = true; },
-        set blendMode(_value: unknown) { throw new Error("injected blend mode failure"); },
+        set blendMode(value: unknown) { differenceApplied = value === "difference"; },
     };
-    const selection = {
-        get bounds(): never { throw new Error("no selection"); },
-        deselect: () => undefined,
+    const histogram = [12, 0, 0];
+    const duplicate = {
+        activeLayer: temporaryLayer,
+        artLayers: [temporaryLayer],
+        layerSets: [],
+        layers: [temporaryLayer],
+        selection: { deselect: () => { duplicateDeselected = true; } },
+        get histogram() { return histogram; },
+        close: () => { duplicateClosed = true; },
     };
     const psDocument = {
         activeLayer: originalLayer,
-        artLayers: [temporaryLayer],
-        channels: [],
-        layerSets: [],
-        layers: [temporaryLayer],
-        selection,
+        channels: { add: () => { sourceTouched = true; } },
+        duplicate: () => duplicate,
+        selection: { deselect: () => { sourceTouched = true; } },
     };
     const app = { documents: [psDocument], activeDocument: psDocument };
     class MockDescriptor {
         putBoolean(): void {}
+        putDouble(): void {}
+        putEnumerated(): void {}
+        putInteger(): void {}
+        putObject(): void {}
+        putReference(): void {}
+    }
+    class MockReference { putClass(): void {} }
+    const execution = await runCollector("is_gray", {
+        ActionDescriptor: MockDescriptor,
+        ActionReference: MockReference,
+        app,
+        BlendMode: { DIFFERENCE: "difference" },
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 0 },
+        ElementPlacement: { PLACEBEFORE: "before" },
+        executeAction: () => { duplicate.activeLayer = temporaryLayer; },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+        stringIDToTypeID: (value: string) => value,
+    });
+    const actual = JSON.parse(execution.result).actual as { histogram: number[]; readState: string };
+    assert.deepEqual(actual, { histogram, readState: "ok" });
+    assert.equal(differenceApplied, true);
+    assert.equal(duplicateDeselected, true);
+    assert.equal(duplicateClosed, true);
+    assert.equal(sourceTouched, false);
+    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
+    assert.equal(psDocument.activeLayer, originalLayer);
+});
+
+test("C17 failure closes its disposable duplicate and restores the original active document", async () => {
+    let duplicateClosed = false;
+    let sourceTouched = false;
+    const originalLayer = { name: "original" };
+    const temporaryLayer = {
+        name: "temporary",
+        visible: true,
+        set blendMode(_value: unknown) { throw new Error("injected blend mode failure"); },
+    };
+    const duplicate = {
+        activeLayer: temporaryLayer,
+        artLayers: [temporaryLayer],
+        layerSets: [],
+        layers: [temporaryLayer],
+        selection: { deselect: () => undefined },
+        close: () => { duplicateClosed = true; },
+    };
+    const psDocument = {
+        activeLayer: originalLayer,
+        channels: { add: () => { sourceTouched = true; } },
+        duplicate: () => duplicate,
+        selection: { deselect: () => { sourceTouched = true; } },
+    };
+    const app = { documents: [psDocument], activeDocument: psDocument };
+    class MockDescriptor {
+        putBoolean(): void {}
+        putDouble(): void {}
+        putEnumerated(): void {}
         putInteger(): void {}
         putObject(): void {}
         putReference(): void {}
@@ -307,10 +370,13 @@ test("C17 failure removes its adjustment layer and restores captured document st
         charIDToTypeID: (value: string) => value,
         DialogModes: { NO: 0 },
         ElementPlacement: { PLACEBEFORE: "before" },
-        executeAction: () => { psDocument.activeLayer = temporaryLayer; },
+        executeAction: () => { duplicate.activeLayer = temporaryLayer; },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
         stringIDToTypeID: (value: string) => value,
     }), /injected blend mode failure/);
-    assert.equal(temporaryRemoved, true);
+    assert.equal(duplicateClosed, true);
+    assert.equal(sourceTouched, false);
+    assert.equal(app.activeDocument, psDocument);
     assert.equal(psDocument.activeLayer, originalLayer);
 });
 
