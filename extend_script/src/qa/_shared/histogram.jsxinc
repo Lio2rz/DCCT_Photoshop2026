@@ -1,0 +1,32 @@
+function qaFirstReadableHistogram(psDocument, reader) {
+    var output = null;
+    var found = false;
+    qaForEachContainer(psDocument, [], {
+        artLayer: function (layer) {
+            var originalVisible;
+            if (found) { return; }
+            originalVisible = layer.visible;
+            try {
+                if (!originalVisible) { layer.visible = true; }
+                psDocument.activeLayer = layer;
+                output = reader(psDocument, layer);
+                found = true;
+            } catch (error) {
+                output = null;
+            } finally {
+                try { layer.visible = originalVisible; } catch (ignore) {}
+            }
+        },
+        layerSet: function () {}
+    });
+    return found ? output : null;
+}
+
+function qaHistogramArray(histogram) {
+    var output = [];
+    var index;
+    for (index = 0; index < histogram.length; index += 1) {
+        output.push(Number(histogram[index]));
+    }
+    return output;
+}

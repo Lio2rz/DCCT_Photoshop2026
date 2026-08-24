@@ -1,0 +1,77 @@
+function qaQuote(value) {
+    var text = String(value);
+    var output = "\"";
+    var index;
+    var code;
+    var character;
+    for (index = 0; index < text.length; index += 1) {
+        character = text.charAt(index);
+        code = text.charCodeAt(index);
+        if (character === "\"") {
+            output += "\\\"";
+        } else if (character === "\\") {
+            output += "\\\\";
+        } else if (character === "\b") {
+            output += "\\b";
+        } else if (character === "\f") {
+            output += "\\f";
+        } else if (character === "\n") {
+            output += "\\n";
+        } else if (character === "\r") {
+            output += "\\r";
+        } else if (character === "\t") {
+            output += "\\t";
+        } else if (code < 32 || code === 0x2028 || code === 0x2029) {
+            output += "\\u" + ("0000" + code.toString(16)).slice(-4);
+        } else {
+            output += character;
+        }
+    }
+    return output + "\"";
+}
+
+function qaStableJson(value) {
+    var index;
+    var keys;
+    var key;
+    var items;
+    if (value === null || typeof value === "undefined") {
+        return "null";
+    }
+    if (typeof value === "string") {
+        return qaQuote(value);
+    }
+    if (typeof value === "number") {
+        if (!isFinite(value)) {
+            return "null";
+        }
+        return value === 0 ? "0" : String(value);
+    }
+    if (typeof value === "boolean") {
+        return value ? "true" : "false";
+    }
+    if (Object.prototype.toString.call(value) === "[object Array]") {
+        items = [];
+        for (index = 0; index < value.length; index += 1) {
+            items.push(qaStableJson(value[index]));
+        }
+        return "[" + items.join(",") + "]";
+    }
+    keys = [];
+    for (key in value) {
+        if (value.hasOwnProperty(key) && typeof value[key] !== "function") {
+            keys.push(key);
+        }
+    }
+    keys.sort();
+    items = [];
+    for (index = 0; index < keys.length; index += 1) {
+        key = keys[index];
+        items.push(qaQuote(key) + ":" + qaStableJson(value[key]));
+    }
+    return "{" + items.join(",") + "}";
+}
+
+function qaResult(actual, evidence) {
+    return "{\"actual\":" + qaStableJson(actual) + ",\"evidence\":" + qaStableJson(evidence || []) + "}";
+}

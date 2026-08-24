@@ -1,0 +1,30 @@
+function qaPathCopy(path) {
+    var output = [];
+    var index;
+    for (index = 0; index < path.length; index += 1) {
+        output.push(path[index]);
+    }
+    return output;
+}
+
+function qaNode(path, objectType, index, name) {
+    return {
+        containerPath: qaPathCopy(path),
+        index: index,
+        name: String(name),
+        objectType: objectType
+    };
+}
+
+function qaForEachContainer(container, path, visitor) {
+    var index;
+    for (index = 0; index < container.artLayers.length; index += 1) {
+        visitor.artLayer(container.artLayers[index], qaNode(path, "artLayer", index, container.artLayers[index].name));
+    }
+    for (index = 0; index < container.layerSets.length; index += 1) {
+        visitor.layerSet(container.layerSets[index], qaNode(path, "layerSet", index, container.layerSets[index].name));
+    }
+    for (index = 0; index < container.layerSets.length; index += 1) {
+        qaForEachContainer(container.layerSets[index], path.concat([index]), visitor);
+    }
+}

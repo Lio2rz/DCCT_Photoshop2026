@@ -1,0 +1,22 @@
+function qaActiveDocument() {
+    if (app.documents.length === 0) {
+        throw new Error("NO_ACTIVE_DOCUMENT");
+    }
+    return app.activeDocument;
+}
+
+function qaPixel(value) {
+    if (value !== null && typeof value === "object" && typeof value.as === "function") {
+        return Number(value.as("px"));
+    }
+    return Number(value);
+}
+
+function qaFileParts(name) {
+    var dot = name.lastIndexOf(".");
+    return {
+        extension: dot < 0 ? "" : name.substring(dot + 1),
+        fileName: name,
+        stem: dot < 0 ? name : name.substring(0, dot)
+    };
+}
