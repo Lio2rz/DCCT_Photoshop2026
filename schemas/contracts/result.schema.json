@@ -46,7 +46,9 @@
         "checker": { "type": "string" },
         "status": { "enum": ["pass", "fail", "skip", "error"] },
         "severity": { "enum": ["Info", "Warning", "Error"] },
-        "skipReason": { "enum": ["incompatible", "notApplicable", "noTarget"] },
+        "skipReason": {
+          "enum": ["incompatible", "notApplicable", "noTarget", "capabilityUnavailable"]
+        },
         "actual": {},
         "evidence": { "type": "array" },
         "icon": { "enum": ["right", "info", "warn", "error"] },

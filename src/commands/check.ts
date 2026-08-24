@@ -5,6 +5,7 @@ import { executeExtendScriptFile } from "../extendscript/executor.ts";
 import { serializeMetadata } from "../extendscript/metadata.ts";
 import { validateWorkspace, type ValidatedPackage } from "../extendscript/validator.ts";
 import {
+    createCapabilityUnavailableResult,
     createCollectorErrorResult,
     createIncompatibleResult,
     evaluateRule,
@@ -19,6 +20,7 @@ import type {
     RuleCheckBatchResult,
     RuleCheckRequest,
     RuleCollectorResult,
+    RuleHostServices,
     RuleResult,
     RuleStatus,
 } from "../rules/types.ts";
@@ -44,6 +46,7 @@ export async function runCheckCommand(
     args: string[],
     context: CommandContext,
     executor: ExtendScriptFileExecutor = executeExtendScriptFile,
+    hostServices: RuleHostServices = {},
 ): Promise<CommandResult> {
     const options = parseCheckOptions(args);
     if (typeof options === "string") {
@@ -89,11 +92,17 @@ export async function runCheckCommand(
         const overrides = request.request.parameters?.[manifest.id] ?? {};
         const resolved = resolveRuleParameters(manifest, overrides);
         if (resolved.error !== undefined) {
-            results.push(evaluateRule({
+            results.push(await evaluateRule({
                 manifest,
                 collector: { actual: null, evidence: [] },
                 parameterOverrides: overrides,
+                hostServices,
             }));
+            continue;
+        }
+        const unavailable = createCapabilityUnavailableResult(manifest, hostServices);
+        if (unavailable !== undefined) {
+            results.push(unavailable);
             continue;
         }
         const execution = await executor({
@@ -121,7 +130,7 @@ export async function runCheckCommand(
             ));
             continue;
         }
-        results.push(evaluateRule({ manifest, collector, parameterOverrides: overrides }));
+        results.push(await evaluateRule({ manifest, collector, parameterOverrides: overrides, hostServices }));
     }
 
     const batch = createBatchResult(results);

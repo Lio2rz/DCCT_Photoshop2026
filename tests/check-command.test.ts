@@ -13,10 +13,13 @@ import type {
     ExtendScriptExecutionRequest,
     ExtendScriptFileExecutor,
 } from "../src/extendscript/executor.ts";
+import type { LexiconLanguageTag, RuleHostServices } from "../src/rules/types.ts";
 
 const repositoryRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-async function createRuleWorkspace(): Promise<string> {
+async function createRuleWorkspace(
+    packageNames = ["color_mode_check", "ext_is_lowercase", "naming_with_space"],
+): Promise<string> {
     const root = await mkdtemp(join(tmpdir(), "dcctool-check-"));
     await cp(join(repositoryRoot, "schemas"), join(root, "schemas"), { recursive: true });
     await cp(
@@ -24,7 +27,7 @@ async function createRuleWorkspace(): Promise<string> {
         join(root, "extend_script", "src", "qa", "_shared"),
         { recursive: true },
     );
-    for (const packageName of ["color_mode_check", "ext_is_lowercase", "naming_with_space"]) {
+    for (const packageName of packageNames) {
         await cp(
             join(repositoryRoot, "extend_script", "src", "qa", packageName),
             join(root, "extend_script", "src", "qa", packageName),
@@ -32,6 +35,20 @@ async function createRuleWorkspace(): Promise<string> {
         );
     }
     const build = await runBuildCommand([], { repositoryRoot: root });
+    assert.equal(build.exitCode, 0, JSON.stringify(build.diagnostics));
+    return root;
+}
+
+async function createC09Workspace(languageTag: LexiconLanguageTag = "en-US"): Promise<string> {
+    const root = await createRuleWorkspace(["layer_naming_meaning_check"]);
+    if (languageTag === "en-US") {
+        return root;
+    }
+    const rulePath = join(root, "extend_script", "src", "qa", "layer_naming_meaning_check", "rule.json");
+    const rule = JSON.parse(await readFile(rulePath, "utf8"));
+    rule.compatibility.requiredCapabilities[0].languageTag = languageTag;
+    await writeFile(rulePath, JSON.stringify(rule, undefined, 2), "utf8");
+    const build = await runBuildCommand(["--path", "qa/layer_naming_meaning_check"], { repositoryRoot: root });
     assert.equal(build.exitCode, 0, JSON.stringify(build.diagnostics));
     return root;
 }
@@ -99,6 +116,168 @@ test("check injects resolved parameters into DoJavaScript execution", async () =
         colorModeCheck_channel_option: 0,
     });
     assert.equal(JSON.parse(result.messages[0] ?? "{}").summary.pass, 1);
+});
+
+test("C09 skips before Photoshop execution when no usable lexicon capability is available", async () => {
+    const root = await createC09Workspace("zh-TW");
+    let executionCount = 0;
+    const executor: ExtendScriptFileExecutor = async () => {
+        executionCount += 1;
+        return { success: true, hostVersion: "27.0", result: JSON.stringify({ actual: [], evidence: [] }) };
+    };
+    const withoutService = await runCheckCommand([
+        "--path",
+        "qa/layer_naming_meaning_check",
+        "--json",
+    ], { repositoryRoot: root }, executor);
+    const withoutServiceBatch = JSON.parse(withoutService.messages[0] ?? "{}");
+    assert.equal(withoutService.exitCode, 0);
+    assert.equal(withoutServiceBatch.results[0].skipReason, "capabilityUnavailable");
+    assert.equal(executionCount, 0);
+
+    const unsupportedServices: RuleHostServices = {
+        lexicon: {
+            supportedLanguageTags: ["ja-JP"],
+            async checkNames() {
+                throw new Error("must not run");
+            },
+        },
+    };
+    const unsupported = await runCheckCommand([
+        "--path",
+        "qa/layer_naming_meaning_check",
+        "--json",
+    ], { repositoryRoot: root }, executor, unsupportedServices);
+    assert.equal(JSON.parse(unsupported.messages[0] ?? "{}").results[0].skipReason, "capabilityUnavailable");
+    assert.equal(executionCount, 0);
+});
+
+test("C09 uses the requested lexicon language and falls back to en-US deterministically", async () => {
+    const root = await createC09Workspace("zh-CN");
+    const collector = JSON.stringify({
+        actual: [
+            { name: "完整名称", node: { objectType: "layerSet", index: 0, name: "完整名称" } },
+            { name: "body_01", node: { objectType: "artLayer", index: 1, name: "body_01" } },
+        ],
+        evidence: [],
+    });
+    let executionCount = 0;
+    const executor: ExtendScriptFileExecutor = async () => {
+        executionCount += 1;
+        return { success: true, hostVersion: "27.0", result: collector };
+    };
+    let exactRequestLanguage: LexiconLanguageTag | undefined;
+    const exactServices: RuleHostServices = {
+        lexicon: {
+            supportedLanguageTags: ["zh-CN", "en-US"],
+            async checkNames(request) {
+                exactRequestLanguage = request.languageTag;
+                return {
+                    languageTag: request.languageTag,
+                    version: "zh-1",
+                    results: request.names.map((name) => ({
+                        name,
+                        meaningful: name !== "body_01",
+                        ...(name === "body_01" ? { unknownTerms: ["body"] } : {}),
+                    })),
+                };
+            },
+        },
+    };
+    const exact = await runCheckCommand([
+        "--path",
+        "qa/layer_naming_meaning_check",
+        "--json",
+    ], { repositoryRoot: root }, executor, exactServices);
+    const exactResult = JSON.parse(exact.messages[0] ?? "{}").results[0];
+    assert.equal(exact.exitCode, 1);
+    assert.equal(exactRequestLanguage, "zh-CN");
+    assert.equal(exactResult.status, "fail");
+    assert.equal(exactResult.evidence[0].fallbackUsed, false);
+
+    let fallbackRequestLanguage: LexiconLanguageTag | undefined;
+    const fallbackServices: RuleHostServices = {
+        lexicon: {
+            supportedLanguageTags: ["en-US"],
+            async checkNames(request) {
+                fallbackRequestLanguage = request.languageTag;
+                return {
+                    languageTag: request.languageTag,
+                    version: "en-1",
+                    results: request.names.map((name) => ({ name, meaningful: true })),
+                };
+            },
+        },
+    };
+    const fallback = await runCheckCommand([
+        "--path",
+        "qa/layer_naming_meaning_check",
+        "--json",
+    ], { repositoryRoot: root }, executor, fallbackServices);
+    const fallbackResult = JSON.parse(fallback.messages[0] ?? "{}").results[0];
+    assert.equal(fallback.exitCode, 0);
+    assert.equal(fallbackRequestLanguage, "en-US");
+    assert.equal(fallbackResult.status, "pass");
+    assert.deepEqual(fallbackResult.evidence[0], {
+        source: "lexicon",
+        requestedLanguageTag: "zh-CN",
+        languageTag: "en-US",
+        fallbackUsed: true,
+        version: "en-1",
+        checkedNameCount: 2,
+        unknownTerms: [],
+    });
+    assert.equal(executionCount, 2);
+});
+
+test("C09 Manifest accepts four canonical language tags and rejects ambiguous capability declarations", async () => {
+    const root = await createC09Workspace();
+    const rulePath = join(root, "extend_script", "src", "qa", "layer_naming_meaning_check", "rule.json");
+    const baseRule = JSON.parse(await readFile(rulePath, "utf8"));
+    for (const languageTag of ["en-US", "zh-CN", "zh-TW", "ja-JP"]) {
+        const candidate = structuredClone(baseRule);
+        candidate.compatibility.requiredCapabilities[0].languageTag = languageTag;
+        await writeFile(rulePath, JSON.stringify(candidate), "utf8");
+        const valid = await runValidateCommand(["--path", "qa/layer_naming_meaning_check"], {
+            repositoryRoot: root,
+        });
+        assert.equal(valid.exitCode, 0, `${languageTag}: ${JSON.stringify(valid.diagnostics)}`);
+    }
+
+    const defaultCandidate = structuredClone(baseRule);
+    delete defaultCandidate.compatibility.requiredCapabilities[0].languageTag;
+    await writeFile(rulePath, JSON.stringify(defaultCandidate), "utf8");
+    const validDefault = await runValidateCommand(["--path", "qa/layer_naming_meaning_check"], {
+        repositoryRoot: root,
+    });
+    assert.equal(validDefault.exitCode, 0, JSON.stringify(validDefault.diagnostics));
+
+    for (const invalidRequirement of [
+        [{ type: "lexicon", languageTag: "fr-FR" }],
+        [{ type: "lexicon", languageTag: "en_US" }],
+        [{ type: "lexicon", languageTag: "en-us" }],
+        ["lexicon.en-US"],
+        [
+            { type: "lexicon", languageTag: "en-US" },
+            { type: "lexicon", languageTag: "zh-CN" },
+        ],
+    ]) {
+        const candidate = structuredClone(baseRule);
+        candidate.compatibility.requiredCapabilities = invalidRequirement;
+        await writeFile(rulePath, JSON.stringify(candidate), "utf8");
+        const invalid = await runValidateCommand(["--path", "qa/layer_naming_meaning_check"], {
+            repositoryRoot: root,
+        });
+        assert.ok(invalid.diagnostics.some((diagnostic) => diagnostic.code === "RULE_SCHEMA"));
+    }
+
+    const missing = structuredClone(baseRule);
+    delete missing.compatibility.requiredCapabilities;
+    await writeFile(rulePath, JSON.stringify(missing), "utf8");
+    const missingResult = await runValidateCommand(["--path", "qa/layer_naming_meaning_check"], {
+        repositoryRoot: root,
+    });
+    assert.ok(missingResult.diagnostics.some((diagnostic) => diagnostic.code === "RULE_CAPABILITY_REQUIRED"));
 });
 
 test("check selector errors use CLI exit code 2", async () => {

@@ -26,6 +26,7 @@ export async function loadRuleManifest(
     const manifest = loaded.value as RuleManifest;
     if (diagnostics.length === 0) {
         diagnostics.push(...validateParameterDefaults(manifest, path));
+        diagnostics.push(...validateCapabilityRequirements(manifest, path));
     }
     return diagnostics.length === 0
         ? { manifest, diagnostics: [] }
@@ -48,6 +49,21 @@ export async function loadRuleCheckRequest(
 
 export function serializeRuleManifest(manifest: RuleManifest): string {
     return JSON.stringify(manifest, undefined, 2);
+}
+
+function validateCapabilityRequirements(manifest: RuleManifest, path: string): Diagnostic[] {
+    if (manifest.checker !== "photoshop.qa.layerNamingMeaningCheck") {
+        return [];
+    }
+    const requirements = manifest.compatibility?.requiredCapabilities ?? [];
+    const lexicons = requirements.filter((requirement) => requirement.type === "lexicon");
+    return lexicons.length === 1
+        ? []
+        : [errorDiagnostic(
+            "RULE_CAPABILITY_REQUIRED",
+            "The layer naming meaning Checker requires exactly one lexicon capability.",
+            path,
+        )];
 }
 
 async function loadJson(

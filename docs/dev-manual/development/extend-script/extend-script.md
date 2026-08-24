@@ -82,7 +82,7 @@ Rule Manifest 必须符合 [Rule Manifest Schema](../../../../schemas/rule-manif
 | `id` | 是 | 必须等于所属 Package ID，并在工作区唯一 |
 | `severity` | 是 | `Info`、`Warning` 或 `Error` |
 | `checker` | 是 | Checker Registry 中的稳定键，不是待执行表达式 |
-| `compatibility` | 否 | 额外的平台或 Host 范围；不满足时为 `skip/incompatible` |
+| `compatibility` | 否 | 额外的平台、Host 范围和能力要求；环境不满足时形成对应的 skip |
 | `appliesWhen` | 否 | 对 Collector `actual` 求值；不满足时为 `skip/notApplicable` |
 | `target` | 否 | 声明 application、document、file、layers 或 channels 目标；`where` 无匹配时为 `skip/noTarget` |
 | `parameters` | 否 | `select/number/integer` 定义、默认值与必填约束 |
@@ -91,6 +91,28 @@ Rule Manifest 必须符合 [Rule Manifest Schema](../../../../schemas/rule-manif
 条件是由 predicate、`all`、`any`、`not` 组成的递归 JSON 树。Predicate 支持 `eq`、`neq`、`gt`、
 `gte`、`lt`、`lte`、`in`、`notIn`、`exists`、`notExists` 和 `matches`；Assertion 额外支持
 `empty`、`notEmpty`、`countEq`、`countLte` 和 `countGte`。Manifest 不能包含 `eval`、脚本或函数。
+
+`compatibility.requiredCapabilities` 使用结构化能力对象。当前支持 `type: lexicon`，可用 `languageTag` 选择
+`en-US`、`zh-CN`、`zh-TW` 或 `ja-JP`；省略时默认 `en-US`。目标语言不可用时宿主尝试 `en-US`，两者均
+不可用则在执行 JSX 前返回 `skip/capabilityUnavailable`。非法或非规范语言标签属于 Rule Schema 错误，不会
+被回退掩盖。
+
+外部 Node Host 通过 `runCheckCommand` 的第四个参数注入 `RuleHostServices`。`lexicon` 服务声明可用语言，并
+接收完整名称而不是宿主预分词后的词项：
+
+```ts
+await runCheckCommand(args, context, executor, {
+    lexicon: {
+        supportedLanguageTags: ["en-US", "zh-CN"],
+        async checkNames({ languageTag, names }) {
+            return { languageTag, version: "backend-version", results: await backend.checkNames(names) };
+        },
+    },
+});
+```
+
+Provider 必须为每个去重后的请求名称返回且只返回一个 `{name, meaningful, unknownTerms?}`。网络、鉴权、
+重试、缓存和分词由 Provider 实现；仓库不包含 HTTP Client 或词典数据。
 
 ### 通用 Rule JSON 解析
 
@@ -139,6 +161,9 @@ Schema 校验负责拒绝未知字段和错误类型；递归访问负责让通�
 ```text
 load package.metadata.json
 validate metadata and resolve runtime.entry inside package directory
+resolve required Rule capabilities
+if no requested or en-US fallback capability is available:
+    return skip/capabilityUnavailable without connecting to Photoshop
 connect or start Photoshop.Application
 read Photoshop.Application.Version and validate metadata host range
 
@@ -164,7 +189,9 @@ release COM object
 ```mermaid
 flowchart LR
     Request["Request parameters"] --> Resolve["Resolve defaults and validate"]
-    Resolve --> JSX["Execute built Collector JSX"]
+    Resolve --> Capability["Resolve required capabilities"]
+    Capability --> JSX["Execute built Collector JSX"]
+    Capability --> Skip["skip / capabilityUnavailable"]
     JSX --> Payload["Parse actual / evidence"]
     Manifest["Load and validate rule.json"] --> Checker["Resolve registered Checker"]
     Payload --> Checker
@@ -173,7 +200,8 @@ flowchart LR
 ```
 
 最终结果包含 `ruleId`、`checker`、`status`、`severity`、`actual`、`evidence`、`icon` 和 `res_des`，
-并可包含 `skipReason`、`edit_des`、`node` 或 `error`。批量结果额外统计四种状态。任一 `fail/error` 时
+并可包含 `skipReason`、`edit_des`、`node` 或 `error`。`skipReason` 包括 `incompatible`、
+`notApplicable`、`noTarget` 和 `capabilityUnavailable`。批量结果额外统计四种状态。任一 `fail/error` 时
 `check` 返回退出码 1；仅有 `pass/skip` 时返回 0；CLI 用法或请求 Schema 错误返回 2。
 
 ## 生命周期

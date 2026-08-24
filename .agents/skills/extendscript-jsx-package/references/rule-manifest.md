@@ -42,7 +42,8 @@ Package classification belongs in `package.metadata.json.category` and is not du
 
 The four decision layers are distinct:
 
-1. `compatibility`: whether the current runtime can execute the rule; false produces `skip/incompatible`.
+1. `compatibility`: whether the current runtime and required services can execute the rule; platform or Host mismatch
+   produces `skip/incompatible`, and a missing service produces `skip/capabilityUnavailable`.
 2. `appliesWhen`: whether the current document or supplied context needs the rule; false produces
    `skip/notApplicable`.
 3. `target`: which Photoshop objects the registered Checker must inspect; no matches produce `skip/noTarget` unless
@@ -91,6 +92,12 @@ Photoshop rule clearly, use a checker-specific host evaluator.
 `package.metadata.json.host` says whether the JSX artifact can execute. Manifest `compatibility` says whether this rule
 needs an additional platform or capability. Avoid duplicating version bounds. If both layers declare bounds, the host
 must use their intersection and reject an impossible range while loading the Package.
+
+`compatibility.requiredCapabilities` contains structured service requirements. The current service type is
+`{type: "lexicon", languageTag?: "en-US" | "zh-CN" | "zh-TW" | "ja-JP"}`. An omitted language defaults to `en-US`;
+if the requested language is unavailable, the Host may use `en-US`, and otherwise skips before executing JSX. Invalid
+or non-canonical tags are Manifest errors rather than fallback candidates. A Checker that consumes a service must make
+the requirement explicit in its Manifest; network and backend implementation details do not belong in JSX.
 
 ## Example
 

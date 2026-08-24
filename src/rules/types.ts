@@ -1,7 +1,42 @@
 export type RuleSeverity = "Info" | "Warning" | "Error";
 export type RuleStatus = "pass" | "fail" | "skip" | "error";
 export type RuleIcon = "right" | "info" | "warn" | "error";
-export type RuleSkipReason = "incompatible" | "notApplicable" | "noTarget";
+export type RuleSkipReason = "incompatible" | "notApplicable" | "noTarget" | "capabilityUnavailable";
+
+export type LexiconLanguageTag = "en-US" | "zh-CN" | "zh-TW" | "ja-JP";
+
+export interface LexiconCapabilityRequirement {
+    type: "lexicon";
+    languageTag?: LexiconLanguageTag;
+}
+
+export type RuleCapabilityRequirement = LexiconCapabilityRequirement;
+
+export interface LexiconCheckRequest {
+    languageTag: LexiconLanguageTag;
+    names: readonly string[];
+}
+
+export interface LexiconCheckResult {
+    name: string;
+    meaningful: boolean;
+    unknownTerms?: string[];
+}
+
+export interface LexiconCheckResponse {
+    languageTag: LexiconLanguageTag;
+    version: string;
+    results: LexiconCheckResult[];
+}
+
+export interface LexiconService {
+    readonly supportedLanguageTags: readonly LexiconLanguageTag[];
+    checkNames(request: LexiconCheckRequest): Promise<LexiconCheckResponse>;
+}
+
+export interface RuleHostServices {
+    lexicon?: LexiconService;
+}
 
 export interface RuleParameterDefinition {
     type: "select" | "number" | "integer";
@@ -35,6 +70,7 @@ export interface RuleManifest {
         platforms?: Array<"windows" | "macos">;
         minHostVersion?: string;
         maxHostVersion?: string;
+        requiredCapabilities?: RuleCapabilityRequirement[];
     };
     appliesWhen?: RuleCondition;
     target?: {

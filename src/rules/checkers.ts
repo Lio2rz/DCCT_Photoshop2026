@@ -1,8 +1,12 @@
 import { compareHostVersions } from "../extendscript/metadata.ts";
 import type {
+    LexiconCheckResponse,
+    LexiconLanguageTag,
+    LexiconService,
     RuleAssertion,
     RuleCondition,
     RuleCollectorResult,
+    RuleHostServices,
     RuleIcon,
     RuleManifest,
     RuleResult,
@@ -13,9 +17,28 @@ export interface RuleEvaluationInput {
     manifest: RuleManifest;
     collector: RuleCollectorResult;
     parameterOverrides?: Record<string, unknown>;
+    hostServices?: RuleHostServices;
 }
 
-type Checker = (input: RuleEvaluationInput, parameters: Record<string, unknown>) => RuleResult;
+type Checker = (
+    input: RuleEvaluationInput,
+    parameters: Record<string, unknown>,
+) => RuleResult | Promise<RuleResult>;
+
+interface ResolvedLexiconCapability {
+    service: LexiconService;
+    requestedLanguageTag: LexiconLanguageTag;
+    languageTag: LexiconLanguageTag;
+    fallbackUsed: boolean;
+}
+
+interface NormalizedLexiconResponse {
+    version: string;
+    results: Map<string, boolean>;
+    unknownTerms: string[];
+}
+
+const DEFAULT_LEXICON_LANGUAGE: LexiconLanguageTag = "en-US";
 
 const CHECKERS: Record<string, Checker> = {
     "host.version": evaluateHostVersion,
@@ -44,7 +67,7 @@ export function hasChecker(key: string): boolean {
     return key in CHECKERS;
 }
 
-export function evaluateRule(input: RuleEvaluationInput): RuleResult {
+export async function evaluateRule(input: RuleEvaluationInput): Promise<RuleResult> {
     const resolved = resolveRuleParameters(input.manifest, input.parameterOverrides ?? {});
     if (resolved.error !== undefined) {
         return result(input, "error", "error", resolved.error.message, {
@@ -56,6 +79,10 @@ export function evaluateRule(input: RuleEvaluationInput): RuleResult {
         return result(input, "error", "error", `Unknown checker: ${input.manifest.checker}`, {
             error: { code: "CHECKER_NOT_FOUND", message: `Unknown checker: ${input.manifest.checker}` },
         });
+    }
+    const unavailable = createCapabilityUnavailableResult(input.manifest, input.hostServices);
+    if (unavailable !== undefined) {
+        return unavailable;
     }
     if (input.manifest.appliesWhen !== undefined
         && !evaluateCondition(input.collector.actual, input.manifest.appliesWhen)) {
@@ -112,6 +139,23 @@ export function createIncompatibleResult(
         "info",
         "The current host is incompatible with this rule.",
         { skipReason: "incompatible" },
+    );
+}
+
+export function createCapabilityUnavailableResult(
+    manifest: RuleManifest,
+    hostServices?: RuleHostServices,
+): RuleResult | undefined {
+    const requirement = lexiconRequirement(manifest);
+    if (requirement === undefined || resolveLexiconCapability(manifest, hostServices) !== undefined) {
+        return undefined;
+    }
+    return result(
+        { manifest, collector: { actual: null, evidence: [] }, hostServices },
+        "skip",
+        "info",
+        "The required lexicon capability is unavailable.",
+        { skipReason: "capabilityUnavailable" },
     );
 }
 
@@ -272,9 +316,158 @@ function evaluateLayerNaming(input: RuleEvaluationInput): RuleResult {
         });
 }
 
-function evaluateLayerNamingMeaning(input: RuleEvaluationInput): RuleResult {
-    return result(input, "error", "error", "The dictionary is unavailable, so this rule cannot run.", {
-        error: { code: "DICTIONARY_UNAVAILABLE", message: "CEDICT checker is intentionally pending." },
+async function evaluateLayerNamingMeaning(input: RuleEvaluationInput): Promise<RuleResult> {
+    const capability = resolveLexiconCapability(input.manifest, input.hostServices);
+    if (capability === undefined) {
+        return result(input, "error", "error", "The lexicon requirement is invalid.", {
+            error: {
+                code: "RULE_CAPABILITY_REQUIRED",
+                message: "The layer naming meaning Checker requires one lexicon capability.",
+            },
+        });
+    }
+
+    const items = arrayValue(input.collector.actual);
+    const requestedNames = Array.from(new Set(items.map((item) => stringValue(record(item).name)))).sort();
+    let response: LexiconCheckResponse;
+    try {
+        response = await capability.service.checkNames({
+            languageTag: capability.languageTag,
+            names: requestedNames,
+        });
+    } catch (error) {
+        return lexiconFailureResult(input, error instanceof Error ? error.message : String(error));
+    }
+
+    const normalized = normalizeLexiconResponse(response, requestedNames, capability.languageTag);
+    if (typeof normalized === "string") {
+        return lexiconFailureResult(input, normalized);
+    }
+    const invalid = items.filter((item) => {
+        const name = stringValue(record(item).name);
+        return normalized.results.get(name) !== true;
+    });
+    const evaluatedInput: RuleEvaluationInput = {
+        ...input,
+        collector: {
+            actual: input.collector.actual,
+            evidence: [
+                ...input.collector.evidence,
+                {
+                    source: "lexicon",
+                    requestedLanguageTag: capability.requestedLanguageTag,
+                    languageTag: capability.languageTag,
+                    fallbackUsed: capability.fallbackUsed,
+                    version: normalized.version,
+                    checkedNameCount: requestedNames.length,
+                    unknownTerms: normalized.unknownTerms,
+                },
+            ],
+        },
+    };
+    return invalid.length === 0
+        ? result(
+            evaluatedInput,
+            "pass",
+            "right",
+            `Layer and group names are meaningful for ${capability.languageTag}.`,
+        )
+        : result(
+            evaluatedInput,
+            "fail",
+            "warn",
+            `Layer or group names may be meaningless for ${capability.languageTag}.`,
+            {
+                edit_des: `Names: ${names(invalid)}`,
+                node: nodeList(invalid),
+            },
+        );
+}
+
+function lexiconRequirement(manifest: RuleManifest) {
+    return manifest.compatibility?.requiredCapabilities?.find((requirement) => requirement.type === "lexicon");
+}
+
+function resolveLexiconCapability(
+    manifest: RuleManifest,
+    hostServices?: RuleHostServices,
+): ResolvedLexiconCapability | undefined {
+    const requirement = lexiconRequirement(manifest);
+    const service = hostServices?.lexicon;
+    if (requirement === undefined || service === undefined || !Array.isArray(service.supportedLanguageTags)) {
+        return undefined;
+    }
+    const requestedLanguageTag = requirement.languageTag ?? DEFAULT_LEXICON_LANGUAGE;
+    const languageTag = service.supportedLanguageTags.includes(requestedLanguageTag)
+        ? requestedLanguageTag
+        : service.supportedLanguageTags.includes(DEFAULT_LEXICON_LANGUAGE)
+            ? DEFAULT_LEXICON_LANGUAGE
+            : undefined;
+    return languageTag === undefined
+        ? undefined
+        : {
+            service,
+            requestedLanguageTag,
+            languageTag,
+            fallbackUsed: languageTag !== requestedLanguageTag,
+        };
+}
+
+function normalizeLexiconResponse(
+    response: unknown,
+    requestedNames: string[],
+    languageTag: LexiconLanguageTag,
+): NormalizedLexiconResponse | string {
+    const responseRecord = record(response);
+    if (responseRecord.languageTag !== languageTag) {
+        return "The lexicon response language does not match the requested language.";
+    }
+    if (typeof responseRecord.version !== "string" || responseRecord.version.trim().length === 0) {
+        return "The lexicon response version must be a non-empty string.";
+    }
+    if (!Array.isArray(responseRecord.results) || responseRecord.results.length !== requestedNames.length) {
+        return "The lexicon response must contain exactly one result for each requested name.";
+    }
+
+    const requested = new Set(requestedNames);
+    const results = new Map<string, boolean>();
+    const allUnknownTerms = new Set<string>();
+    for (const value of responseRecord.results) {
+        const item = record(value);
+        if (typeof item.name !== "string" || !requested.has(item.name) || results.has(item.name)) {
+            return "The lexicon response contains an unknown or duplicate name.";
+        }
+        if (typeof item.meaningful !== "boolean") {
+            return "Each lexicon result must contain a boolean meaningful value.";
+        }
+        if (item.unknownTerms !== undefined
+            && (!Array.isArray(item.unknownTerms)
+                || item.unknownTerms.some((term) => typeof term !== "string" || term.trim().length === 0))) {
+            return "Lexicon unknown terms must be non-empty strings.";
+        }
+        const unknownTerms = Array.from(new Set(
+            (item.unknownTerms as string[] | undefined)?.map((term) => term.trim()) ?? [],
+        )).sort();
+        for (const term of unknownTerms) {
+            allUnknownTerms.add(term);
+        }
+        results.set(item.name, item.meaningful);
+    }
+    for (const name of requestedNames) {
+        if (!results.has(name)) {
+            return "The lexicon response is missing a requested name.";
+        }
+    }
+    return {
+        version: responseRecord.version.trim(),
+        results,
+        unknownTerms: Array.from(allUnknownTerms).sort(),
+    };
+}
+
+function lexiconFailureResult(input: RuleEvaluationInput, message: string): RuleResult {
+    return result(input, "error", "error", "The lexicon lookup failed, so this rule cannot run.", {
+        error: { code: "LEXICON_LOOKUP_FAILED", message },
     });
 }
 

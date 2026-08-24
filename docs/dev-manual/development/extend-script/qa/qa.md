@@ -23,7 +23,7 @@ Checker 生成最终状态和英文结果文案。
 | C06 | [background_exist](background-exist.md) | Layer | 无 | 只读 |
 | C07 | [total_layers](total-layers.md) | Layer | 无 | 只读 |
 | C08 | [layer_naming_check](layer-naming-check.md) | Naming | 无 | 只读 |
-| C09 | [layer_naming_meaning_check](layer-naming-meaning-check.md) | Naming | 无 | 只读、固定 error |
+| C09 | [layer_naming_meaning_check](layer-naming-meaning-check.md) | Naming | 无 | 只读、依赖 Host lexicon |
 | C10 | [layer_nameing_copy_check](layer-nameing-copy-check.md) | Naming | 无 | 只读 |
 | C11 | [has_empty_layer](has-empty-layer.md) | Layer | 无 | 只读 |
 | C12 | [has_hidden_layer](has-hidden-layer.md) | Layer | 无 | 只读 |
@@ -105,6 +105,7 @@ pnpm cli -- check extend_script --request request.json --json
 - C03 把 RulerUnits 与 TypeUnits 设置为像素且不恢复；这是收敛副作用，重复执行不再产生新差异。
 - C15、C17、C18 使用对象引用跟踪临时对象，并在 `finally` 恢复活动文档、图层、选区和可见性；允许产生
   Photoshop 历史记录，但不能遗留文档、图层或通道。
-- C09 在有活动文档时稳定返回 `DICTIONARY_UNAVAILABLE`；无活动文档仍先产生统一 Collector 执行错误。
+- C09 缺少目标语言和 `en-US` 词典能力时在执行 Collector 前返回 `capabilityUnavailable`；Provider 可用时
+  Collector 返回完整名称事实，再由异步 Checker 生成 pass/fail/error。
 
 <!-- END: auto-generated -->

@@ -20,13 +20,11 @@
 - 图层采集使用 `Document/LayerSet.artLayers`、`Document/LayerSet.layerSets`、集合 `length` 与 0-based
   `collection[index]`，对应 COM 的两类子集合、`Count` 和 `Item(index)`。
 - 名称读取使用 `ArtLayer.name` / `LayerSet.name`，对应 COM `ArtLayer.Name` / `LayerSet.Name`。
-- 节点仍按 T1 的“ArtLayer → LayerSet → 递归”顺序建立，确保即使 Dictionary 不可用，Collector 负载也与
-  C08、C10 使用相同对象身份。
-- “名称含义”需要的 Dictionary 不是 Photoshop DOM、ExtendScript Runtime 或 Action Manager API；当前仓库
-  没有可调用词典，因此宿主固定返回 `DICTIONARY_UNAVAILABLE`。
+- 节点仍按 T1 的“ArtLayer → LayerSet → 递归”顺序建立，Collector 负载与 C08、C10 使用相同对象身份。
+- “名称含义”需要的词典不是 Photoshop DOM、ExtendScript Runtime 或 Action Manager API；JSX 不访问词典、
+  网络或文件系统，词典由外部 Rule Host 注入。
 
-API 基线：*Photoshop JavaScript Object Reference 2020* pp.55–56、90–92、131。此项的固定 error 是
-Rule Host 能力状态，不表示 Photoshop API 调用失败。
+API 基线：*Photoshop JavaScript Object Reference 2020* pp.55–56、90–92、131。
 
 ## 执行负载
 
@@ -52,13 +50,18 @@ Collector 与 C08 相同，使用 T1 返回全部 ArtLayer 和 LayerSet 的 `{na
 
 ## Checker 状态
 
-词典 Checker 尚未实现。只要 Collector 正常完成，宿主都会稳定返回：
+Rule 通过 `compatibility.requiredCapabilities` 声明一个结构化 `lexicon` 能力和目标 `languageTag`。允许的规范
+标签为 `en-US`、`zh-CN`、`zh-TW`、`ja-JP`；当前 C09 显式使用 `en-US`。宿主行为如下：
 
-- `status: error`
-- `error.code: DICTIONARY_UNAVAILABLE`
-- `error.message: CEDICT checker is intentionally pending.`
+- 目标语言 Provider 可用：将去重、稳定排序后的完整原始名称批量交给 Provider；宿主不预分词。
+- 目标语言不可用但 `en-US` 可用：使用 `en-US` 并在 evidence 标记回退。
+- 两者均不可用：执行 JSX 前返回 `skip/capabilityUnavailable`。
+- Provider 抛出异常或返回错误语言、空版本、重复、缺少或额外名称：返回 `LEXICON_LOOKUP_FAILED`。
+- 全部名称有意义：`pass/right`；任一名称无意义：`fail/warn`，所有对应图层或组节点进入 `node`。
 
-该行为是明确占位，不应被解释为图层名称违规或通过。Collector 只读、无临时对象，重复执行结果确定。
+词典 evidence 记录请求语言、实际语言、回退状态、词典版本、检查名称数量和规范化后的未知词项。Collector
+`actual/evidence` 契约不变，Collector 仍然只读、无临时对象。默认 CLI 不注入词典服务，因此独立运行 C09
+会稳定返回 capability skip；真实 API、鉴权、缓存、超时和语言分词由外部 Host/Backend 实现。
 
 ```powershell
 pnpm cli -- build extend_script --path qa/layer_naming_meaning_check

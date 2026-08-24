@@ -78,7 +78,8 @@ delete or regenerate a whole Package merely to normalize it.
 
 ## Verification
 
-Run the skill checker, targeted Validate, targeted Build, and `git diff --check`. Build and Execute remain separate.
+Run targeted Validate, targeted Build, and `git diff --check`. The legacy `scripts/check-package.mjs` is not part of the
+current validation contract. Build and Execute remain separate.
 Package selectors execute only current build artifacts; direct `--file` execution bypasses Package and Host-range
 checks.
 

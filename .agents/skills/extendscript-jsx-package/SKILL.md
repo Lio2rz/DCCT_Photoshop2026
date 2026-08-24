@@ -37,13 +37,13 @@ conflict with examples in this skill.
 7. Validate the final Package:
 
    ```powershell
-   node .agents/skills/extendscript-jsx-package/scripts/check-package.mjs <group>/<package>
    pnpm cli -- validate extend_script --path <group>/<package>
    pnpm cli -- build extend_script --path <group>/<package>
    git diff --check
    ```
 
-Run `pnpm test` when repository code, shared typings, schemas, CLI behavior, or an existing Package contract changed.
+The legacy `scripts/check-package.mjs` is not part of the current validation contract. Run `pnpm test` when repository
+code, shared typings, schemas, CLI behavior, or an existing Package contract changed.
 Execute Photoshop only when Host behavior needs verification and the user has authorized that external action.
 
 ## Stop conditions

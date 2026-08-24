@@ -7,7 +7,13 @@
     "platforms": [
       "windows"
     ],
-    "minHostVersion": "13.0"
+    "minHostVersion": "13.0",
+    "requiredCapabilities": [
+      {
+        "type": "lexicon",
+        "languageTag": "en-US"
+      }
+    ]
   },
   "target": {
     "type": "layers"
