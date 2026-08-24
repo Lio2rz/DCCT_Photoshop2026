@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.layer_nameing_copy_check",
+  "category": "Naming",
+  "severity": "Warning",
+  "checker": "photoshop.qa.layerNameingCopyCheck",
+  "compatibility": {
+    "platforms": [
+      "windows"
+    ],
+    "minHostVersion": "13.0"
+  },
+  "target": {
+    "type": "layers"
+  }
+}
