@@ -147,7 +147,7 @@ async function findIncludedFile(
     if (!isPathInside(state.sourceRoot, literalCandidate)) {
         state.diagnostics.push(errorDiagnostic(
             "INCLUDE_OUTSIDE_SOURCE",
-            "#include may not leave extend_script/src.",
+            "#include may not leave extend-script/src.",
             includingFile,
             lineNumber,
         ));
@@ -201,7 +201,7 @@ async function resolveSafePath(
     if (!isPathInside(state.sourceRoot, candidate)) {
         state.diagnostics.push(errorDiagnostic(
             "INCLUDE_PATH_OUTSIDE_SOURCE",
-            "#includepath may not leave extend_script/src.",
+            "#includepath may not leave extend-script/src.",
             directiveFile,
             lineNumber,
         ));
@@ -222,7 +222,7 @@ async function resolveSafePath(
     if (!isPathInside(state.sourceRoot, resolvedCandidate)) {
         state.diagnostics.push(errorDiagnostic(
             "INCLUDE_PATH_OUTSIDE_SOURCE",
-            "Resolved #includepath may not leave extend_script/src.",
+            "Resolved #includepath may not leave extend-script/src.",
             directiveFile,
             lineNumber,
         ));

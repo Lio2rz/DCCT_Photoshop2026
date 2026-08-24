@@ -7,7 +7,7 @@ Rule Manifest 的加载与求值边界。这里描述的是当前 TypeScript CLI
 
 ## 基础单元
 
-`extend_script` 的发现与交付基础单元是一个 Package 目录：
+`extend-script` 的发现与交付基础单元是一个 Package 目录：
 
 ```text
 extend_script/src/<group>/<package>/
@@ -61,7 +61,7 @@ Metadata 必须符合 [Package Metadata Schema](../../../../schemas/package-meta
 | `id` | 稳定 Capability 与 Package 身份，格式为 `photoshop.<group>.<capability>` |
 | `category` | Package 分类；Rule Package 必须提供，普通 Package 可省略 |
 | `version` | Package 自身的语义版本 |
-| `runtime.type` | 固定为 `extend_script` |
+| `runtime.type` | 固定为 `extend-script` |
 | `runtime.entry` | Package 内相对路径形式的 `.jsx` 入口 |
 | `host.application` | 固定为 `photoshop` |
 | `host.minVersion/maxVersion` | JSX 是否可在该 Photoshop Host 执行 |

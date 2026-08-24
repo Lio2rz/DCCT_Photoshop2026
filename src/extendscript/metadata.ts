@@ -9,7 +9,7 @@ export interface ExtendScriptMetadata {
     category?: string;
     version: string;
     runtime: {
-        type: "extend_script";
+        type: "extend-script";
         entry: string;
     };
     host: {

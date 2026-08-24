@@ -43,7 +43,7 @@ Follow `schemas/package-metadata.schema.json`; do not reproduce or loosen it. Th
 schemaVersion, id, category?, version, runtime, host, testedVersions?, displayName, description?, interactive
 ```
 
-`runtime.type` is `extend_script`. `runtime.entry` is a package-relative `.jsx` path. `host.application` is
+`runtime.type` is `extend-script`. `runtime.entry` is a package-relative `.jsx` path. `host.application` is
 `photoshop`. Set `interactive: true` exactly when the JSX uses `alert`, `confirm`, or `prompt`; otherwise use `false`.
 Do not add fields rejected by the schema.
 

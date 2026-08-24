@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 import { resolveIncludes } from "../src/extendscript/include-resolver.ts";
 
 const repositoryRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const sourceRoot = join(repositoryRoot, "extend_script", "src");
+const sourceRoot = join(repositoryRoot, "extend-script", "src");
 const qaRoot = join(sourceRoot, "qa");
 const sharedRoot = join(qaRoot, "_shared");
 
@@ -82,22 +82,30 @@ test("collector serializer is byte-stable and sorts nested object keys", async (
     );
 });
 
-test("C03 converges preferences to pixels and returns identical JSON twice", async () => {
+test("C03 accepts an unsaved document and returns pixel dimensions without changing preferences", async () => {
+    const conversions: string[] = [];
     const psDocument = {
-        width: { as: () => 2048 },
-        height: { as: () => 2048 },
+        width: { as: (unit: string) => { conversions.push(`width:${unit}`); return 2048; } },
+        height: { as: (unit: string) => { conversions.push(`height:${unit}`); return 2048; } },
     };
     const preferences = { rulerUnits: "inches", typeUnits: "points" };
     const runtime = {
         app: { documents: [psDocument], activeDocument: psDocument, preferences },
-        Units: { PIXELS: "pixels" },
-        TypeUnits: { PIXELS: "pixels" },
     };
     const code = await collectorCode("resolution_check");
     const first = runInNewContext(code, runtime);
     const second = runInNewContext(code, runtime);
     assert.equal(first, second);
-    assert.deepEqual(preferences, { rulerUnits: "pixels", typeUnits: "pixels" });
+    assert.equal(first, "{\"actual\":{\"height\":2048,\"width\":2048},\"evidence\":[]}");
+    assert.deepEqual(conversions, ["height:px", "width:px", "height:px", "width:px"]);
+    assert.deepEqual(preferences, { rulerUnits: "inches", typeUnits: "points" });
+});
+
+test("C03 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
+    const code = await collectorCode("resolution_check");
+    assert.throws(() => runInNewContext(code, {
+        app: { documents: [] },
+    }), /NO_ACTIVE_DOCUMENT/);
 });
 
 test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", async () => {
@@ -115,29 +123,83 @@ test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", 
     assert.deepEqual(records[2]?.node.containerPath, [0]);
 });
 
-test("C15 HSB failure closes the duplicate and removes the pasted temporary layer", async () => {
+test("C15 reads RGB histograms in an isolated duplicate without changing the selected original", async () => {
     let duplicateClosed = false;
-    let temporaryRemoved = false;
+    let duplicateDeselected = 0;
+    let originalSelectionTouched = false;
+    const selectedComponents: number[] = [];
+    const componentChannels = [{ index: 0 }, { index: 1 }, { index: 2 }];
+    const sourceHistograms = [[1, 2], [3, 4], [5, 6]];
+    const duplicateLayer = { name: "duplicate", visible: true };
+    let activeChannels: Array<{ index: number }> = [];
     const duplicate = {
-        activeLayer: { copy: () => undefined },
-        mergeVisibleLayers: () => undefined,
+        get activeChannels(): Array<{ index: number }> { return activeChannels; },
+        set activeChannels(value: Array<{ index: number }>) {
+            activeChannels = value;
+            selectedComponents.push(value[0]?.index ?? -1);
+        },
+        activeLayer: duplicateLayer,
+        artLayers: [duplicateLayer],
         close: () => { duplicateClosed = true; },
+        componentChannels,
+        get histogram(): number[] { return sourceHistograms[activeChannels[0]?.index ?? -1] ?? []; },
+        layerSets: [],
+        selection: { deselect: () => { duplicateDeselected += 1; } },
     };
-    const temporaryLayer = { remove: () => { temporaryRemoved = true; } };
     const originalLayer = { name: "original", visible: true };
-    const selection = {
-        get bounds(): never { throw new Error("no selection"); },
-        deselect: () => undefined,
-    };
+    const originalChannels = [{ name: "original channel" }];
     const psDocument = {
+        activeChannels: originalChannels,
         activeLayer: originalLayer,
         artLayers: [originalLayer],
-        channels: [],
         duplicate: () => duplicate,
         layerSets: [],
         mode: 2,
-        paste: () => temporaryLayer,
-        selection,
+        selection: { deselect: () => { originalSelectionTouched = true; } },
+    };
+    const execution = await runCollector("color_threshold_value", {
+        __dcctoolArguments: { channel: 0 },
+        app: { documents: [psDocument], activeDocument: psDocument },
+        DocumentMode: {
+            BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
+            LAB: 4, MULTICHANNEL: 7, RGB: 2,
+        },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+    });
+    const actual = JSON.parse(execution.result).actual as { histograms: number[][]; readState: string };
+    assert.equal(actual.readState, "ok");
+    assert.deepEqual(actual.histograms, sourceHistograms);
+    assert.equal(duplicateClosed, true);
+    assert.equal(duplicateDeselected, 1);
+    assert.equal(originalSelectionTouched, false);
+    assert.equal(psDocument.activeLayer, originalLayer);
+    assert.equal(psDocument.activeChannels, originalChannels);
+    assert.deepEqual(selectedComponents, [0, 1, 2]);
+    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
+});
+
+test("C15 HSB failure closes its duplicate without touching the original or clipboard", async () => {
+    let duplicateClosed = false;
+    let duplicateMerged = false;
+    let originalPasted = false;
+    let originalSelectionTouched = false;
+    const duplicateLayer = { name: "duplicate", visible: true };
+    const duplicate = {
+        activeLayer: duplicateLayer,
+        artLayers: [duplicateLayer],
+        close: () => { duplicateClosed = true; },
+        componentChannels: [{ index: 0 }, { index: 1 }, { index: 2 }],
+        layerSets: [],
+        mergeVisibleLayers: () => { duplicateMerged = true; },
+        selection: { deselect: () => undefined },
+    };
+    const originalLayer = { name: "original", visible: true };
+    const psDocument = {
+        activeLayer: originalLayer,
+        duplicate: () => duplicate,
+        mode: 2,
+        paste: () => { originalPasted = true; },
+        selection: { deselect: () => { originalSelectionTouched = true; } },
     };
     const execution = await runCollector("color_threshold_value", {
         __dcctoolArguments: { channel: 4 },
@@ -153,7 +215,48 @@ test("C15 HSB failure closes the duplicate and removes the pasted temporary laye
     });
     assert.equal(JSON.parse(execution.result).actual.readState, "hsbUnavailable");
     assert.equal(duplicateClosed, true);
-    assert.equal(temporaryRemoved, true);
+    assert.equal(duplicateMerged, true);
+    assert.equal(originalPasted, false);
+    assert.equal(originalSelectionTouched, false);
+    assert.equal(psDocument.activeLayer, originalLayer);
+    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
+});
+
+test("C15 reads the HSB saturation histogram from the isolated duplicate when the action is available", async () => {
+    let duplicateClosed = false;
+    let selectedComponent = -1;
+    const saturationHistogram = [0, 7, 0];
+    const componentChannels = [{ index: 0 }, { index: 1 }, { index: 2 }];
+    const duplicateLayer = { name: "duplicate", visible: true };
+    const duplicate = {
+        set activeChannels(value: Array<{ index: number }>) { selectedComponent = value[0]?.index ?? -1; },
+        activeLayer: duplicateLayer,
+        artLayers: [duplicateLayer],
+        close: () => { duplicateClosed = true; },
+        componentChannels,
+        get histogram(): number[] { return selectedComponent === 1 ? saturationHistogram : []; },
+        layerSets: [],
+        mergeVisibleLayers: () => undefined,
+        selection: { deselect: () => undefined },
+    };
+    const psDocument = { duplicate: () => duplicate, mode: 2 };
+    const execution = await runCollector("color_threshold_value", {
+        __dcctoolArguments: { channel: 4 },
+        app: { documents: [psDocument], activeDocument: psDocument },
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 0 },
+        DocumentMode: {
+            BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
+            LAB: 4, MULTICHANNEL: 7, RGB: 2,
+        },
+        executeAction: () => undefined,
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+    });
+    const actual = JSON.parse(execution.result).actual as { histograms: number[][]; readState: string };
+    assert.equal(actual.readState, "ok");
+    assert.deepEqual(actual.histograms, [saturationHistogram]);
+    assert.equal(selectedComponent, 1);
+    assert.equal(duplicateClosed, true);
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 

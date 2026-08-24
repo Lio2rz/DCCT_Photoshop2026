@@ -10,7 +10,7 @@ import {
 import type { WorkspacePaths } from "../utils/paths.ts";
 import type { BuildArtifact } from "./builder.ts";
 
-export const EXTENDSCRIPT_ARCHIVE_NAME = "extend_script.zip";
+export const EXTENDSCRIPT_ARCHIVE_NAME = "extend-script.zip";
 
 const EXAMPLE_GROUP = "example";
 const ZIP_TIMESTAMP = new Date(1980, 0, 1, 0, 0, 0);
