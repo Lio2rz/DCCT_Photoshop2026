@@ -71,7 +71,8 @@ test("create, validate, build, and package an ExtendScript package", async (cont
         "create.jsx",
     );
     const builtCode = await readFile(buildEntry, "utf8");
-    assert.equal((builtCode.match(/@include-begin document\/create\/lib\/helper\.jsxinc/g) ?? []).length, 2);
+    assert.equal((builtCode.match(/dcctool-source-begin document\/create\/lib\/helper\.jsxinc/g) ?? []).length, 2);
+    assert.doesNotMatch(builtCode, /@include/);
     assert.doesNotMatch(builtCode, /^\s*#include\b/m);
     const buildMetadata = join(dirname(buildEntry), "package.metadata.json");
     assert.equal(JSON.parse(await readFile(buildMetadata, "utf8")).runtime.type, "extend_script");
@@ -298,6 +299,7 @@ test("Windows executor encodes PowerShell requests and maps transport responses"
         filePath,
         minimumHostVersion: "24.0",
         maximumHostVersion: "27.0",
+        arguments: { channel: 4 },
     }, {
         platform: "win32",
         runProcess: async (request) => {
@@ -321,9 +323,15 @@ test("Windows executor encodes PowerShell requests and maps transport responses"
     const decodedCommand = Buffer.from(encodedCommand, "base64").toString("utf16le");
     assert.match(decodedCommand, /New-Object -ComObject "Photoshop\.Application"/);
     assert.match(decodedCommand, /DoJavaScriptFile/);
+    assert.match(decodedCommand, /Regex\]::Replace\(\$scriptCode, \$targetPattern, ""\)/);
+    assert.match(decodedCommand, /DoJavaScript\(\$bootstrap \+ \$scriptCode\)/);
     assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_JSX_PATH, filePath);
     assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_MIN_VERSION, "24.0");
     assert.equal(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_MAX_VERSION, "27.0");
+    assert.equal(
+        Buffer.from(processRequests[0]?.env.DCCTOOL_PHOTOSHOP_ARGUMENTS_BASE64 ?? "", "base64").toString("utf8"),
+        "{\"channel\":4}",
+    );
 
     let nonWindowsProcessCalled = false;
     const nonWindows = await executeExtendScriptFile({ filePath }, {

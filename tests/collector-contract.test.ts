@@ -1,0 +1,234 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { resolveIncludes } from "../src/extendscript/include-resolver.ts";
+
+const repositoryRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const sourceRoot = join(repositoryRoot, "extend_script", "src");
+const qaRoot = join(sourceRoot, "qa");
+const sharedRoot = join(qaRoot, "_shared");
+
+async function collectorCode(packageName: string): Promise<string> {
+    const entryPath = join(qaRoot, packageName, `${packageName}.jsx`);
+    const resolution = await resolveIncludes(sourceRoot, entryPath);
+    assert.deepEqual(resolution.diagnostics, []);
+    return resolution.code.replace(/^#target\s+photoshop\s*$/m, "");
+}
+
+async function runCollector(
+    packageName: string,
+    globals: Record<string, unknown>,
+): Promise<{ result: string; runtime: Record<string, unknown> }> {
+    const runtime: Record<string, unknown> = { ...globals };
+    const result = runInNewContext(await collectorCode(packageName), runtime, { filename: `${packageName}.jsx` });
+    assert.equal(typeof result, "string");
+    return { result: result as string, runtime };
+}
+
+async function loadShared(name: string): Promise<Record<string, unknown>> {
+    const runtime: Record<string, unknown> = {};
+    const path = join(sharedRoot, name);
+    runInNewContext(await readFile(path, "utf8"), runtime, { filename: path });
+    return runtime;
+}
+
+test("shared QA includes contain only highly reused package-neutral primitives", async () => {
+    const expectedShared = ["collector_result.jsxinc", "document.jsxinc", "histogram.jsxinc", "layer_tree.jsxinc"];
+    const sharedFiles = (await readdir(sharedRoot)).sort((left, right) => left.localeCompare(right, "en"));
+    assert.deepEqual(sharedFiles, expectedShared);
+
+    const usage: Record<string, number> = {};
+    for (const sharedFile of sharedFiles) {
+        usage[sharedFile] = 0;
+        const source = await readFile(join(sharedRoot, sharedFile), "utf8");
+        assert.doesNotMatch(source, /qaCollect|collectActual|executeAction|ActionDescriptor|__dcctoolArguments/);
+    }
+
+    const packageNames = (await readdir(qaRoot, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory() && entry.name !== "_shared")
+        .map((entry) => entry.name)
+        .sort((left, right) => left.localeCompare(right, "en"));
+    assert.equal(packageNames.length, 19);
+    for (const packageName of packageNames) {
+        const packageFiles = await readdir(join(qaRoot, packageName));
+        assert.equal(packageFiles.includes("collector.jsxinc"), false);
+        const entry = await readFile(join(qaRoot, packageName, `${packageName}.jsx`), "utf8");
+        assert.doesNotMatch(entry, /qa_core\.jsxinc|collector\.jsxinc/);
+        for (const sharedFile of sharedFiles) {
+            if (entry.indexOf(`../_shared/${sharedFile}`) !== -1) {
+                usage[sharedFile] += 1;
+            }
+        }
+    }
+    for (const sharedFile of sharedFiles) {
+        assert.ok(usage[sharedFile] >= 3, `${sharedFile} is only reused by ${usage[sharedFile]} packages`);
+    }
+});
+
+test("collector serializer is byte-stable and sorts nested object keys", async () => {
+    const runtime = await loadShared("collector_result.jsxinc");
+    const qaResult = runtime.qaResult as (actual: unknown, evidence: unknown[]) => string;
+    const value = { z: 2, a: { y: "line\nvalue", x: -0 }, list: [true, null] };
+    const first = qaResult(value, [{ z: 1, a: 2 }]);
+    const second = qaResult(value, [{ z: 1, a: 2 }]);
+    assert.equal(first, second);
+    assert.equal(
+        first,
+        "{\"actual\":{\"a\":{\"x\":0,\"y\":\"line\\nvalue\"},\"list\":[true,null],\"z\":2},"
+            + "\"evidence\":[{\"a\":2,\"z\":1}]}",
+    );
+});
+
+test("C03 converges preferences to pixels and returns identical JSON twice", async () => {
+    const psDocument = {
+        width: { as: () => 2048 },
+        height: { as: () => 2048 },
+    };
+    const preferences = { rulerUnits: "inches", typeUnits: "points" };
+    const runtime = {
+        app: { documents: [psDocument], activeDocument: psDocument, preferences },
+        Units: { PIXELS: "pixels" },
+        TypeUnits: { PIXELS: "pixels" },
+    };
+    const code = await collectorCode("resolution_check");
+    const first = runInNewContext(code, runtime);
+    const second = runInNewContext(code, runtime);
+    assert.equal(first, second);
+    assert.deepEqual(preferences, { rulerUnits: "pixels", typeUnits: "pixels" });
+});
+
+test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", async () => {
+    const childGroup = { name: "nested", artLayers: [{ name: "child" }], layerSets: [] };
+    const psDocument = { artLayers: [{ name: "top" }], layerSets: [childGroup] };
+    const execution = await runCollector("layer_naming_check", {
+        app: { documents: [psDocument], activeDocument: psDocument },
+    });
+    const records = JSON.parse(execution.result).actual as Array<{
+        name: string;
+        node: { containerPath: number[]; objectType: string; index: number };
+    }>;
+    assert.deepEqual(records.map((item) => item.name), ["top", "nested", "child"]);
+    assert.equal(records[1]?.node.objectType, "layerSet");
+    assert.deepEqual(records[2]?.node.containerPath, [0]);
+});
+
+test("C15 HSB failure closes the duplicate and removes the pasted temporary layer", async () => {
+    let duplicateClosed = false;
+    let temporaryRemoved = false;
+    const duplicate = {
+        activeLayer: { copy: () => undefined },
+        mergeVisibleLayers: () => undefined,
+        close: () => { duplicateClosed = true; },
+    };
+    const temporaryLayer = { remove: () => { temporaryRemoved = true; } };
+    const originalLayer = { name: "original", visible: true };
+    const selection = {
+        get bounds(): never { throw new Error("no selection"); },
+        deselect: () => undefined,
+    };
+    const psDocument = {
+        activeLayer: originalLayer,
+        artLayers: [originalLayer],
+        channels: [],
+        duplicate: () => duplicate,
+        layerSets: [],
+        mode: 2,
+        paste: () => temporaryLayer,
+        selection,
+    };
+    const execution = await runCollector("color_threshold_value", {
+        __dcctoolArguments: { channel: 4 },
+        app: { documents: [psDocument], activeDocument: psDocument },
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 0 },
+        DocumentMode: {
+            BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
+            LAB: 4, MULTICHANNEL: 7, RGB: 2,
+        },
+        executeAction: () => { throw new Error("injected HSB failure"); },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+    });
+    assert.equal(JSON.parse(execution.result).actual.readState, "hsbUnavailable");
+    assert.equal(duplicateClosed, true);
+    assert.equal(temporaryRemoved, true);
+    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
+});
+
+test("C17 failure removes its adjustment layer and restores captured document state", async () => {
+    let temporaryRemoved = false;
+    const originalLayer = { name: "original" };
+    const temporaryLayer = {
+        name: "temporary",
+        visible: true,
+        remove: () => { temporaryRemoved = true; },
+        set blendMode(_value: unknown) { throw new Error("injected blend mode failure"); },
+    };
+    const selection = {
+        get bounds(): never { throw new Error("no selection"); },
+        deselect: () => undefined,
+    };
+    const psDocument = {
+        activeLayer: originalLayer,
+        artLayers: [temporaryLayer],
+        channels: [],
+        layerSets: [],
+        layers: [temporaryLayer],
+        selection,
+    };
+    const app = { documents: [psDocument], activeDocument: psDocument };
+    class MockDescriptor {
+        putBoolean(): void {}
+        putInteger(): void {}
+        putObject(): void {}
+        putReference(): void {}
+    }
+    class MockReference { putClass(): void {} }
+    await assert.rejects(async () => runCollector("is_gray", {
+        ActionDescriptor: MockDescriptor,
+        ActionReference: MockReference,
+        app,
+        BlendMode: { DIFFERENCE: "difference" },
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 0 },
+        ElementPlacement: { PLACEBEFORE: "before" },
+        executeAction: () => { psDocument.activeLayer = temporaryLayer; },
+        stringIDToTypeID: (value: string) => value,
+    }), /injected blend mode failure/);
+    assert.equal(temporaryRemoved, true);
+    assert.equal(psDocument.activeLayer, originalLayer);
+});
+
+test("C18 failure closes its merged duplicate and restores the original active document", async () => {
+    let duplicateClosed = false;
+    const layer = {
+        blendMode: "normal",
+        duplicate: () => ({ blendMode: "normal", move: () => undefined }),
+    };
+    const duplicate = {
+        activeLayer: layer,
+        artLayers: [layer],
+        layerSets: [],
+        layers: [layer],
+        selection: {
+            selectAll: () => undefined,
+            fill: () => { throw new Error("injected fill failure"); },
+            deselect: () => undefined,
+        },
+        close: () => { duplicateClosed = true; },
+    };
+    const original = { duplicate: () => duplicate };
+    const app = { documents: [original], activeDocument: original };
+    class MockSolidColor { rgb = { red: 0, green: 0, blue: 0 }; }
+    await assert.rejects(async () => runCollector("has_transparency_pixel", {
+        app,
+        BlendMode: { DIFFERENCE: "difference", NORMAL: "normal" },
+        ElementPlacement: { PLACEAFTER: "after" },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+        SolidColor: MockSolidColor,
+    }), /injected fill failure/);
+    assert.equal(duplicateClosed, true);
+    assert.equal(app.activeDocument, original);
+});

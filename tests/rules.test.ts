@@ -1,0 +1,273 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { evaluateRule, resolveRuleParameters } from "../src/rules/checkers.ts";
+import type { RuleManifest, RuleParameterDefinition } from "../src/rules/types.ts";
+
+function manifest(
+    checker: string,
+    parameters?: Record<string, RuleParameterDefinition>,
+): RuleManifest {
+    return {
+        schemaVersion: 1,
+        id: `photoshop.test.${checker.replace(/[^A-Za-z0-9]/g, "_").toLocaleLowerCase("en-US")}`,
+        category: "Test",
+        severity: "Error",
+        checker,
+        ...(parameters === undefined ? {} : { parameters }),
+    };
+}
+
+function evaluate(
+    checker: string,
+    actual: unknown,
+    parameters?: Record<string, RuleParameterDefinition>,
+    overrides?: Record<string, unknown>,
+) {
+    return evaluateRule({
+        manifest: manifest(checker, parameters),
+        collector: { actual, evidence: [{ source: "test" }] },
+        parameterOverrides: overrides,
+    });
+}
+
+function histogram(entries: Record<number, number> = {}): number[] {
+    const values = new Array<number>(256).fill(0);
+    for (const [index, value] of Object.entries(entries)) {
+        values[Number(index)] = value;
+    }
+    return values;
+}
+
+const node = { containerPath: [], objectType: "artLayer", index: 0, name: "Layer" };
+const checkerSourcePath = fileURLToPath(new URL("../src/rules/checkers.ts", import.meta.url));
+
+test("checker source contains only ASCII protocol and English presentation text", async () => {
+    assert.doesNotMatch(await readFile(checkerSourcePath, "utf8"), /[^\x00-\x7F]/);
+});
+
+test("C01-C07 evaluators emit English messages and preserve basic COM values", () => {
+    assert.equal(evaluate("photoshop.qa.extIsLowercase", { extension: "png" }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.extIsLowercase", { extension: "PNG" }).status, "fail");
+
+    const versionParameters = {
+        psVersion_option: { type: "select", options: "CS6|CC2020|CC2021", default: 1 },
+    } as const;
+    assert.equal(evaluate("photoshop.qa.psVersion", {
+        version: "21.2.0",
+        majorVersion: 21,
+    }, versionParameters).status, "pass");
+
+    const resolutionParameters = {
+        resolutionCheck_int: { type: "number", default: 2048 },
+    } as const;
+    assert.equal(evaluate("photoshop.qa.resolutionCheck", {
+        width: 2048,
+        height: 2048,
+    }, resolutionParameters).res_des, "The dimensions are correct.");
+    assert.equal(evaluate("photoshop.qa.resolutionCheck", {
+        width: 2048,
+        height: 2047,
+    }, resolutionParameters).status, "fail");
+
+    const colorParameters = {
+        colorModeCheck_mode_option: {
+            type: "select",
+            options: "Grayscale|RGB|CMYK|Lab|Bitmap|IndexedColor|MultiChannel|Duotone",
+            required: true,
+        },
+        colorModeCheck_channel_option: { type: "select", options: "8 bit|16 bit|32 bit", required: true },
+    } as const;
+    assert.equal(evaluate("photoshop.qa.colorModeCheck", {
+        mode: 2,
+        bitsPerChannel: 8,
+    }, colorParameters, {
+        colorModeCheck_mode_option: 1,
+        colorModeCheck_channel_option: 0,
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.colorModeCheck", {
+        mode: 3,
+        bitsPerChannel: 8,
+    }, colorParameters, {
+        colorModeCheck_mode_option: 1,
+        colorModeCheck_channel_option: 0,
+    }).res_des, "The color mode is incorrect, but the bit depth is correct.");
+    assert.equal(evaluate("photoshop.qa.colorModeCheck", {
+        mode: 2,
+        bitsPerChannel: 8,
+    }, colorParameters).error?.code, "RULE_PARAMETER_REQUIRED");
+
+    const alpha = evaluate("photoshop.qa.alphaBitCount", { bitsPerChannel: 8, channelCount: 4 });
+    assert.equal(alpha.res_des, "Alpha channels: 1; 32 bits/pixel.");
+    assert.equal(alpha.icon, "info");
+
+    assert.equal(evaluate("photoshop.qa.backgroundExist", {
+        exists: true,
+        name: "Background",
+        node,
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.backgroundExist", {
+        exists: true,
+        name: "Base",
+        node,
+    }).node?.length, 1);
+    assert.equal(
+        evaluate("photoshop.qa.totalLayers", { topLevelCount: 7 }).res_des,
+        "Top-level layers and groups: 7.",
+    );
+});
+
+test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", () => {
+    const validNames = [{ name: "body_01", node }];
+    const invalidNames = [
+        { name: "good", node: { ...node, index: 0 } },
+        { name: "中文", node: { ...node, index: 1 } },
+    ];
+    assert.equal(evaluate("photoshop.qa.layerNamingCheck", validNames).status, "pass");
+    const naming = evaluate("photoshop.qa.layerNamingCheck", invalidNames);
+    assert.equal(naming.edit_des, "Names: 中文");
+    assert.deepEqual(naming.node, [{ ...node, index: 1 }]);
+    assert.equal(evaluate("photoshop.qa.layerNamingMeaningCheck", validNames).error?.code, "DICTIONARY_UNAVAILABLE");
+
+    const duplicate = evaluate("photoshop.qa.layerNameingCopyCheck", {
+        containers: [{
+            containerPath: [],
+            artLayers: [
+                { name: "abc", node: { ...node, index: 0 } },
+                { name: "abc copyy", node: { ...node, index: 1 } },
+            ],
+            layerSets: [{ name: "abc", node: { ...node, objectType: "layerSet" } }],
+        }],
+    });
+    assert.equal(duplicate.status, "fail");
+    assert.equal(duplicate.edit_des, "Names: abc copyy");
+
+    assert.equal(evaluate("photoshop.qa.hasEmptyLayer", {
+        layers: [{ name: "empty", node, bounds: [0, 0, 0, 10] }],
+    }).status, "fail");
+    assert.equal(evaluate("photoshop.qa.hasHiddenLayer", {
+        layers: [{ name: "hidden", node, visible: false }],
+    }).status, "fail");
+    assert.equal(evaluate("photoshop.qa.hasOverSizeLayer", {
+        width: 100,
+        height: 100,
+        layers: [{ name: "same", node, bounds: [-10, 0, 90, 100] }],
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.hasOverSizeLayer", {
+        width: 100,
+        height: 100,
+        layers: [{ name: "wide", node, bounds: [-10, 0, 91, 100] }],
+    }).status, "fail");
+    assert.equal(evaluate("photoshop.qa.zeroFillOpacityLayer", {
+        layers: [{ name: "clear", node, objectType: "artLayer", opacity: 100, fillOpacity: 0 }],
+    }).status, "fail");
+    assert.equal(evaluate("photoshop.qa.zeroFillOpacityLayer", {
+        layers: [{ name: "group", node, objectType: "layerSet", opacity: 0, fillOpacity: null }],
+    }).status, "fail");
+});
+
+test("C15 threshold evaluator includes bin zero and handles natural empty boundaries", () => {
+    const parameters = {
+        channel: { type: "select", options: "RGB|R|G|B|Saturation|Brightness", required: true },
+        colorThresholdValue_min: { type: "integer", default: 40 },
+        colorThresholdValue_max: { type: "integer", default: 239 },
+    } as const;
+    const overrides = { channel: 0 };
+    assert.equal(evaluate("photoshop.qa.colorThresholdValue", {
+        mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 0: 1 }), histogram(), histogram()],
+    }, parameters, overrides).status, "fail");
+    assert.equal(evaluate("photoshop.qa.colorThresholdValue", {
+        mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 0: 1, 255: 1 })],
+    }, parameters, { channel: 1, colorThresholdValue_min: 0, colorThresholdValue_max: 255 }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.colorThresholdValue", {
+        mode: 1,
+        readState: "notRgb",
+        histograms: [],
+    }, parameters, overrides).error?.code, "DOCUMENT_NOT_RGB");
+    assert.equal(evaluate("photoshop.qa.colorThresholdValue", {
+        mode: 2,
+        readState: "noReadableLayer",
+        histograms: [],
+    }, parameters, overrides).error?.code, "HISTOGRAM_UNAVAILABLE");
+    assert.equal(evaluate("photoshop.qa.colorThresholdValue", {
+        mode: 2,
+        readState: "hsbUnavailable",
+        histograms: [],
+    }, parameters, { channel: 4 }).error?.code, "HSB_UNAVAILABLE");
+});
+
+test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spaces", () => {
+    const notTga = evaluate("photoshop.qa.isTgaRLE", {
+        extension: "png",
+        readState: "notApplicable",
+        typeCode: null,
+    });
+    assert.equal(notTga.status, "skip");
+    assert.equal(notTga.skipReason, "notApplicable");
+    assert.equal(evaluate("photoshop.qa.isTgaRLE", {
+        extension: "|GA",
+        readState: "ok",
+        typeCode: 10,
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.isTgaRLE", {
+        extension: "TGA",
+        readState: "ok",
+        typeCode: 2,
+    }).status, "fail");
+
+    assert.equal(evaluate("photoshop.qa.isGray", {
+        readState: "ok",
+        histogram: histogram({ 0: 10 }),
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.isGray", {
+        readState: "ok",
+        histogram: histogram({ 1: 1 }),
+    }).status, "fail");
+
+    assert.equal(evaluate("photoshop.qa.hasTransparencyPixel", {
+        readState: "ok",
+        histograms: [histogram(), histogram(), histogram(), histogram(), histogram()],
+    }).status, "pass");
+    assert.equal(evaluate("photoshop.qa.hasTransparencyPixel", {
+        readState: "ok",
+        histograms: [histogram(), histogram({ 200: 1 })],
+    }).res_des, "The PNG contains transparent pixels.");
+
+    assert.equal(evaluate("photoshop.qa.namingWithSpace", { stem: "foo bar", fileName: "foo bar.psd" }).status, "fail");
+    assert.equal(evaluate("photoshop.qa.namingWithSpace", { stem: "foobar", fileName: "foobar.psd" }).status, "pass");
+});
+
+test("parameter resolver rejects invalid select indexes, types, and unknown values", () => {
+    const valueManifest = manifest("photoshop.qa.psVersion", {
+        psVersion_option: { type: "select", options: "CS6|CC2020", default: 1 },
+    });
+    assert.deepEqual(resolveRuleParameters(valueManifest, {}).parameters, { psVersion_option: 1 });
+    assert.equal(resolveRuleParameters(valueManifest, { psVersion_option: 2 }).error?.code, "RULE_PARAMETER_TYPE");
+    assert.equal(resolveRuleParameters(valueManifest, { unknown: 1 }).error?.code, "RULE_PARAMETER_UNKNOWN");
+});
+
+test("generic conditions produce deterministic notApplicable and noTarget skips", () => {
+    const appliesManifest = manifest("photoshop.qa.totalLayers");
+    appliesManifest.appliesWhen = { field: "mode", op: "eq", value: 2 };
+    const notApplicable = evaluateRule({
+        manifest: appliesManifest,
+        collector: { actual: { mode: 1, topLevelCount: 2 }, evidence: [] },
+    });
+    assert.equal(notApplicable.skipReason, "notApplicable");
+
+    const targetManifest = manifest("photoshop.qa.totalLayers");
+    targetManifest.target = {
+        type: "layers",
+        where: { all: [{ field: "visibleCount", op: "gt", value: 0 }] },
+    };
+    const noTarget = evaluateRule({
+        manifest: targetManifest,
+        collector: { actual: { visibleCount: 0, topLevelCount: 2 }, evidence: [] },
+    });
+    assert.equal(noTarget.skipReason, "noTarget");
+});
