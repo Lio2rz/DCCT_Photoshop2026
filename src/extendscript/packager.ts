@@ -30,6 +30,7 @@ interface PreparedPackage {
     artifact: BuildArtifact;
     entryCode: Uint8Array;
     metadataCode: Uint8Array;
+    ruleCode?: Uint8Array;
 }
 
 export async function packageBuildArtifacts(
@@ -49,6 +50,7 @@ export async function packageBuildArtifacts(
             artifact,
             entryCode: await readBinary(artifact.entryPath),
             metadataCode: await readBinary(artifact.metadataPath),
+            ...(artifact.rulePath === undefined ? {} : { ruleCode: await readBinary(artifact.rulePath) }),
         })));
     } catch (error) {
         return {
@@ -71,6 +73,9 @@ export async function packageBuildArtifacts(
                 const entryPath = `${packagePath}/${item.artifact.packageRecord.metadata.runtime.entry}`;
                 entries[entryPath] = item.entryCode;
                 entries[`${packagePath}/package.metadata.json`] = item.metadataCode;
+                if (item.ruleCode !== undefined) {
+                    entries[`${packagePath}/rule.json`] = item.ruleCode;
+                }
             }
             archiveCode = zipSync(entries, { level: 9, mtime: ZIP_TIMESTAMP });
         }

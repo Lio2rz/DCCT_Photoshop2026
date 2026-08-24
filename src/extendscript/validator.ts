@@ -15,12 +15,18 @@ import {
 import { validateEs3Policy } from "./es3-policy.ts";
 import { resolveIncludes } from "./include-resolver.ts";
 import { compareHostVersions, createMetadataValidator } from "./metadata.ts";
+import type { ValidateFunction } from "ajv";
+import { hasChecker } from "../rules/checkers.ts";
+import { createJsonValidator, loadRuleManifest } from "../rules/manifest.ts";
+import type { RuleManifest } from "../rules/types.ts";
 
 export interface ValidatedPackage {
     packageRecord: ExtendScriptPackage;
     entryPath: string;
     bundledCode: string;
     sourceFiles: string[];
+    ruleManifest?: RuleManifest;
+    rulePath?: string;
 }
 
 export interface WorkspaceValidationResult {
@@ -49,12 +55,43 @@ export async function validateWorkspace(
     const discovery = await discoverPackages(paths, metadataValidator, selector);
     const diagnostics = [...discovery.diagnostics];
     const packages: ValidatedPackage[] = [];
+    let ruleValidator: ValidateFunction | undefined;
+    if (discovery.packages.some((item) => item.rulePath !== undefined)) {
+        try {
+            ruleValidator = await createJsonValidator(paths.ruleManifestSchema);
+        } catch (error) {
+            return {
+                packages: [],
+                diagnostics: [errorDiagnostic(
+                    "RULE_SCHEMA_CONFIG",
+                    error instanceof Error ? error.message : String(error),
+                    paths.ruleManifestSchema,
+                )],
+            };
+        }
+    }
 
     for (const packageRecord of discovery.packages) {
-        const packageDiagnostics = await validatePackage(paths, packageRecord);
+        const packageDiagnostics = await validatePackage(paths, packageRecord, ruleValidator);
         diagnostics.push(...packageDiagnostics.diagnostics);
         if (packageDiagnostics.validatedPackage !== undefined) {
             packages.push(packageDiagnostics.validatedPackage);
+        }
+    }
+
+    const rulePackages = packages.filter((item) => item.ruleManifest !== undefined);
+    const byRuleId = new Map<string, ValidatedPackage>();
+    for (const item of rulePackages) {
+        const ruleId = item.ruleManifest?.id ?? "";
+        const previous = byRuleId.get(ruleId);
+        if (previous === undefined) {
+            byRuleId.set(ruleId, item);
+        } else {
+            diagnostics.push(errorDiagnostic(
+                "DUPLICATE_RULE_ID",
+                `${ruleId} is also declared by ${previous.packageRecord.relativeDirectory}.`,
+                item.rulePath,
+            ));
         }
     }
 
@@ -64,8 +101,37 @@ export async function validateWorkspace(
 async function validatePackage(
     paths: WorkspacePaths,
     packageRecord: ExtendScriptPackage,
+    ruleValidator: ValidateFunction | undefined,
 ): Promise<{ validatedPackage?: ValidatedPackage; diagnostics: Diagnostic[] }> {
     const diagnostics: Diagnostic[] = [];
+    let ruleManifest: RuleManifest | undefined;
+    if (packageRecord.rulePath !== undefined) {
+        if (ruleValidator === undefined) {
+            diagnostics.push(errorDiagnostic(
+                "RULE_SCHEMA_CONFIG",
+                "Rule validator is unavailable.",
+                packageRecord.rulePath,
+            ));
+            return { diagnostics };
+        }
+        const loadedRule = await loadRuleManifest(packageRecord.rulePath, ruleValidator);
+        diagnostics.push(...loadedRule.diagnostics);
+        ruleManifest = loadedRule.manifest;
+        if (ruleManifest !== undefined && ruleManifest.id !== packageRecord.metadata.id) {
+            diagnostics.push(errorDiagnostic(
+                "RULE_ID_MISMATCH",
+                `Rule ID ${ruleManifest.id} must match Package ID ${packageRecord.metadata.id}.`,
+                packageRecord.rulePath,
+            ));
+        }
+        if (ruleManifest !== undefined && !hasChecker(ruleManifest.checker)) {
+            diagnostics.push(errorDiagnostic(
+                "CHECKER_NOT_FOUND",
+                `No Checker Registry entry exists for ${ruleManifest.checker}.`,
+                packageRecord.rulePath,
+            ));
+        }
+    }
     const normalizedPackagePath = normalizePackagePath(packageRecord.relativeDirectory);
     if (normalizedPackagePath !== packageRecord.relativeDirectory) {
         diagnostics.push(errorDiagnostic(
@@ -129,6 +195,10 @@ async function validatePackage(
             entryPath,
             bundledCode: resolution.code,
             sourceFiles: resolution.sourceFiles,
+            ...(ruleManifest === undefined ? {} : {
+                ruleManifest,
+                rulePath: packageRecord.rulePath,
+            }),
         },
     };
 }

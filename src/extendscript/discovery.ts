@@ -14,6 +14,7 @@ export interface PackageSelector {
 export interface ExtendScriptPackage {
     directory: string;
     metadataPath: string;
+    rulePath?: string;
     relativeDirectory: string;
     metadata: ExtendScriptMetadata;
 }
@@ -47,9 +48,11 @@ export async function discoverPackages(
         diagnostics.push(...loaded.diagnostics);
         if (loaded.metadata !== undefined) {
             const directory = dirname(metadataPath);
+            const rulePath = join(directory, "rule.json");
             packages.push({
                 directory,
                 metadataPath,
+                ...(await pathExists(rulePath) ? { rulePath } : {}),
                 relativeDirectory: toPortablePath(paths.sourceRoot, directory),
                 metadata: loaded.metadata,
             });

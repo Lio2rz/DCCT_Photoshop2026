@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "PS.HOST.MIN_VERSION_26",
-  "name": "Minimum Photoshop Version 26",
+  "id": "photoshop.example.host_result_rule",
   "category": "Host",
   "severity": "Error",
   "checker": "host.version",

@@ -34,5 +34,8 @@ export async function runBuildCommand(args: string[], context: CommandContext): 
     return successResult(build.artifacts.flatMap((artifact) => [
         `Built ${artifact.entryPath} (sha256 ${artifact.entrySha256}).`,
         `Built ${artifact.metadataPath} (sha256 ${artifact.metadataSha256}).`,
+        ...(artifact.rulePath === undefined || artifact.ruleSha256 === undefined ? [] : [
+            `Built ${artifact.rulePath} (sha256 ${artifact.ruleSha256}).`,
+        ]),
     ]));
 }

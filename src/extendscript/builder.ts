@@ -3,6 +3,7 @@ import { errorDiagnostic, type Diagnostic } from "../utils/diagnostics.ts";
 import { normalizeCrLf, replaceDirectoryAtomically, sha256, writeText } from "../utils/filesystem.ts";
 import { fromPortablePath, type WorkspacePaths } from "../utils/paths.ts";
 import { serializeMetadata } from "./metadata.ts";
+import { serializeRuleManifest } from "../rules/manifest.ts";
 import type { ValidatedPackage } from "./validator.ts";
 
 export interface BuildArtifact {
@@ -11,6 +12,8 @@ export interface BuildArtifact {
     entrySha256: string;
     metadataPath: string;
     metadataSha256: string;
+    rulePath?: string;
+    ruleSha256?: string;
 }
 
 export interface BuildResult {
@@ -24,6 +27,8 @@ interface PreparedBuild {
     entryPath: string;
     metadataCode: string;
     metadataPath: string;
+    ruleCode?: string;
+    rulePath?: string;
 }
 
 export async function buildPackages(
@@ -39,6 +44,10 @@ export async function buildPackages(
             entryPath: fromPortablePath(packageRoot, validatedPackage.packageRecord.metadata.runtime.entry),
             metadataCode: serializeMetadata(validatedPackage.packageRecord.metadata),
             metadataPath: join(packageRoot, "package.metadata.json"),
+            ...(validatedPackage.ruleManifest === undefined ? {} : {
+                ruleCode: serializeRuleManifest(validatedPackage.ruleManifest),
+                rulePath: join(packageRoot, "rule.json"),
+            }),
         };
     });
 
@@ -76,6 +85,10 @@ export async function buildPackages(
             entrySha256: sha256(normalizeCrLf(item.entryCode)),
             metadataPath: item.metadataPath,
             metadataSha256: sha256(normalizeCrLf(item.metadataCode)),
+            ...(item.ruleCode === undefined || item.rulePath === undefined ? {} : {
+                rulePath: item.rulePath,
+                ruleSha256: sha256(normalizeCrLf(item.ruleCode)),
+            }),
         })),
         diagnostics: [],
     };
@@ -84,4 +97,7 @@ export async function buildPackages(
 async function writeBuiltPackage(packageRoot: string, item: PreparedBuild): Promise<void> {
     await writeText(fromPortablePath(packageRoot, item.packageRecord.metadata.runtime.entry), item.entryCode);
     await writeText(join(packageRoot, "package.metadata.json"), item.metadataCode);
+    if (item.ruleCode !== undefined) {
+        await writeText(join(packageRoot, "rule.json"), item.ruleCode);
+    }
 }

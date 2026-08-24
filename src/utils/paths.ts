@@ -7,6 +7,9 @@ export interface WorkspacePaths {
     buildRoot: string;
     distributionRoot: string;
     metadataSchema: string;
+    ruleManifestSchema: string;
+    checkRequestSchema: string;
+    checkResultSchema: string;
 }
 
 const NAME_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
@@ -22,6 +25,9 @@ export function createWorkspacePaths(repositoryRoot: string): WorkspacePaths {
         buildRoot: join(extendScriptRoot, "build"),
         distributionRoot: join(extendScriptRoot, "dist"),
         metadataSchema: join(normalizedRoot, "schemas", "package-metadata.schema.json"),
+        ruleManifestSchema: join(normalizedRoot, "schemas", "rule-manifest.schema.json"),
+        checkRequestSchema: join(normalizedRoot, "schemas", "contracts", "request.schema.json"),
+        checkResultSchema: join(normalizedRoot, "schemas", "contracts", "result.schema.json"),
     };
 }
 

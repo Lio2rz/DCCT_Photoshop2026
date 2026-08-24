@@ -80,7 +80,7 @@ async function expandFile(path: string, stack: string[], state: ResolutionState)
                 }
             }
             state.includePaths.splice(0, state.includePaths.length, ...resolvedPaths);
-            output.push(`// @includepath ${rawPaths.join(";")}`);
+            output.push(`// dcctool-source-path ${rawPaths.join(";")}`);
             continue;
         }
 
@@ -103,9 +103,9 @@ async function expandFile(path: string, stack: string[], state: ResolutionState)
             }
 
             const includedPortablePath = toPortablePath(state.sourceRoot, includedPath);
-            output.push(`// @include-begin ${includedPortablePath}`);
+            output.push(`// dcctool-source-begin ${includedPortablePath}`);
             output.push(await expandFile(includedPath, nextStack, state));
-            output.push(`// @include-end ${includedPortablePath}`);
+            output.push(`// dcctool-source-end ${includedPortablePath}`);
             continue;
         }
 
