@@ -16,8 +16,8 @@
   "parameters": {
     "psVersion_option": {
       "type": "select",
-      "options": "CS6|CC2020|CC2021|CC2022|CC2023|CC2024|CC2025|CC2026",
-      "default": 1
+      "options": "CC2026|CC2025|CC2024|CC2023|CC2022|CC2021|CC2020|CS6",
+      "default": 0
     }
   }
 }
