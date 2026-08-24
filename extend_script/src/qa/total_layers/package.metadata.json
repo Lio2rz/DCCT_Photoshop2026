@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.total_layers",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "total_layers.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Total Layers"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Total Layers."
+  },
+  "interactive": false
+}
