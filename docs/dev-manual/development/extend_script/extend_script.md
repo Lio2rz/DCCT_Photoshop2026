@@ -25,7 +25,7 @@ extend_script/src/<group>/<package>/
 | 文件 | 运行位置 | 定位 |
 | --- | --- | --- |
 | `<entry>.jsx` | Photoshop ExtendScript Runtime | 执行 DOM 或 Action Manager 操作；Rule Collector 只返回事实 |
-| `package.metadata.json` | CLI、Catalog 或外部宿主 | 声明 Package 身份、入口、Host 范围、显示文本和交互性 |
+| `package.metadata.json` | CLI、Catalog 或外部宿主 | 声明 Package 身份、分类、入口、Host 范围、显示文本和交互性 |
 | `rule.json` | Rule Host | 声明 Checker、严重度、适用条件、目标、参数和可选断言 |
 
 JSX 不负责发现自身，Metadata 不包含 Photoshop 业务逻辑，Rule Manifest 也不包含可执行脚本。三者通过同一个
@@ -59,6 +59,7 @@ Metadata 必须符合 [Package Metadata Schema](../../../../schemas/package-meta
 | --- | --- |
 | `schemaVersion` | 当前固定为 `1` |
 | `id` | 稳定 Capability 与 Package 身份，格式为 `photoshop.<group>.<capability>` |
+| `category` | Package 分类；Rule Package 必须提供，普通 Package 可省略 |
 | `version` | Package 自身的语义版本 |
 | `runtime.type` | 固定为 `extend_script` |
 | `runtime.entry` | Package 内相对路径形式的 `.jsx` 入口 |
@@ -79,7 +80,6 @@ Rule Manifest 必须符合 [Rule Manifest Schema](../../../../schemas/rule-manif
 | --- | --- | --- |
 | `schemaVersion` | 是 | 当前固定为 `1` |
 | `id` | 是 | 必须等于所属 Package ID，并在工作区唯一 |
-| `category` | 是 | 规则分类 |
 | `severity` | 是 | `Info`、`Warning` 或 `Error` |
 | `checker` | 是 | Checker Registry 中的稳定键，不是待执行表达式 |
 | `compatibility` | 否 | 额外的平台或 Host 范围；不满足时为 `skip/incompatible` |

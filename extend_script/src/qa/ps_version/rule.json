@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.ps_version",
-  "category": "Host",
   "severity": "Warning",
   "checker": "photoshop.qa.psVersion",
   "compatibility": {

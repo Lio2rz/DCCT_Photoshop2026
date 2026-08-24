@@ -29,7 +29,6 @@ export type RuleCondition = RulePredicate
 export interface RuleManifest {
     schemaVersion: 1;
     id: string;
-    category: string;
     severity: RuleSeverity;
     checker: string;
     compatibility?: {

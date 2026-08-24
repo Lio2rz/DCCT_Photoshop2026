@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.resolution_check",
-  "category": "Document",
   "severity": "Error",
   "checker": "photoshop.qa.resolutionCheck",
   "compatibility": {

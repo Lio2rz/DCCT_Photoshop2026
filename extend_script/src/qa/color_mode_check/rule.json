@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.color_mode_check",
-  "category": "Color",
   "severity": "Error",
   "checker": "photoshop.qa.colorModeCheck",
   "compatibility": {

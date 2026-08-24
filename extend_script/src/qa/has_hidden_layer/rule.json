@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.has_hidden_layer",
-  "category": "Layer",
   "severity": "Error",
   "checker": "photoshop.qa.hasHiddenLayer",
   "compatibility": {

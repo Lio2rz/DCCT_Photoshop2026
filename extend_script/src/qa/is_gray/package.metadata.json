@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.is_gray",
+  "category": "Color",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

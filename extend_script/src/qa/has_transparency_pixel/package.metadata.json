@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.has_transparency_pixel",
+  "category": "Transparency",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

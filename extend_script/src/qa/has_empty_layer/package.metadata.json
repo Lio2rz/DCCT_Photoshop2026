@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.has_empty_layer",
+  "category": "Layer",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

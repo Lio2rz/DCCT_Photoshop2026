@@ -106,6 +106,13 @@ async function validatePackage(
     const diagnostics: Diagnostic[] = [];
     let ruleManifest: RuleManifest | undefined;
     if (packageRecord.rulePath !== undefined) {
+        if (packageRecord.metadata.category === undefined) {
+            diagnostics.push(errorDiagnostic(
+                "RULE_CATEGORY_METADATA",
+                "Rule Packages must declare category in package.metadata.json.",
+                packageRecord.metadataPath,
+            ));
+        }
         if (ruleValidator === undefined) {
             diagnostics.push(errorDiagnostic(
                 "RULE_SCHEMA_CONFIG",

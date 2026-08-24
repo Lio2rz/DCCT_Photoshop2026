@@ -6,6 +6,7 @@ import { errorDiagnostic, type Diagnostic } from "../utils/diagnostics.ts";
 export interface ExtendScriptMetadata {
     schemaVersion: 1;
     id: string;
+    category?: string;
     version: string;
     runtime: {
         type: "extend_script";

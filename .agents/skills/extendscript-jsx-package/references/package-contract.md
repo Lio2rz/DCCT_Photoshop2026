@@ -40,12 +40,15 @@ ActionDescriptor construction, temporary-object cleanup, and verdict logic do no
 Follow `schemas/package-metadata.schema.json`; do not reproduce or loosen it. The stable field order is:
 
 ```text
-schemaVersion, id, version, runtime, host, testedVersions?, displayName, description?, interactive
+schemaVersion, id, category?, version, runtime, host, testedVersions?, displayName, description?, interactive
 ```
 
 `runtime.type` is `extend_script`. `runtime.entry` is a package-relative `.jsx` path. `host.application` is
 `photoshop`. Set `interactive: true` exactly when the JSX uses `alert`, `confirm`, or `prompt`; otherwise use `false`.
 Do not add fields rejected by the schema.
+
+`category` classifies the Package. It is required by the composite validator when the Package contains `rule.json`
+and is omitted for regular Packages that have no category contract.
 
 `host.minVersion` describes whether the JSX artifact can execute. It is not a business assertion and must not be
 silently copied from a Rule Manifest threshold. Add `testedVersions` only after reproducible Host validation.

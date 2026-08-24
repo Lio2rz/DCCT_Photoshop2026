@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.naming_with_space",
+  "category": "File",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

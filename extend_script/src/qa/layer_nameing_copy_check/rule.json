@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.layer_nameing_copy_check",
-  "category": "Naming",
   "severity": "Warning",
   "checker": "photoshop.qa.layerNameingCopyCheck",
   "compatibility": {

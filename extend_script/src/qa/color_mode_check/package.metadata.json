@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.color_mode_check",
+  "category": "Color",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

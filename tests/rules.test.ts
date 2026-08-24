@@ -12,7 +12,6 @@ function manifest(
     return {
         schemaVersion: 1,
         id: `photoshop.test.${checker.replace(/[^A-Za-z0-9]/g, "_").toLocaleLowerCase("en-US")}`,
-        category: "Test",
         severity: "Error",
         checker,
         ...(parameters === undefined ? {} : { parameters }),

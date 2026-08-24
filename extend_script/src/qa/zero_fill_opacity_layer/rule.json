@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.zero_fill_opacity_layer",
-  "category": "Layer",
   "severity": "Error",
   "checker": "photoshop.qa.zeroFillOpacityLayer",
   "compatibility": {

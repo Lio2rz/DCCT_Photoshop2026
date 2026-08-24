@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.is_gray",
-  "category": "Color",
   "severity": "Error",
   "checker": "photoshop.qa.isGray",
   "compatibility": {

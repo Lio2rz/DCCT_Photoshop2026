@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.example.host_result_rule",
+  "category": "Host",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.layer_naming_check",
+  "category": "Naming",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

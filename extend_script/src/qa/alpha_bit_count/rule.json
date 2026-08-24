@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.alpha_bit_count",
-  "category": "Channel",
   "severity": "Info",
   "checker": "photoshop.qa.alphaBitCount",
   "compatibility": {

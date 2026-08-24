@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.layer_naming_meaning_check",
-  "category": "Naming",
   "severity": "Warning",
   "checker": "photoshop.qa.layerNamingMeaningCheck",
   "compatibility": {

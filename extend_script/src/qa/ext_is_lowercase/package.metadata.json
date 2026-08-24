@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.ext_is_lowercase",
+  "category": "File",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

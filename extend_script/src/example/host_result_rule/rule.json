@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.example.host_result_rule",
-  "category": "Host",
   "severity": "Error",
   "checker": "host.version",
   "compatibility": {

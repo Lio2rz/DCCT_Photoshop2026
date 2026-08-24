@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.is_tga_rle",
+  "category": "File",
   "version": "1.0.0",
   "runtime": {
     "type": "extend_script",

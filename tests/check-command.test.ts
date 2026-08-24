@@ -114,18 +114,47 @@ test("check selector errors use CLI exit code 2", async () => {
 test("build and ZIP preserve rule.json as a first-class artifact", async () => {
     const root = await createRuleWorkspace();
     const builtRulePath = join(root, "extend_script", "build", "qa", "ext_is_lowercase", "rule.json");
+    const builtMetadataPath = join(
+        root,
+        "extend_script",
+        "build",
+        "qa",
+        "ext_is_lowercase",
+        "package.metadata.json",
+    );
     assert.equal(JSON.parse(await readFile(builtRulePath, "utf8")).id, "photoshop.qa.ext_is_lowercase");
+    assert.equal(JSON.parse(await readFile(builtMetadataPath, "utf8")).category, "File");
     const packaged = await runPackageCommand([], { repositoryRoot: root });
     assert.equal(packaged.exitCode, 0, JSON.stringify(packaged.diagnostics));
     const archive = unzipSync(new Uint8Array(await readFile(
         join(root, "extend_script", "dist", "extend_script.zip"),
     )));
     const archivedRule = archive["qa/ext_is_lowercase/rule.json"];
+    const archivedMetadata = archive["qa/ext_is_lowercase/package.metadata.json"];
     assert.ok(archivedRule);
+    assert.ok(archivedMetadata);
     assert.equal(JSON.parse(strFromU8(archivedRule)).id, "photoshop.qa.ext_is_lowercase");
+    assert.equal(JSON.parse(strFromU8(archivedMetadata)).category, "File");
 });
 
-test("validator rejects ID mismatches, unknown checkers, duplicate Rule IDs, and invalid defaults", async () => {
+test("validator rejects invalid Rule Package metadata and manifests", async () => {
+    const categoryRoot = await createRuleWorkspace();
+    const categoryPath = join(
+        categoryRoot,
+        "extend_script",
+        "src",
+        "qa",
+        "ext_is_lowercase",
+        "package.metadata.json",
+    );
+    const categoryMetadata = JSON.parse(await readFile(categoryPath, "utf8"));
+    delete categoryMetadata.category;
+    await writeFile(categoryPath, JSON.stringify(categoryMetadata), "utf8");
+    const missingCategory = await runValidateCommand(["--path", "qa/ext_is_lowercase"], {
+        repositoryRoot: categoryRoot,
+    });
+    assert.ok(missingCategory.diagnostics.some((diagnostic) => diagnostic.code === "RULE_CATEGORY_METADATA"));
+
     const mismatchRoot = await createRuleWorkspace();
     const mismatchPath = join(mismatchRoot, "extend_script", "src", "qa", "ext_is_lowercase", "rule.json");
     const mismatchRule = JSON.parse(await readFile(mismatchPath, "utf8"));

@@ -4,7 +4,7 @@
   "title": "DCCTool Rule Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "category", "severity", "checker"],
+  "required": ["schemaVersion", "id", "severity", "checker"],
   "properties": {
     "schemaVersion": {
       "const": 1
@@ -12,10 +12,6 @@
     "id": {
       "type": "string",
       "pattern": "^photoshop\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
-    },
-    "category": {
-      "type": "string",
-      "minLength": 1
     },
     "severity": {
       "enum": ["Info", "Warning", "Error"]

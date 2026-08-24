@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.has_transparency_pixel",
-  "category": "Transparency",
   "severity": "Warning",
   "checker": "photoshop.qa.hasTransparencyPixel",
   "compatibility": {

@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "photoshop.qa.background_exist",
-  "category": "Layer",
   "severity": "Error",
   "checker": "photoshop.qa.backgroundExist",
   "compatibility": {
