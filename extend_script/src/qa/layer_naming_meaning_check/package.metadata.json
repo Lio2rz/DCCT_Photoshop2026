@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "photoshop.qa.layer_naming_meaning_check",
+  "version": "1.0.0",
+  "runtime": {
+    "type": "extend_script",
+    "entry": "layer_naming_meaning_check.jsx"
+  },
+  "host": {
+    "application": "photoshop",
+    "minVersion": "13.0"
+  },
+  "displayName": {
+    "en-US": "Layer Naming Meaning Check"
+  },
+  "description": {
+    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Meaning Check."
+  },
+  "interactive": false
+}
