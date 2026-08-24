@@ -1,0 +1,3 @@
+interface:
+  display_name: "ExtendScript JSX Package"
+  short_description: "Create idempotent Photoshop JSX packages"
