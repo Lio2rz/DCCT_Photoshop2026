@@ -11,6 +11,9 @@
     "application": "photoshop",
     "minVersion": "13.0"
   },
+  "testedVersions": [
+    "26.11.0"
+  ],
   "displayName": {
     "en-US": "Color Threshold Value"
   },

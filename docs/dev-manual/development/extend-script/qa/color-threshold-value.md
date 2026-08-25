@@ -9,6 +9,7 @@
 | Checker | `photoshop.qa.colorThresholdValue` |
 | Category / Severity / Target | `Color` / `Error` / `document` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
+| 宿主实测 | Photoshop `26.11.0`（Windows） |
 
 源码：[JSX](../../../../../extend_script/src/qa/color_threshold_value/color_threshold_value.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/color_threshold_value/package.metadata.json) ·
@@ -111,6 +112,11 @@ Collector 只在隔离副本文档中取消选择、切换活动图层与活动�
 或首选项。
 
 离线异常注入证明清理控制流；仍需在 Windows Photoshop v23～v27 的真实 Host 上验证成功与强制异常快照。
+
+Photoshop `26.11.0` 已实测 RGB→HSB 成功路径和 Rule Host 链路：16×16 纯红临时文档的 Saturation 与
+Brightness 均只占用 bin 255（256 pixels），重复采集稳定；阈值 `[0, 254]` 均返回 `fail`。执行前后临时源
+文档保持 1 个图层、3 个通道、相同活动图层、无选择区、相同历史数与未保存状态，关闭后文档数恢复。其他严格
+版本以及真实 Host 强制异常路径仍未验证。
 
 ```powershell
 pnpm cli build extend_script --path qa/color_threshold_value

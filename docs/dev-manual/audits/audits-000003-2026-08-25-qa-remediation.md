@@ -14,19 +14,15 @@
 HSB 路径使用完整 `Inpt=RGBC`、`Otpt=HSBl` 描述符，并把所有转换限制在合并的隔离副本中。
 
 原报告 17 项发现中，14 项已关闭；P1-06 和 P2-07 部分关闭，P2-06 因缺少 Photoshop v23～v27 严格宿主
-矩阵保持打开。本轮尝试连接当前 Photoshop Host 时收到“RPC 服务器不可用”，因此没有执行 JSX、没有创建临时
-文档，也没有新增 `testedVersions`。该结果是宿主证据缺口，不是 Collector 运行失败证据。
-
-重试时系统存在 Responding 状态的 Photoshop 2025 进程，可执行文件 ProductVersion 为 `26.11`，但
-`MainWindowHandle=0`，两次读取 `app.version` 都返回相同 RPC 错误。进程文件版本不作为 Host 实测版本，也不写入
-Metadata。
+矩阵保持打开。Photoshop Dev MCP 的 COM 运行时持续返回“RPC 服务器不可用”，但仓库 CLI 的 COM 执行链路
+成功连接 Photoshop `26.11.0` 并完成 C15 宿主验证；因此仅向 C15 Metadata 写入该精确版本。
 
 ## 发现状态
 
 | 发现 | 状态 | 复审证据 |
 | --- | --- | --- |
 | P1-01～P1-05 | 已关闭 | C03、C06、C09、C15、C17 已按 Collector/Host 分层契约修正，并覆盖错误与清理路径。 |
-| P1-06 | 部分关闭 | C15 已恢复等价 HSB 业务路径：合并隔离副本、以完整描述符执行 `HsbP`、读取 S/B 通道，并覆盖异常清理；严格宿主矩阵未完成。 |
+| P1-06 | 部分关闭 | C15 已恢复等价 HSB 业务路径，并在 Photoshop `26.11.0` 验证合并隔离副本、完整 `HsbP` 描述符、S/B 通道与 Rule Host 判定；其余严格版本和真实 Host 强制异常路径未完成。 |
 | P2-01～P2-03 | 已关闭 | C05、C10、C11 的通道、命名重复和空图层语义已修正。 |
 | P2-04 | 已关闭 | C15 `minimum`、`maximum` 仅接受 0～255 整数且要求 `minimum <= maximum`；Host 在执行 JSX 前返回 `RULE_PARAMETER_RANGE` 或 `RULE_PARAMETER_RELATION`。 |
 | P2-05 | 已关闭 | C18 的透明度检查与临时文档清理已修正。 |
@@ -62,8 +58,8 @@ Metadata。
   不修改原文档历史或保存状态。
 - C18 同样依赖一次性副本文档并在成功和异常路径关闭。状态泄漏在所有 Photoshop 版本上都属于缺陷。
 
-这些结论中，代码结构、离线模拟和异常注入已有证据；本轮没有获得可用 Photoshop RPC 会话，不能表述为当前
-Host 实测通过。
+这些状态安全结论具有代码结构、离线模拟和异常注入证据；C15 成功路径另有 Photoshop `26.11.0` 宿主证据。
+C15/C17/C18 的真实 Host 强制异常路径及其余版本仍不能表述为实测通过。
 
 ## 兼容性判定
 
@@ -73,11 +69,22 @@ Host 实测通过。
 | Photoshop v22 及以下 | 尽力支持；API 不可用可记录为限制，状态泄漏仍算缺陷。 |
 | Photoshop v28 及以上 | 发布时尚属未来版本；获得 Host 后尽力验证，不预先声明实测。 |
 | Metadata `minimumVersion` | 文档/API 支持声明，不等于宿主实测。 |
-| Metadata `testedVersions` | 只写实际成功执行的精确 `app.version`；本轮不新增。 |
+| Metadata `testedVersions` | 只写实际成功执行的精确 `app.version`；本轮仅 C15 新增 `26.11.0`。 |
 
 P2-06 的关闭条件是：在 v23～v27 每个版本执行 C01～C19，并对 C15、C17、C18 的成功与强制异常路径比较
 活动文档、文档数、图层、通道、选择区、历史、保存状态、首选项和剪贴板快照。任一状态泄漏必须重新打开对应
 实现缺陷。
+
+## Photoshop 26.11.0 宿主证据
+
+- 通过仓库 CLI 读取精确 `app.version=26.11.0`；MCP RPC 失败不再视为 Photoshop Host 不可用。
+- C15 在 16×16 纯红、未保存 RGB 临时文档上连续两次采集 Saturation 与 Brightness；两者均返回
+  `readState=ok`、一个 256-bin histogram、仅 bin 255 非零且总计 256 pixels，序列化结果重复稳定。
+- `check --path qa/color_threshold_value --json` 使用 `minimum=0`、`maximum=254`，channel 4 与 channel 5
+  均返回 `fail`、`error=0`，证明 Manifest 参数、Collector、Checker 与结果序列化链路一致。
+- 采集前后临时源文档保持 1 个图层、3 个通道、history 5、未保存、无选择区，活动图层/通道和 RulerUnits /
+  TypeUnits 不变；每次隔离副本均已关闭，测试临时文档最终无保存关闭，文档数恢复为 0。
+- 未操作用户文档和文件。剪贴板没有可读 DOM 快照；实现和构建产物中不存在 copy/paste 调用。
 
 ## 离线验证
 
@@ -90,8 +97,8 @@ P2-06 的关闭条件是：在 v23～v27 每个版本执行 C01～C19，并对 C
 | Runtime | Node.js `24.15.0`；pnpm `11.22.0` |
 | Node 测试 | 52/52 通过 |
 | Package 校验 | 19 个 QA Package 与 2 个 example Package 全部通过 |
-| 两次构建树 SHA-256 | `168ad46c79610a243d5ca0ad6eee67d49766eab80f7abee24bcd5f8e06136d78` |
-| 两次 ZIP SHA-256 | `3e7d0fbb8b3095c481d8a55c4fc948b0878eb56aba6d1e357158bca96358bf1b` |
+| 两次构建树 SHA-256 | `719664b2b2e38a3b7244448f7b87b242e5f2d0238860af200f0b88a5b0cc4c16` |
+| 两次 ZIP SHA-256 | `7c93215e58ebf095c325706337bd5e749cc176d110e54402db909f7a7dfcc34b` |
 
 离线通过仅证明 Schema、Host、Checker、构建和打包契约一致，不证明 Photoshop DOM 或 Action Manager 在某个
 具体 Host 版本上运行成功。
