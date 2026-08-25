@@ -4,5 +4,8 @@
 
 (function () {
     var version = String(app.version);
-    return qaResult({ majorVersion: Number(version.split(".")[0]), version: version }, []);
+    return qaResult(
+        { majorVersion: Number(version.split(".")[0]), version: version },
+        [qaFact("Application.version", version)]
+    );
 }());

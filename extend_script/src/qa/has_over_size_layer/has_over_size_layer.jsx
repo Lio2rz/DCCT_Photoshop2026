@@ -7,6 +7,8 @@
 (function () {
     var psDocument = qaActiveDocument();
     var output = [];
+    var height = qaPixel(psDocument.height);
+    var width = qaPixel(psDocument.width);
     qaForEachContainer(psDocument, [], {
         artLayer: function (layer, node) {
             var bounds = layer.bounds;
@@ -18,9 +20,8 @@
         },
         layerSet: function () {}
     });
-    return qaResult({
-        height: qaPixel(psDocument.height),
-        layers: output,
-        width: qaPixel(psDocument.width)
-    }, []);
+    return qaResult(
+        { height: height, layers: output, width: width },
+        [qaFact("Document.artLayers.bounds", output.length, null, { height: height, width: width })]
+    );
 }());

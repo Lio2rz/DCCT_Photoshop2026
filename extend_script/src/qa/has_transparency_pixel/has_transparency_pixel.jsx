@@ -57,5 +57,8 @@ function transparencySolidColor(red, green, blue) {
         }
         app.activeDocument = original;
     }
-    return qaResult({ histograms: output, readState: readState }, []);
+    return qaResult(
+        { histograms: output, readState: readState },
+        [qaFact("Document.compositeHistogram", readState, null, { histogramCount: output.length })]
+    );
 }());

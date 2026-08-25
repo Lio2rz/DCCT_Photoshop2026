@@ -38,11 +38,26 @@ export interface RuleHostServices {
     lexicon?: LexiconService;
 }
 
+export type RuleParameterValue = string | number;
+
+export interface RuleSelectOption {
+    label: string;
+    value: RuleParameterValue;
+}
+
 export interface RuleParameterDefinition {
     type: "select" | "number" | "integer";
-    options?: string;
-    default?: unknown;
+    options?: readonly RuleSelectOption[];
+    default?: RuleParameterValue;
     required?: boolean;
+    minimum?: number;
+    maximum?: number;
+}
+
+export interface RuleParameterRelation {
+    left: string;
+    op: "lte";
+    right: string;
 }
 
 export interface RuleAssertion {
@@ -78,12 +93,22 @@ export interface RuleManifest {
         where?: RuleCondition;
     };
     parameters?: Record<string, RuleParameterDefinition>;
+    parameterRelations?: RuleParameterRelation[];
     assertion?: RuleAssertion;
+}
+
+export interface RuleEvidence {
+    kind: "fact" | "lexicon";
+    source: string;
+    value?: unknown;
+    unit?: string;
+    details?: Record<string, unknown>;
+    [key: string]: unknown;
 }
 
 export interface RuleCollectorResult {
     actual: unknown;
-    evidence: unknown[];
+    evidence: RuleEvidence[];
 }
 
 export interface RuleResult {
@@ -93,7 +118,7 @@ export interface RuleResult {
     severity: RuleSeverity;
     skipReason?: RuleSkipReason;
     actual: unknown;
-    evidence: unknown[];
+    evidence: RuleEvidence[];
     icon: RuleIcon;
     res_des: string;
     edit_des?: string;

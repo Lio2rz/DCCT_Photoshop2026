@@ -118,10 +118,16 @@ function colorThresholdReadIsolated(psDocument, channel) {
             histograms = null;
         }
     }
-    return qaResult({
-        channel: isNaN(channel) ? null : channel,
-        histograms: histograms === null ? [] : histograms,
-        mode: colorThresholdDocumentMode(psDocument.mode),
-        readState: readState
-    }, []);
+    return qaResult(
+        {
+            channel: isNaN(channel) ? null : channel,
+            histograms: histograms === null ? [] : histograms,
+            mode: colorThresholdDocumentMode(psDocument.mode),
+            readState: readState
+        },
+        [qaFact("Document.componentChannels.histogram", readState, null, {
+            channel: isNaN(channel) ? null : channel,
+            histogramCount: histograms === null ? 0 : histograms.length
+        })]
+    );
 }());

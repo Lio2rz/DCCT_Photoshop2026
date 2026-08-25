@@ -12,5 +12,5 @@
         },
         layerSet: function () {}
     });
-    return qaResult({ layers: output }, []);
+    return qaResult({ layers: output }, [qaFact("Document.artLayers.visible", output.length)]);
 }());

@@ -25,6 +25,13 @@ type Checker = (
     parameters: Record<string, unknown>,
 ) => RuleResult | Promise<RuleResult>;
 
+type ActualValidator = (actual: unknown) => string | undefined;
+
+interface CheckerDefinition {
+    validateActual: ActualValidator;
+    evaluate: Checker;
+}
+
 interface ResolvedLexiconCapability {
     service: LexiconService;
     requestedLanguageTag: LexiconLanguageTag;
@@ -41,27 +48,27 @@ interface NormalizedLexiconResponse {
 const DEFAULT_LEXICON_LANGUAGE: LexiconLanguageTag = "en-US";
 const COPY_NAME_SUFFIX = / (?:copy|\u526f\u672c|\u62f7\u8d1d)(?: [1-9][0-9]*)?$/;
 
-const CHECKERS: Record<string, Checker> = {
-    "host.version": evaluateHostVersion,
-    "photoshop.qa.extIsLowercase": evaluateExtension,
-    "photoshop.qa.psVersion": evaluatePhotoshopVersion,
-    "photoshop.qa.resolutionCheck": evaluateResolution,
-    "photoshop.qa.colorModeCheck": evaluateColorMode,
-    "photoshop.qa.alphaBitCount": evaluateAlphaBits,
-    "photoshop.qa.backgroundExist": evaluateBackground,
-    "photoshop.qa.totalLayers": evaluateTotalLayers,
-    "photoshop.qa.layerNamingCheck": evaluateLayerNaming,
-    "photoshop.qa.layerNamingMeaningCheck": evaluateLayerNamingMeaning,
-    "photoshop.qa.layerNameingCopyCheck": evaluateLayerNameCopies,
-    "photoshop.qa.hasEmptyLayer": evaluateEmptyLayers,
-    "photoshop.qa.hasHiddenLayer": evaluateHiddenLayers,
-    "photoshop.qa.hasOverSizeLayer": evaluateOversizeLayers,
-    "photoshop.qa.zeroFillOpacityLayer": evaluateTransparentLayers,
-    "photoshop.qa.colorThresholdValue": evaluateColorThreshold,
-    "photoshop.qa.isTgaRLE": evaluateTgaRle,
-    "photoshop.qa.isGray": evaluateGray,
-    "photoshop.qa.hasTransparencyPixel": evaluateTransparencyPixels,
-    "photoshop.qa.namingWithSpace": evaluateNamingWithSpace,
+const CHECKERS: Record<string, CheckerDefinition> = {
+    "host.version": checker(validateHostVersionActual, evaluateHostVersion),
+    "photoshop.qa.extIsLowercase": checker(validateFilePartsActual, evaluateExtension),
+    "photoshop.qa.psVersion": checker(validatePhotoshopVersionActual, evaluatePhotoshopVersion),
+    "photoshop.qa.resolutionCheck": checker(validateResolutionActual, evaluateResolution),
+    "photoshop.qa.colorModeCheck": checker(validateColorModeActual, evaluateColorMode),
+    "photoshop.qa.alphaBitCount": checker(validateAlphaBitsActual, evaluateAlphaBits),
+    "photoshop.qa.backgroundExist": checker(validateBackgroundActual, evaluateBackground),
+    "photoshop.qa.totalLayers": checker(validateTotalLayersActual, evaluateTotalLayers),
+    "photoshop.qa.layerNamingCheck": checker(validateNamedNodeArrayActual, evaluateLayerNaming),
+    "photoshop.qa.layerNamingMeaningCheck": checker(validateNamedNodeArrayActual, evaluateLayerNamingMeaning),
+    "photoshop.qa.layerNameingCopyCheck": checker(validateCopyNamesActual, evaluateLayerNameCopies),
+    "photoshop.qa.hasEmptyLayer": checker(validateBoundedLayersActual, evaluateEmptyLayers),
+    "photoshop.qa.hasHiddenLayer": checker(validateHiddenLayersActual, evaluateHiddenLayers),
+    "photoshop.qa.hasOverSizeLayer": checker(validateOversizeLayersActual, evaluateOversizeLayers),
+    "photoshop.qa.zeroFillOpacityLayer": checker(validateOpacityLayersActual, evaluateTransparentLayers),
+    "photoshop.qa.colorThresholdValue": checker(validateColorThresholdActual, evaluateColorThreshold),
+    "photoshop.qa.isTgaRLE": checker(validateTgaActual, evaluateTgaRle),
+    "photoshop.qa.isGray": checker(validateGrayActual, evaluateGray),
+    "photoshop.qa.hasTransparencyPixel": checker(validateTransparencyActual, evaluateTransparencyPixels),
+    "photoshop.qa.namingWithSpace": checker(validateFilePartsActual, evaluateNamingWithSpace),
 };
 
 export function hasChecker(key: string): boolean {
@@ -75,8 +82,8 @@ export async function evaluateRule(input: RuleEvaluationInput): Promise<RuleResu
             error: resolved.error,
         });
     }
-    const checker = CHECKERS[input.manifest.checker];
-    if (checker === undefined) {
+    const definition = CHECKERS[input.manifest.checker];
+    if (definition === undefined) {
         return result(input, "error", "error", `Unknown checker: ${input.manifest.checker}`, {
             error: { code: "CHECKER_NOT_FOUND", message: `Unknown checker: ${input.manifest.checker}` },
         });
@@ -84,6 +91,12 @@ export async function evaluateRule(input: RuleEvaluationInput): Promise<RuleResu
     const unavailable = createCapabilityUnavailableResult(input.manifest, input.hostServices);
     if (unavailable !== undefined) {
         return unavailable;
+    }
+    const contractError = definition.validateActual(input.collector.actual);
+    if (contractError !== undefined) {
+        return result(input, "error", "error", "The collector returned data that does not match its Checker contract.", {
+            error: { code: "COLLECTOR_CONTRACT_INVALID", message: contractError },
+        });
     }
     if (input.manifest.appliesWhen !== undefined
         && !evaluateCondition(input.collector.actual, input.manifest.appliesWhen)) {
@@ -97,7 +110,7 @@ export async function evaluateRule(input: RuleEvaluationInput): Promise<RuleResu
             skipReason: "noTarget",
         });
     }
-    return checker(input, resolved.parameters);
+    return definition.evaluate(input, resolved.parameters);
 }
 
 export function createCollectorErrorResult(
@@ -223,21 +236,11 @@ function evaluatePhotoshopVersion(input: RuleEvaluationInput, parameters: Record
     const actual = record(input.collector.actual);
     const version = stringValue(actual.version);
     const major = numberValue(actual.majorVersion);
-    const index = parameters.psVersion_option;
-    const names = input.manifest.parameters?.psVersion_option?.options?.split("|") ?? [];
-    const versions: Record<string, number> = {
-        CC2026: 27,
-        CC2025: 26,
-        CC2024: 25,
-        CC2023: 24,
-        CC2022: 23,
-        CC2021: 22,
-        CC2020: 21,
-        CS6: 13,
-    };
-    const expectedName = typeof index === "number" ? names[index] ?? "" : "";
-    const expectedVersion = versions[expectedName];
-    const passed = expectedVersion !== undefined && major === expectedVersion;
+    const expectedVersion = numberValue(parameters.targetMajorVersion);
+    const option = input.manifest.parameters?.targetMajorVersion?.options
+        ?.find((item) => item.value === expectedVersion);
+    const expectedName = option?.label ?? String(expectedVersion);
+    const passed = major === expectedVersion;
     return result(input, passed ? "pass" : "fail", passed ? "right" : "warn", passed
         ? "The Photoshop version is correct."
         : `Expected Photoshop version: ${expectedName}; current version: ${version}.`, passed ? {} : {
@@ -249,7 +252,7 @@ function evaluateResolution(input: RuleEvaluationInput, parameters: Record<strin
     const actual = record(input.collector.actual);
     const width = numberValue(actual.width);
     const height = numberValue(actual.height);
-    const expected = numberValue(parameters.resolutionCheck_int);
+    const expected = numberValue(parameters.sizePx);
     const passed = width === expected && height === expected;
     return result(input, passed ? "pass" : "fail", passed ? "right" : "error", passed
         ? "The dimensions are correct."
@@ -258,10 +261,8 @@ function evaluateResolution(input: RuleEvaluationInput, parameters: Record<strin
 
 function evaluateColorMode(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
     const actual = record(input.collector.actual);
-    const modeOptions = [1, 2, 3, 4, 5, 6, 7, 8];
-    const bitOptions = [8, 16, 32, 1];
-    const expectedMode = modeOptions[numberValue(parameters.colorModeCheck_mode_option)];
-    const expectedBits = bitOptions[numberValue(parameters.colorModeCheck_channel_option)];
+    const expectedMode = numberValue(parameters.mode);
+    const expectedBits = numberValue(parameters.bitsPerChannel);
     const modeMatches = numberValue(actual.mode) === expectedMode;
     const bitsMatch = numberValue(actual.bitsPerChannel) === expectedBits;
     if (modeMatches && bitsMatch) {
@@ -360,7 +361,8 @@ async function evaluateLayerNamingMeaning(input: RuleEvaluationInput): Promise<R
             evidence: [
                 ...input.collector.evidence,
                 {
-                    source: "lexicon",
+                    kind: "lexicon",
+                    source: "provider",
                     requestedLanguageTag: capability.requestedLanguageTag,
                     languageTag: capability.languageTag,
                     fallbackUsed: capability.fallbackUsed,
@@ -556,8 +558,8 @@ function evaluateColorThreshold(input: RuleEvaluationInput, parameters: Record<s
             error: { code: "HSB_UNAVAILABLE", message: "The HSB conversion action is unavailable." },
         });
     }
-    const minimum = numberValue(parameters.colorThresholdValue_min);
-    const maximum = numberValue(parameters.colorThresholdValue_max);
+    const minimum = numberValue(parameters.minimum);
+    const maximum = numberValue(parameters.maximum);
     const histograms = arrayValue(actual.histograms).map(arrayValue).map((histogram) => histogram.map(numberValue));
     const outside = histograms.some((histogram) => hasOutsideThreshold(histogram, minimum, maximum));
     return outside
@@ -637,11 +639,16 @@ export function resolveRuleParameters(
                 error: { code: "RULE_PARAMETER_REQUIRED", message: `Missing required rule parameter: ${key}.` },
             };
         }
-        if (value !== undefined && definition !== undefined && !validParameter(definition, value)) {
-            return {
-                parameters,
-                error: { code: "RULE_PARAMETER_TYPE", message: `Invalid rule parameter: ${key}.` },
-            };
+        if (value !== undefined && definition !== undefined) {
+            const invalid = invalidParameter(definition, value);
+            if (invalid !== undefined) {
+                return {
+                    parameters,
+                    error: invalid === "range"
+                        ? { code: "RULE_PARAMETER_RANGE", message: `Rule parameter is outside its range: ${key}.` }
+                        : { code: "RULE_PARAMETER_TYPE", message: `Invalid rule parameter: ${key}.` },
+                };
+            }
         }
         if (value !== undefined) {
             parameters[key] = value;
@@ -654,16 +661,40 @@ export function resolveRuleParameters(
             error: { code: "RULE_PARAMETER_UNKNOWN", message: `Unknown rule parameter: ${unknown}.` },
         };
     }
+    for (const relation of manifest.parameterRelations ?? []) {
+        const left = parameters[relation.left];
+        const right = parameters[relation.right];
+        if (left === undefined || right === undefined) {
+            continue;
+        }
+        if (relation.op === "lte" && typeof left === "number" && typeof right === "number" && left > right) {
+            return {
+                parameters,
+                error: {
+                    code: "RULE_PARAMETER_RELATION",
+                    message: `Rule parameter ${relation.left} must be less than or equal to ${relation.right}.`,
+                },
+            };
+        }
+    }
     return { parameters };
 }
 
-function validParameter(definition: NonNullable<RuleManifest["parameters"]>[string], value: unknown): boolean {
+function invalidParameter(
+    definition: NonNullable<RuleManifest["parameters"]>[string],
+    value: unknown,
+): "type" | "range" | undefined {
     if (definition.type === "select") {
-        const options = definition.options?.split("|") ?? [];
-        return Number.isInteger(value) && typeof value === "number" && value >= 0 && value < options.length;
+        return definition.options?.some((option) => option.value === value) ? undefined : "type";
     }
-    return typeof value === "number" && Number.isFinite(value)
-        && (definition.type !== "integer" || Number.isInteger(value));
+    if (typeof value !== "number" || !Number.isFinite(value)
+        || definition.type === "integer" && !Number.isInteger(value)) {
+        return "type";
+    }
+    return definition.minimum !== undefined && value < definition.minimum
+        || definition.maximum !== undefined && value > definition.maximum
+        ? "range"
+        : undefined;
 }
 
 function result(
@@ -760,6 +791,250 @@ function nodeList(items: unknown[]): unknown[] {
 
 function names(items: unknown[]): string {
     return items.map((item) => stringValue(record(item).name)).join(",");
+}
+
+function checker(validateActual: ActualValidator, evaluate: Checker): CheckerDefinition {
+    return { validateActual, evaluate };
+}
+
+function validateHostVersionActual(actual: unknown): string | undefined {
+    return contract(actual, typeof actual === "string" && actual.length > 0, "a non-empty Host version string");
+}
+
+function validateFilePartsActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, {
+        extension: isString,
+        fileName: isString,
+        stem: isString,
+    }), "an object containing string extension, fileName, and stem fields");
+}
+
+function validatePhotoshopVersionActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, {
+        majorVersion: isInteger,
+        version: isNonEmptyString,
+    }), "an object containing version and integer majorVersion fields");
+}
+
+function validateResolutionActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, { height: isFiniteNumber, width: isFiniteNumber }),
+        "an object containing finite width and height fields");
+}
+
+function validateColorModeActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, { bitsPerChannel: isFiniteNumber, mode: isFiniteNumber }),
+        "an object containing finite mode and bitsPerChannel fields");
+}
+
+function validateAlphaBitsActual(actual: unknown): string | undefined {
+    if (!objectWith(actual, {
+        alphaChannelCount: isNonNegativeInteger,
+        bitsPerChannel: isFiniteNumber,
+        channelCount: isNonNegativeInteger,
+        channelKinds: (value) => isArrayOf(value, isString),
+        componentChannelCount: isNonNegativeInteger,
+        mode: isFiniteNumber,
+        spotChannelCount: isNonNegativeInteger,
+        unknownChannelCount: isNonNegativeInteger,
+    })) {
+        return "Expected channel counts, channel kinds, mode, and bit depth from the alpha-bit collector.";
+    }
+    const value = actual as Record<string, unknown>;
+    return contract(actual, (value.channelKinds as unknown[]).length === value.channelCount,
+        "channelKinds length to equal channelCount");
+}
+
+function validateBackgroundActual(actual: unknown): string | undefined {
+    if (!objectWith(actual, { exists: isBoolean })) {
+        return "Expected an object containing a boolean exists field.";
+    }
+    const value = actual as Record<string, unknown>;
+    const matches = value.exists === true
+        ? isString(value.name) && isLayerNode(value.node)
+        : value.name === null && value.node === null;
+    return contract(actual, matches, "name and node fields consistent with background-layer existence");
+}
+
+function validateTotalLayersActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, { topLevelCount: isNonNegativeInteger }),
+        "an object containing a non-negative integer topLevelCount");
+}
+
+function validateNamedNodeArrayActual(actual: unknown): string | undefined {
+    return contract(actual, isArrayOf(actual, isNamedNode), "an array of named layer nodes");
+}
+
+function validateCopyNamesActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        containers: (value) => isArrayOf(value, (item) => objectWith(item, {
+            artLayers: (items) => isArrayOf(items, isNamedNode),
+            containerPath: isLayerPath,
+            layerSets: (items) => isArrayOf(items, isNamedNode),
+        })),
+    });
+    return contract(actual, valid, "an object containing valid per-container layer and group name records");
+}
+
+function validateBoundedLayersActual(actual: unknown): string | undefined {
+    return contract(actual, objectWith(actual, {
+        layers: (value) => isArrayOf(value, isBoundedLayer),
+    }), "an object containing bounded layer records");
+}
+
+function validateHiddenLayersActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        layers: (value) => isArrayOf(value, (item) => objectWith(item, {
+            name: isString,
+            node: isLayerNode,
+            visible: isBoolean,
+        })),
+    });
+    return contract(actual, valid, "an object containing layer name, node, and visibility records");
+}
+
+function validateOversizeLayersActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        height: isFiniteNumber,
+        layers: (value) => isArrayOf(value, isBoundedLayer),
+        width: isFiniteNumber,
+    });
+    return contract(actual, valid, "canvas dimensions and bounded layer records");
+}
+
+function validateOpacityLayersActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        layers: (value) => isArrayOf(value, (item) => {
+            if (!objectWith(item, {
+                name: isString,
+                node: isLayerNode,
+                objectType: (entry) => entry === "artLayer" || entry === "layerSet",
+                opacity: isFiniteNumber,
+            })) {
+                return false;
+            }
+            const layer = item as Record<string, unknown>;
+            return layer.objectType === "artLayer" ? isFiniteNumber(layer.fillOpacity) : layer.fillOpacity === null;
+        }),
+    });
+    return contract(actual, valid, "an object containing valid layer opacity records");
+}
+
+function validateColorThresholdActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        channel: (value) => value === null || isInteger(value),
+        histograms: (value) => isArrayOf(value, isHistogram),
+        mode: isFiniteNumber,
+        readState: (value) => ["ok", "notRgb", "parameterMissing", "noReadableLayer", "hsbUnavailable"]
+            .includes(value as string),
+    });
+    return contract(actual, valid, "mode, channel, readState, and 256-bin histogram arrays");
+}
+
+function validateTgaActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        extension: isString,
+        readState: (value) => ["notApplicable", "openError", "readError", "ok"].includes(value as string),
+        typeCode: (value) => value === null || isNonNegativeInteger(value),
+    });
+    return contract(actual, valid, "TGA extension, readState, and nullable typeCode fields");
+}
+
+function validateGrayActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        histogram: (value) => isArrayOf(value, isFiniteNumber) && (value as unknown[]).length === 256,
+        readState: (value) => value === "ok" || value === "noReadableLayer",
+    });
+    return contract(actual, valid, "a grayscale readState and 256-bin histogram");
+}
+
+function validateTransparencyActual(actual: unknown): string | undefined {
+    const valid = objectWith(actual, {
+        histograms: (value) => isArrayOf(value, isHistogram),
+        readState: (value) => value === "ok" || value === "noReadableLayer",
+    });
+    return contract(actual, valid, "a transparency readState and 256-bin histogram arrays");
+}
+
+function contract(actual: unknown, valid: boolean, expected: string): string | undefined {
+    return valid ? undefined : `Expected ${expected}; received ${describeValue(actual)}.`;
+}
+
+function objectWith(value: unknown, fields: Record<string, (item: unknown) => boolean>): boolean {
+    if (!isRecord(value)) {
+        return false;
+    }
+    return Object.entries(fields).every(([key, guard]) => key in value && guard(value[key]));
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isArrayOf(value: unknown, guard: (item: unknown) => boolean): boolean {
+    return Array.isArray(value) && value.every(guard);
+}
+
+function isString(value: unknown): value is string {
+    return typeof value === "string";
+}
+
+function isNonEmptyString(value: unknown): value is string {
+    return typeof value === "string" && value.length > 0;
+}
+
+function isBoolean(value: unknown): value is boolean {
+    return typeof value === "boolean";
+}
+
+function isFiniteNumber(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value);
+}
+
+function isInteger(value: unknown): value is number {
+    return isFiniteNumber(value) && Number.isInteger(value);
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+    return isInteger(value) && value >= 0;
+}
+
+function isLayerPath(value: unknown): boolean {
+    return isArrayOf(value, isNonNegativeInteger);
+}
+
+function isLayerNode(value: unknown): boolean {
+    return objectWith(value, {
+        containerPath: isLayerPath,
+        index: isNonNegativeInteger,
+        name: isString,
+        objectType: (item) => item === "artLayer" || item === "layerSet",
+    });
+}
+
+function isNamedNode(value: unknown): boolean {
+    return objectWith(value, { name: isString, node: isLayerNode });
+}
+
+function isBounds(value: unknown): boolean {
+    return isArrayOf(value, isFiniteNumber) && (value as unknown[]).length === 4;
+}
+
+function isBoundedLayer(value: unknown): boolean {
+    return objectWith(value, { bounds: isBounds, name: isString, node: isLayerNode });
+}
+
+function isHistogram(value: unknown): boolean {
+    return isArrayOf(value, isNonNegativeInteger) && (value as unknown[]).length === 256;
+}
+
+function describeValue(value: unknown): string {
+    if (Array.isArray(value)) {
+        return `array(length=${value.length})`;
+    }
+    if (value === null) {
+        return "null";
+    }
+    return typeof value;
 }
 
 function record(value: unknown): Record<string, unknown> {

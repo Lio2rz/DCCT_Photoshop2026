@@ -25,8 +25,10 @@
     }
 
     var psDocument = qaActiveDocument();
-    return qaResult({
-        bitsPerChannel: bitsPerChannel(psDocument.bitsPerChannel),
-        mode: documentMode(psDocument.mode)
-    }, []);
+    var bits = bitsPerChannel(psDocument.bitsPerChannel);
+    var mode = documentMode(psDocument.mode);
+    return qaResult(
+        { bitsPerChannel: bits, mode: mode },
+        [qaFact("Document.mode", mode), qaFact("Document.bitsPerChannel", bits, "bits")]
+    );
 }());

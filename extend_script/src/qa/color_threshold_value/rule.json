@@ -15,16 +15,32 @@
   "parameters": {
     "channel": {
       "type": "select",
-      "options": "RGB|R|G|B|Saturation|Brightness",
+      "options": [
+        { "label": "RGB", "value": 0 },
+        { "label": "R", "value": 1 },
+        { "label": "G", "value": 2 },
+        { "label": "B", "value": 3 }
+      ],
       "required": true
     },
-    "colorThresholdValue_min": {
+    "minimum": {
       "type": "integer",
-      "default": 40
+      "default": 40,
+      "minimum": 0,
+      "maximum": 255
     },
-    "colorThresholdValue_max": {
+    "maximum": {
       "type": "integer",
-      "default": 239
+      "default": 239,
+      "minimum": 0,
+      "maximum": 255
     }
-  }
+  },
+  "parameterRelations": [
+    {
+      "left": "minimum",
+      "op": "lte",
+      "right": "maximum"
+    }
+  ]
 }

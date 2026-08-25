@@ -56,10 +56,10 @@ async function createC09Workspace(languageTag: LexiconLanguageTag = "en-US"): Pr
 function collectorFor(request: ExtendScriptExecutionRequest): string {
     const packageName = basename(resolve(request.filePath, ".."));
     if (packageName === "ext_is_lowercase") {
-        return JSON.stringify({ actual: { extension: "PNG", fileName: "asset.PNG" }, evidence: [] });
+        return JSON.stringify({ actual: { extension: "PNG", fileName: "asset.PNG", stem: "asset" }, evidence: [] });
     }
     if (packageName === "naming_with_space") {
-        return JSON.stringify({ actual: { stem: "asset", fileName: "asset.psd" }, evidence: [] });
+        return JSON.stringify({ actual: { extension: "psd", stem: "asset", fileName: "asset.psd" }, evidence: [] });
     }
     return JSON.stringify({ actual: { mode: 2, bitsPerChannel: 8 }, evidence: [] });
 }
@@ -93,8 +93,8 @@ test("check injects resolved parameters into DoJavaScript execution", async () =
         schemaVersion: 1,
         parameters: {
             "photoshop.qa.color_mode_check": {
-                colorModeCheck_mode_option: 1,
-                colorModeCheck_channel_option: 0,
+                mode: 2,
+                bitsPerChannel: 8,
             },
         },
     }), "utf8");
@@ -112,10 +112,57 @@ test("check injects resolved parameters into DoJavaScript execution", async () =
     ], { repositoryRoot: root }, executor);
     assert.equal(result.exitCode, 0);
     assert.deepEqual(executionRequest?.arguments, {
-        colorModeCheck_mode_option: 1,
-        colorModeCheck_channel_option: 0,
+        mode: 2,
+        bitsPerChannel: 8,
     });
     assert.equal(JSON.parse(result.messages[0] ?? "{}").summary.pass, 1);
+});
+
+test("C15 rejects parameter ranges and relations before Photoshop execution", async () => {
+    const root = await createRuleWorkspace(["color_threshold_value"]);
+    let executionCount = 0;
+    const executor: ExtendScriptFileExecutor = async () => {
+        executionCount += 1;
+        throw new Error("invalid parameters must not execute Photoshop");
+    };
+    async function run(parameters: Record<string, unknown>) {
+        const requestPath = join(root, "c15-request.json");
+        await writeFile(requestPath, JSON.stringify({
+            schemaVersion: 1,
+            parameters: { "photoshop.qa.color_threshold_value": parameters },
+        }), "utf8");
+        return runCheckCommand([
+            "--path",
+            "qa/color_threshold_value",
+            "--request",
+            requestPath,
+            "--json",
+        ], { repositoryRoot: root }, executor);
+    }
+
+    const range = await run({ channel: 0, minimum: -1, maximum: 239 });
+    assert.equal(JSON.parse(range.messages[0] ?? "{}").results[0].error.code, "RULE_PARAMETER_RANGE");
+    const relation = await run({ channel: 0, minimum: 240, maximum: 40 });
+    assert.equal(JSON.parse(relation.messages[0] ?? "{}").results[0].error.code, "RULE_PARAMETER_RELATION");
+    assert.equal(executionCount, 0);
+});
+
+test("check rejects legacy evidence objects returned by collectors", async () => {
+    const root = await createRuleWorkspace(["ext_is_lowercase"]);
+    const executor: ExtendScriptFileExecutor = async () => ({
+        success: true,
+        hostVersion: "27.0",
+        result: JSON.stringify({
+            actual: { extension: "png", fileName: "asset.png", stem: "asset" },
+            evidence: [{ source: "legacy" }],
+        }),
+    });
+    const result = await runCheckCommand([
+        "--path",
+        "qa/ext_is_lowercase",
+        "--json",
+    ], { repositoryRoot: root }, executor);
+    assert.equal(JSON.parse(result.messages[0] ?? "{}").results[0].error.code, "COLLECTOR_EXECUTION");
 });
 
 test("C09 skips before Photoshop execution when no usable lexicon capability is available", async () => {
@@ -156,8 +203,14 @@ test("C09 uses the requested lexicon language and falls back to en-US determinis
     const root = await createC09Workspace("zh-CN");
     const collector = JSON.stringify({
         actual: [
-            { name: "完整名称", node: { objectType: "layerSet", index: 0, name: "完整名称" } },
-            { name: "body_01", node: { objectType: "artLayer", index: 1, name: "body_01" } },
+            {
+                name: "完整名称",
+                node: { containerPath: [], objectType: "layerSet", index: 0, name: "完整名称" },
+            },
+            {
+                name: "body_01",
+                node: { containerPath: [], objectType: "artLayer", index: 1, name: "body_01" },
+            },
         ],
         evidence: [],
     });
@@ -219,7 +272,8 @@ test("C09 uses the requested lexicon language and falls back to en-US determinis
     assert.equal(fallbackRequestLanguage, "en-US");
     assert.equal(fallbackResult.status, "pass");
     assert.deepEqual(fallbackResult.evidence[0], {
-        source: "lexicon",
+        kind: "lexicon",
+        source: "provider",
         requestedLanguageTag: "zh-CN",
         languageTag: "en-US",
         fallbackUsed: true,
@@ -376,10 +430,35 @@ test("validator rejects invalid Rule Package metadata and manifests", async () =
     const defaultRoot = await createRuleWorkspace();
     const defaultPath = join(defaultRoot, "extend_script", "src", "qa", "color_mode_check", "rule.json");
     const defaultRule = JSON.parse(await readFile(defaultPath, "utf8"));
-    defaultRule.parameters.colorModeCheck_mode_option.default = 99;
+    defaultRule.parameters.mode.default = 99;
     await writeFile(defaultPath, JSON.stringify(defaultRule), "utf8");
     const invalidDefault = await runValidateCommand(["--path", "qa/color_mode_check"], {
         repositoryRoot: defaultRoot,
     });
     assert.ok(invalidDefault.diagnostics.some((diagnostic) => diagnostic.code === "RULE_PARAMETER_DEFAULT"));
+
+    const legacyRoot = await createRuleWorkspace(["ps_version"]);
+    const legacyPath = join(legacyRoot, "extend_script", "src", "qa", "ps_version", "rule.json");
+    const legacyRule = JSON.parse(await readFile(legacyPath, "utf8"));
+    legacyRule.parameters.targetMajorVersion.options = "CS6|CC2026";
+    await writeFile(legacyPath, JSON.stringify(legacyRule), "utf8");
+    const legacy = await runValidateCommand(["--path", "qa/ps_version"], { repositoryRoot: legacyRoot });
+    assert.ok(legacy.diagnostics.some((diagnostic) => diagnostic.code === "RULE_SCHEMA"));
+
+    const relationRoot = await createRuleWorkspace(["color_threshold_value"]);
+    const relationPath = join(
+        relationRoot,
+        "extend_script",
+        "src",
+        "qa",
+        "color_threshold_value",
+        "rule.json",
+    );
+    const relationRule = JSON.parse(await readFile(relationPath, "utf8"));
+    relationRule.parameterRelations[0].left = "missing";
+    await writeFile(relationPath, JSON.stringify(relationRule), "utf8");
+    const invalidRelation = await runValidateCommand(["--path", "qa/color_threshold_value"], {
+        repositoryRoot: relationRoot,
+    });
+    assert.ok(invalidRelation.diagnostics.some((diagnostic) => diagnostic.code === "RULE_PARAMETER_RELATION"));
 });

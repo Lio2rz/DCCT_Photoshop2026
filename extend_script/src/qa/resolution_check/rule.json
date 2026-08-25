@@ -13,7 +13,7 @@
     "type": "document"
   },
   "parameters": {
-    "resolutionCheck_int": {
+    "sizePx": {
       "type": "number",
       "default": 2048
     }

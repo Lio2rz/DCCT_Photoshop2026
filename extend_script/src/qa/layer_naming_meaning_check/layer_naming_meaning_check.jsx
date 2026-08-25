@@ -14,5 +14,5 @@
             output.push({ name: String(layer.name), node: node });
         }
     });
-    return qaResult(output, []);
+    return qaResult(output, [qaFact("Document.layerTree.names", output.length)]);
 }());

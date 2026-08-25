@@ -4,5 +4,6 @@
 #include "../_shared/document.jsxinc"
 
 (function () {
-    return qaResult({ topLevelCount: Number(qaActiveDocument().layers.length) }, []);
+    var topLevelCount = Number(qaActiveDocument().layers.length);
+    return qaResult({ topLevelCount: topLevelCount }, [qaFact("Document.layers.length", topLevelCount)]);
 }());

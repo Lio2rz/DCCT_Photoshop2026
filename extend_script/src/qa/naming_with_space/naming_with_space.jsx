@@ -4,5 +4,6 @@
 #include "../_shared/document.jsxinc"
 
 (function () {
-    return qaResult(qaFileParts(String(qaActiveDocument().name)), []);
+    var parts = qaFileParts(String(qaActiveDocument().name));
+    return qaResult(parts, [qaFact("Document.name.stem", parts.stem)]);
 }());

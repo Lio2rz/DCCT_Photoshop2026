@@ -25,7 +25,8 @@ export async function loadRuleManifest(
     const diagnostics = validateJson(loaded.value, validate, path, "RULE_SCHEMA");
     const manifest = loaded.value as RuleManifest;
     if (diagnostics.length === 0) {
-        diagnostics.push(...validateParameterDefaults(manifest, path));
+        diagnostics.push(...validateParameterDefinitions(manifest, path));
+        diagnostics.push(...validateParameterRelations(manifest, path));
         diagnostics.push(...validateCapabilityRequirements(manifest, path));
     }
     return diagnostics.length === 0
@@ -99,28 +100,69 @@ function validateJson(
     ));
 }
 
-function validateParameterDefaults(manifest: RuleManifest, path: string): Diagnostic[] {
+function validateParameterDefinitions(manifest: RuleManifest, path: string): Diagnostic[] {
     const diagnostics: Diagnostic[] = [];
     for (const [key, definition] of Object.entries(manifest.parameters ?? {})) {
-        if (definition.type !== "select") {
+        if (definition.type === "select") {
+            const options = definition.options ?? [];
+            const values = new Set(options.map((option) => `${typeof option.value}:${String(option.value)}`));
+            if (values.size !== options.length) {
+                diagnostics.push(errorDiagnostic(
+                    "RULE_PARAMETER_OPTIONS",
+                    `Select parameter ${key} must contain unique option values.`,
+                    path,
+                ));
+            }
+            if (definition.default !== undefined
+                && !options.some((option) => option.value === definition.default)) {
+                diagnostics.push(errorDiagnostic(
+                    "RULE_PARAMETER_DEFAULT",
+                    `Default for select parameter ${key} must match an option value.`,
+                    path,
+                ));
+            }
             continue;
         }
-        const options = definition.options?.split("|") ?? [];
-        if (options.length === 0 || options.some((option) => option.length === 0)) {
+        if (definition.minimum !== undefined && definition.maximum !== undefined
+            && definition.minimum > definition.maximum) {
             diagnostics.push(errorDiagnostic(
-                "RULE_PARAMETER_OPTIONS",
-                `Select parameter ${key} must contain non-empty pipe-delimited options.`,
+                "RULE_PARAMETER_RANGE",
+                `Minimum for parameter ${key} must not exceed its maximum.`,
                 path,
             ));
         }
-        if (definition.default !== undefined
-            && (typeof definition.default !== "number"
-                || !Number.isInteger(definition.default)
-                || definition.default < 0
-                || definition.default >= options.length)) {
+        if (definition.type === "integer"
+            && (definition.minimum !== undefined && !Number.isInteger(definition.minimum)
+                || definition.maximum !== undefined && !Number.isInteger(definition.maximum))) {
+            diagnostics.push(errorDiagnostic(
+                "RULE_PARAMETER_RANGE",
+                `Bounds for integer parameter ${key} must be integers.`,
+                path,
+            ));
+        }
+        if (typeof definition.default === "number"
+            && (definition.minimum !== undefined && definition.default < definition.minimum
+                || definition.maximum !== undefined && definition.default > definition.maximum)) {
             diagnostics.push(errorDiagnostic(
                 "RULE_PARAMETER_DEFAULT",
-                `Default for select parameter ${key} must be a valid option index.`,
+                `Default for parameter ${key} must be within its declared range.`,
+                path,
+            ));
+        }
+    }
+    return diagnostics;
+}
+
+function validateParameterRelations(manifest: RuleManifest, path: string): Diagnostic[] {
+    const definitions = manifest.parameters ?? {};
+    const diagnostics: Diagnostic[] = [];
+    for (const relation of manifest.parameterRelations ?? []) {
+        const left = definitions[relation.left];
+        const right = definitions[relation.right];
+        if (left === undefined || right === undefined || left.type === "select" || right.type === "select") {
+            diagnostics.push(errorDiagnostic(
+                "RULE_PARAMETER_RELATION",
+                `Parameter relation ${relation.left} ${relation.op} ${relation.right} must reference numeric parameters.`,
                 path,
             ));
         }

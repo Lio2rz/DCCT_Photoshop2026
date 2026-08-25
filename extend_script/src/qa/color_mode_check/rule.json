@@ -13,14 +13,28 @@
     "type": "document"
   },
   "parameters": {
-    "colorModeCheck_mode_option": {
+    "mode": {
       "type": "select",
-      "options": "Grayscale|RGB|CMYK|Lab|Bitmap|IndexedColor|MultiChannel|Duotone",
+      "options": [
+        { "label": "Grayscale", "value": 1 },
+        { "label": "RGB", "value": 2 },
+        { "label": "CMYK", "value": 3 },
+        { "label": "Lab", "value": 4 },
+        { "label": "Bitmap", "value": 5 },
+        { "label": "IndexedColor", "value": 6 },
+        { "label": "MultiChannel", "value": 7 },
+        { "label": "Duotone", "value": 8 }
+      ],
       "required": true
     },
-    "colorModeCheck_channel_option": {
+    "bitsPerChannel": {
       "type": "select",
-      "options": "8 bit|16 bit|32 bit|1 bit",
+      "options": [
+        { "label": "8 bit", "value": 8 },
+        { "label": "16 bit", "value": 16 },
+        { "label": "32 bit", "value": 32 },
+        { "label": "1 bit", "value": 1 }
+      ],
       "required": true
     }
   }

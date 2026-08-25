@@ -20,7 +20,14 @@
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },
         "additionalProperties": {
-          "type": "number"
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
         }
       }
     }

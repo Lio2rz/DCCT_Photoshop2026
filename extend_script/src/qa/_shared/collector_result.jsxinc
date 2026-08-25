@@ -75,3 +75,18 @@ function qaStableJson(value) {
 function qaResult(actual, evidence) {
     return "{\"actual\":" + qaStableJson(actual) + ",\"evidence\":" + qaStableJson(evidence || []) + "}";
 }
+
+function qaFact(source, value, unit, details) {
+    var fact = {
+        kind: "fact",
+        source: String(source),
+        value: value
+    };
+    if (typeof unit === "string" && unit.length > 0) {
+        fact.unit = unit;
+    }
+    if (details !== null && typeof details === "object") {
+        fact.details = details;
+    }
+    return fact;
+}

@@ -26,5 +26,5 @@
             });
         }
     });
-    return qaResult({ layers: output }, []);
+    return qaResult({ layers: output }, [qaFact("Document.layerTree.opacity", output.length)]);
 }());

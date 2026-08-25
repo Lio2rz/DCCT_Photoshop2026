@@ -32,5 +32,8 @@
             }
         }
     }
-    return qaResult({ extension: parts.extension, readState: readState, typeCode: typeCode }, []);
+    return qaResult(
+        { extension: parts.extension, readState: readState, typeCode: typeCode },
+        [qaFact("TGA.header.imageType", typeCode, null, { extension: parts.extension, readState: readState })]
+    );
 }());

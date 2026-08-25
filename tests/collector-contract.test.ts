@@ -96,7 +96,12 @@ test("C03 accepts an unsaved document and returns pixel dimensions without chang
     const first = runInNewContext(code, runtime);
     const second = runInNewContext(code, runtime);
     assert.equal(first, second);
-    assert.equal(first, "{\"actual\":{\"height\":2048,\"width\":2048},\"evidence\":[]}");
+    assert.equal(
+        first,
+        "{\"actual\":{\"height\":2048,\"width\":2048},\"evidence\":["
+            + "{\"kind\":\"fact\",\"source\":\"Document.height\",\"unit\":\"px\",\"value\":2048},"
+            + "{\"kind\":\"fact\",\"source\":\"Document.width\",\"unit\":\"px\",\"value\":2048}]}",
+    );
     assert.deepEqual(conversions, ["height:px", "width:px", "height:px", "width:px"]);
     assert.deepEqual(preferences, { rulerUnits: "inches", typeUnits: "points" });
 });
@@ -135,7 +140,10 @@ test("C04 normalizes Bitmap mode and one-bit channels without mutating the docum
     assert.equal(first.result, second.result);
     assert.deepEqual(JSON.parse(first.result), {
         actual: { bitsPerChannel: 1, mode: 5 },
-        evidence: [],
+        evidence: [
+            { kind: "fact", source: "Document.mode", value: 5 },
+            { kind: "fact", source: "Document.bitsPerChannel", unit: "bits", value: 1 },
+        ],
     });
     assert.deepEqual(psDocument, { bitsPerChannel: "one", mode: "bitmap" });
 });
@@ -205,7 +213,21 @@ test("C05 classifies component, alpha, spot, and unknown channels without assumi
             spotChannelCount: 1,
             unknownChannelCount: 1,
         },
-        evidence: [],
+        evidence: [
+            { kind: "fact", source: "Document.bitsPerChannel", unit: "bits", value: 8 },
+            {
+                details: {
+                    alphaChannelCount: 2,
+                    componentChannelCount: 4,
+                    mode: 3,
+                    spotChannelCount: 1,
+                    unknownChannelCount: 1,
+                },
+                kind: "fact",
+                source: "Document.channels",
+                value: 8,
+            },
+        ],
     });
     assert.deepEqual(channels.map((channel) => channel.kind), [
         "component",
@@ -239,7 +261,12 @@ test("C06 identifies the Photoshop background object independently of its locali
             name: "背景",
             node: { containerPath: [], index: 1, name: "背景", objectType: "artLayer" },
         },
-        evidence: [],
+        evidence: [{
+            details: { name: "背景" },
+            kind: "fact",
+            source: "Document.backgroundLayer",
+            value: true,
+        }],
     });
     assert.deepEqual(backgroundLayer, { isBackgroundLayer: true, name: "背景" });
 });
@@ -256,7 +283,12 @@ test("C06 does not treat an ordinary layer named Background as a background obje
     });
     assert.deepEqual(JSON.parse(execution.result), {
         actual: { exists: false, name: null, node: null },
-        evidence: [],
+        evidence: [{
+            details: { name: null },
+            kind: "fact",
+            source: "Document.backgroundLayer",
+            value: false,
+        }],
     });
 });
 
@@ -335,7 +367,7 @@ test("C10 preserves raw names and independent object-type and container sets", a
                 },
             ],
         },
-        evidence: [],
+        evidence: [{ kind: "fact", source: "Document.layerTree.containers", value: 2 }],
     });
     assert.deepEqual(psDocument, {
         artLayers: [{ name: "body" }, { name: "body copyy" }],
@@ -557,7 +589,12 @@ test("C16 accepts only case-insensitive TGA extensions and closes the binary fil
     assert.equal(first.result, second.result);
     assert.deepEqual(JSON.parse(first.result), {
         actual: { extension: "TgA", readState: "ok", typeCode: 10 },
-        evidence: [],
+        evidence: [{
+            details: { extension: "TgA", readState: "ok" },
+            kind: "fact",
+            source: "TGA.header.imageType",
+            value: 10,
+        }],
     });
     assert.deepEqual(fileCalls, [
         { path: "C:/audit/asset.TgA", encoding: "BINARY", mode: "r", position: 2, origin: 0 },
@@ -579,7 +616,12 @@ test("C16 rejects literal pipe characters without opening a file", async () => {
         });
         assert.deepEqual(JSON.parse(execution.result), {
             actual: { extension, readState: "notApplicable", typeCode: null },
-            evidence: [],
+            evidence: [{
+                details: { extension, readState: "notApplicable" },
+                kind: "fact",
+                source: "TGA.header.imageType",
+                value: null,
+            }],
         });
     }
 });

@@ -5,6 +5,8 @@
 
 (function () {
     var psDocument = qaActiveDocument();
+    var parts;
     psDocument.fullName;
-    return qaResult(qaFileParts(String(psDocument.name)), []);
+    parts = qaFileParts(String(psDocument.name));
+    return qaResult(parts, [qaFact("Document.name.extension", parts.extension)]);
 }());

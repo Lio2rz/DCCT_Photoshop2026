@@ -13,10 +13,19 @@
     "type": "application"
   },
   "parameters": {
-    "psVersion_option": {
+    "targetMajorVersion": {
       "type": "select",
-      "options": "CC2026|CC2025|CC2024|CC2023|CC2022|CC2021|CC2020|CS6",
-      "default": 0
+      "options": [
+        { "label": "CC2026", "value": 27 },
+        { "label": "CC2025", "value": 26 },
+        { "label": "CC2024", "value": 25 },
+        { "label": "CC2023", "value": 24 },
+        { "label": "CC2022", "value": 23 },
+        { "label": "CC2021", "value": 22 },
+        { "label": "CC2020", "value": 21 },
+        { "label": "CS6", "value": 13 }
+      ],
+      "default": 27
     }
   }
 }

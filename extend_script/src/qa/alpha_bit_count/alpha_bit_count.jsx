@@ -39,6 +39,8 @@
     var alphaChannelCount = 0;
     var spotChannelCount = 0;
     var unknownChannelCount = 0;
+    var bits = bitsPerChannel(psDocument.bitsPerChannel);
+    var mode = documentMode(psDocument.mode);
     var index;
     var kind;
     for (index = 0; index < channelCount; index += 1) {
@@ -56,12 +58,21 @@
     }
     return qaResult({
         alphaChannelCount: alphaChannelCount,
-        bitsPerChannel: bitsPerChannel(psDocument.bitsPerChannel),
+        bitsPerChannel: bits,
         channelCount: channelCount,
         channelKinds: channelKinds,
         componentChannelCount: componentChannelCount,
-        mode: documentMode(psDocument.mode),
+        mode: mode,
         spotChannelCount: spotChannelCount,
         unknownChannelCount: unknownChannelCount
-    }, []);
+    }, [
+        qaFact("Document.bitsPerChannel", bits, "bits"),
+        qaFact("Document.channels", channelCount, null, {
+            alphaChannelCount: alphaChannelCount,
+            componentChannelCount: componentChannelCount,
+            mode: mode,
+            spotChannelCount: spotChannelCount,
+            unknownChannelCount: unknownChannelCount
+        })
+    ]);
 }());

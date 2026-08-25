@@ -29,5 +29,5 @@
 
     var output = [];
     collectContainerRecords(qaActiveDocument(), [], output);
-    return qaResult({ containers: output }, []);
+    return qaResult({ containers: output }, [qaFact("Document.layerTree.containers", output.length)]);
 }());

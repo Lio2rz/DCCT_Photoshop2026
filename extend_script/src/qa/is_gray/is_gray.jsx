@@ -70,5 +70,8 @@ function grayReadHistogramInDuplicate(psDocument) {
     var psDocument = qaActiveDocument();
     var histogram = grayReadHistogramInDuplicate(psDocument);
     var readState = histogram === null ? "noReadableLayer" : "ok";
-    return qaResult({ histogram: histogram === null ? [] : histogram, readState: readState }, []);
+    return qaResult(
+        { histogram: histogram === null ? [] : histogram, readState: readState },
+        [qaFact("Document.histogram", readState, null, { binCount: histogram === null ? 0 : histogram.length })]
+    );
 }());

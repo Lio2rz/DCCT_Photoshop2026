@@ -22,5 +22,5 @@
     } else {
         actual = { exists: false, name: null, node: null };
     }
-    return qaResult(actual, []);
+    return qaResult(actual, [qaFact("Document.backgroundLayer", actual.exists, null, { name: actual.name })]);
 }());

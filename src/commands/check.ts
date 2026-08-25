@@ -20,6 +20,7 @@ import type {
     RuleCheckBatchResult,
     RuleCheckRequest,
     RuleCollectorResult,
+    RuleEvidence,
     RuleHostServices,
     RuleResult,
     RuleStatus,
@@ -252,11 +253,24 @@ function parseCollectorResult(value: string): RuleCollectorResult | undefined {
         const parsed: unknown = JSON.parse(value);
         return typeof parsed === "object" && parsed !== null
             && "actual" in parsed && "evidence" in parsed && Array.isArray(parsed.evidence)
+            && parsed.evidence.every(isRuleEvidence)
             ? parsed as RuleCollectorResult
             : undefined;
     } catch {
         return undefined;
     }
+}
+
+function isRuleEvidence(value: unknown): value is RuleEvidence {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    const evidence = value as Record<string, unknown>;
+    return (evidence.kind === "fact" || evidence.kind === "lexicon")
+        && typeof evidence.source === "string" && evidence.source.length > 0
+        && (evidence.unit === undefined || typeof evidence.unit === "string")
+        && (evidence.details === undefined
+            || typeof evidence.details === "object" && evidence.details !== null && !Array.isArray(evidence.details));
 }
 
 function createBatchResult(results: RuleResult[]): RuleCheckBatchResult {

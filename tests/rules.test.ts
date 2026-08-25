@@ -32,7 +32,7 @@ function evaluate(
 ) {
     return evaluateRule({
         manifest: manifest(checker, parameters),
-        collector: { actual, evidence: [{ source: "test" }] },
+        collector: { actual, evidence: [{ kind: "fact" as const, source: "test" }] },
         parameterOverrides: overrides,
     });
 }
@@ -63,15 +63,62 @@ test("checker source contains only ASCII protocol and English presentation text"
     assert.doesNotMatch(await readFile(checkerSourcePath, "utf8"), /[^\x00-\x7F]/);
 });
 
+test("all 19 QA Checker registrations reject malformed collector actual values", async () => {
+    const checkers = [
+        "photoshop.qa.extIsLowercase",
+        "photoshop.qa.psVersion",
+        "photoshop.qa.resolutionCheck",
+        "photoshop.qa.colorModeCheck",
+        "photoshop.qa.alphaBitCount",
+        "photoshop.qa.backgroundExist",
+        "photoshop.qa.totalLayers",
+        "photoshop.qa.layerNamingCheck",
+        "photoshop.qa.layerNamingMeaningCheck",
+        "photoshop.qa.layerNameingCopyCheck",
+        "photoshop.qa.hasEmptyLayer",
+        "photoshop.qa.hasHiddenLayer",
+        "photoshop.qa.hasOverSizeLayer",
+        "photoshop.qa.zeroFillOpacityLayer",
+        "photoshop.qa.colorThresholdValue",
+        "photoshop.qa.isTgaRLE",
+        "photoshop.qa.isGray",
+        "photoshop.qa.hasTransparencyPixel",
+        "photoshop.qa.namingWithSpace",
+    ];
+    for (const checker of checkers) {
+        const checked = await evaluate(checker, {});
+        assert.equal(checked.error?.code, "COLLECTOR_CONTRACT_INVALID", checker);
+    }
+    assert.equal((await evaluate("photoshop.qa.resolutionCheck", { width: Number.NaN, height: 1 })).error?.code,
+        "COLLECTOR_CONTRACT_INVALID");
+    assert.equal((await evaluate("photoshop.qa.layerNamingCheck", [{ name: "layer" }])).error?.code,
+        "COLLECTOR_CONTRACT_INVALID");
+    assert.equal((await evaluate("photoshop.qa.isGray", { readState: "ok", histogram: [0] })).error?.code,
+        "COLLECTOR_CONTRACT_INVALID");
+});
+
 test("C01-C07 evaluators emit English messages and preserve basic COM values", async () => {
-    assert.equal((await evaluate("photoshop.qa.extIsLowercase", { extension: "png" })).status, "pass");
-    assert.equal((await evaluate("photoshop.qa.extIsLowercase", { extension: "PNG" })).status, "fail");
+    assert.equal((await evaluate("photoshop.qa.extIsLowercase", {
+        extension: "png", fileName: "image.png", stem: "image",
+    })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.extIsLowercase", {
+        extension: "PNG", fileName: "image.PNG", stem: "image",
+    })).status, "fail");
 
     const versionParameters = {
-        psVersion_option: {
+        targetMajorVersion: {
             type: "select",
-            options: "CC2026|CC2025|CC2024|CC2023|CC2022|CC2021|CC2020|CS6",
-            default: 0,
+            options: [
+                { label: "CC2026", value: 27 },
+                { label: "CC2025", value: 26 },
+                { label: "CC2024", value: 25 },
+                { label: "CC2023", value: 24 },
+                { label: "CC2022", value: 23 },
+                { label: "CC2021", value: 22 },
+                { label: "CC2020", value: 21 },
+                { label: "CS6", value: 13 },
+            ],
+            default: 27,
         },
     } as const;
     const versionPairs = [
@@ -88,7 +135,7 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         assert.equal((await evaluate("photoshop.qa.psVersion", {
             version: versionPairs[index][0],
             majorVersion: versionPairs[index][1],
-        }, versionParameters, { psVersion_option: index })).status, "pass");
+        }, versionParameters, { targetMajorVersion: versionPairs[index][1] })).status, "pass");
     }
     assert.equal((await evaluate("photoshop.qa.psVersion", {
         version: "27.0.0",
@@ -102,10 +149,14 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         version: "27.0.0",
         majorVersion: 27,
     }, {
-        psVersion_option: { type: "select", options: "Unknown", default: 0 },
+        targetMajorVersion: { type: "select", options: [{ label: "Unknown", value: 999 }], default: 999 },
     })).status, "fail");
     const reorderedVersionParameters = {
-        psVersion_option: { type: "select", options: "CS6|CC2026", default: 0 },
+        targetMajorVersion: {
+            type: "select",
+            options: [{ label: "CS6", value: 13 }, { label: "CC2026", value: 27 }],
+            default: 13,
+        },
     } as const;
     assert.equal((await evaluate("photoshop.qa.psVersion", {
         version: "13.0.0",
@@ -114,14 +165,14 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
     assert.equal((await evaluate("photoshop.qa.psVersion", {
         version: "27.0.0",
         majorVersion: 27,
-    }, reorderedVersionParameters, { psVersion_option: 1 })).status, "pass");
+    }, reorderedVersionParameters, { targetMajorVersion: 27 })).status, "pass");
     assert.equal((await evaluate("photoshop.qa.psVersion", {
         version: "27.0.0",
         majorVersion: 27,
-    }, versionParameters, { psVersion_option: 8 })).status, "error");
+    }, versionParameters, { targetMajorVersion: 28 })).status, "error");
 
     const resolutionParameters = {
-        resolutionCheck_int: { type: "number", default: 2048 },
+        sizePx: { type: "number", default: 2048 },
     } as const;
     assert.equal((await evaluate("photoshop.qa.resolutionCheck", {
         width: 2048,
@@ -133,40 +184,58 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
     }, resolutionParameters)).status, "fail");
 
     const colorParameters = {
-        colorModeCheck_mode_option: {
+        mode: {
             type: "select",
-            options: "Grayscale|RGB|CMYK|Lab|Bitmap|IndexedColor|MultiChannel|Duotone",
+            options: [
+                { label: "Grayscale", value: 1 },
+                { label: "RGB", value: 2 },
+                { label: "CMYK", value: 3 },
+                { label: "Lab", value: 4 },
+                { label: "Bitmap", value: 5 },
+                { label: "IndexedColor", value: 6 },
+                { label: "MultiChannel", value: 7 },
+                { label: "Duotone", value: 8 },
+            ],
             required: true,
         },
-        colorModeCheck_channel_option: { type: "select", options: "8 bit|16 bit|32 bit|1 bit", required: true },
+        bitsPerChannel: {
+            type: "select",
+            options: [
+                { label: "8 bit", value: 8 },
+                { label: "16 bit", value: 16 },
+                { label: "32 bit", value: 32 },
+                { label: "1 bit", value: 1 },
+            ],
+            required: true,
+        },
     } as const;
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 2,
         bitsPerChannel: 8,
     }, colorParameters, {
-        colorModeCheck_mode_option: 1,
-        colorModeCheck_channel_option: 0,
+        mode: 2,
+        bitsPerChannel: 8,
     })).status, "pass");
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 3,
         bitsPerChannel: 8,
     }, colorParameters, {
-        colorModeCheck_mode_option: 1,
-        colorModeCheck_channel_option: 0,
+        mode: 2,
+        bitsPerChannel: 8,
     })).res_des, "The color mode is incorrect, but the bit depth is correct.");
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 5,
         bitsPerChannel: 1,
     }, colorParameters, {
-        colorModeCheck_mode_option: 4,
-        colorModeCheck_channel_option: 3,
+        mode: 5,
+        bitsPerChannel: 1,
     })).status, "pass");
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 5,
         bitsPerChannel: 1,
     }, colorParameters, {
-        colorModeCheck_mode_option: 4,
-        colorModeCheck_channel_option: 0,
+        mode: 5,
+        bitsPerChannel: 8,
     })).res_des, "The color mode is correct, but the bit depth is incorrect.");
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 2,
@@ -177,7 +246,9 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         alphaChannelCount: 1,
         bitsPerChannel: 8,
         channelCount: 4,
+        channelKinds: ["component", "component", "component", "maskedArea"],
         componentChannelCount: 3,
+        mode: 2,
         spotChannelCount: 0,
         unknownChannelCount: 0,
     });
@@ -187,7 +258,9 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         alphaChannelCount: 0,
         bitsPerChannel: 8,
         channelCount: 4,
+        channelKinds: ["component", "component", "component", "component"],
         componentChannelCount: 4,
+        mode: 2,
         spotChannelCount: 0,
         unknownChannelCount: 0,
     })).res_des, "No alpha channels; 32 bits/pixel.");
@@ -195,7 +268,9 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         alphaChannelCount: 0,
         bitsPerChannel: 8,
         channelCount: 5,
+        channelKinds: ["component", "component", "component", "component", "spotColor"],
         componentChannelCount: 4,
+        mode: 2,
         spotChannelCount: 1,
         unknownChannelCount: 0,
     })).res_des, "No alpha channels; spot channels: 1; 40 bits/pixel.");
@@ -382,7 +457,7 @@ test("C09 sends complete unique names and maps normalized lexicon results to eve
     ];
     const input = {
         manifest: layerNamingMeaningManifest(),
-        collector: { actual, evidence: [{ source: "test" }] },
+        collector: { actual, evidence: [{ kind: "fact" as const, source: "test" }] },
         hostServices: { lexicon: service },
     };
     const checked = await evaluateRule(input);
@@ -395,7 +470,8 @@ test("C09 sends complete unique names and maps normalized lexicon results to eve
     assert.equal(checked.edit_des, "Names: body_01,body_01");
     assert.deepEqual(checked.node, [firstNode, secondNode]);
     assert.deepEqual(checked.evidence[1], {
-        source: "lexicon",
+        kind: "lexicon",
+        source: "provider",
         requestedLanguageTag: "en-US",
         languageTag: "en-US",
         fallbackUsed: false,
@@ -427,7 +503,8 @@ test("C09 supports language fallback, pass, capability skip, and provider contra
     assert.equal(fallback.status, "pass");
     assert.equal(requestedLanguage, "en-US");
     assert.deepEqual(fallback.evidence[0], {
-        source: "lexicon",
+        kind: "lexicon",
+        source: "provider",
         requestedLanguageTag: "zh-CN",
         languageTag: "en-US",
         fallbackUsed: true,
@@ -530,36 +607,50 @@ test("C09 supports language fallback, pass, capability skip, and provider contra
 
 test("C15 threshold evaluator includes bin zero and handles natural empty boundaries", async () => {
     const parameters = {
-        channel: { type: "select", options: "RGB|R|G|B|Saturation|Brightness", required: true },
-        colorThresholdValue_min: { type: "integer", default: 40 },
-        colorThresholdValue_max: { type: "integer", default: 239 },
+        channel: {
+            type: "select",
+            options: [
+                { label: "RGB", value: 0 },
+                { label: "R", value: 1 },
+                { label: "G", value: 2 },
+                { label: "B", value: 3 },
+            ],
+            required: true,
+        },
+        minimum: { type: "integer", default: 40, minimum: 0, maximum: 255 },
+        maximum: { type: "integer", default: 239, minimum: 0, maximum: 255 },
     } as const;
     const overrides = { channel: 0 };
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 0,
         mode: 2,
         readState: "ok",
         histograms: [histogram({ 0: 1 }), histogram(), histogram()],
     }, parameters, overrides)).status, "fail");
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 1,
         mode: 2,
         readState: "ok",
         histograms: [histogram({ 0: 1, 255: 1 })],
-    }, parameters, { channel: 1, colorThresholdValue_min: 0, colorThresholdValue_max: 255 })).status, "pass");
+    }, parameters, { channel: 1, minimum: 0, maximum: 255 })).status, "pass");
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 0,
         mode: 1,
         readState: "notRgb",
         histograms: [],
     }, parameters, overrides)).error?.code, "DOCUMENT_NOT_RGB");
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 0,
         mode: 2,
         readState: "noReadableLayer",
         histograms: [],
     }, parameters, overrides)).error?.code, "HISTOGRAM_UNAVAILABLE");
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 4,
         mode: 2,
-        readState: "hsbUnavailable",
+        readState: "parameterMissing",
         histograms: [],
-    }, parameters, { channel: 4 })).error?.code, "HSB_UNAVAILABLE");
+    }, parameters, { channel: 4 })).error?.code, "RULE_PARAMETER_TYPE");
 });
 
 test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spaces", async () => {
@@ -613,20 +704,34 @@ test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spa
 
     assert.equal((await evaluate(
         "photoshop.qa.namingWithSpace",
-        { stem: "foo bar", fileName: "foo bar.psd" },
+        { extension: "psd", stem: "foo bar", fileName: "foo bar.psd" },
     )).status, "fail");
     assert.equal((await evaluate(
         "photoshop.qa.namingWithSpace",
-        { stem: "foobar", fileName: "foobar.psd" },
+        { extension: "psd", stem: "foobar", fileName: "foobar.psd" },
     )).status, "pass");
 });
 
-test("parameter resolver rejects invalid select indexes, types, and unknown values", () => {
+test("parameter resolver rejects invalid semantic values, ranges, relations, and unknown values", () => {
     const valueManifest = manifest("photoshop.qa.psVersion", {
-        psVersion_option: { type: "select", options: "CS6|CC2020", default: 1 },
+        targetMajorVersion: {
+            type: "select",
+            options: [{ label: "CS6", value: 13 }, { label: "CC2020", value: 21 }],
+            default: 21,
+        },
+        minimum: { type: "integer", minimum: 0, maximum: 255, default: 40 },
+        maximum: { type: "integer", minimum: 0, maximum: 255, default: 239 },
     });
-    assert.deepEqual(resolveRuleParameters(valueManifest, {}).parameters, { psVersion_option: 1 });
-    assert.equal(resolveRuleParameters(valueManifest, { psVersion_option: 2 }).error?.code, "RULE_PARAMETER_TYPE");
+    valueManifest.parameterRelations = [{ left: "minimum", op: "lte", right: "maximum" }];
+    assert.deepEqual(resolveRuleParameters(valueManifest, {}).parameters, {
+        targetMajorVersion: 21,
+        minimum: 40,
+        maximum: 239,
+    });
+    assert.equal(resolveRuleParameters(valueManifest, { targetMajorVersion: 2 }).error?.code, "RULE_PARAMETER_TYPE");
+    assert.equal(resolveRuleParameters(valueManifest, { minimum: -1 }).error?.code, "RULE_PARAMETER_RANGE");
+    assert.equal(resolveRuleParameters(valueManifest, { minimum: 240, maximum: 40 }).error?.code,
+        "RULE_PARAMETER_RELATION");
     assert.equal(resolveRuleParameters(valueManifest, { unknown: 1 }).error?.code, "RULE_PARAMETER_UNKNOWN");
 });
 
