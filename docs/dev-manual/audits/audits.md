@@ -26,5 +26,7 @@
 | 日期 | 审计对象 | 基线 | 状态 | 记录 |
 | --- | --- | --- | --- | --- |
 | 2026-08-20 | 根目录 `README.md` | 2,112 行；SHA-256 `ca7e7d735952eeb7d91a675355d0496fca49d30c45b90462d4f9135d9eff5033` | 已完成并封账 | [README 逐字审计（2026-08-20）](audits-000001-2026-08-20-readme.md) |
+| 2026-08-24 | `extend_script/src/qa` 完整产物 | 19 个 QA Package、4 个共享 Include、Metadata 与 Rule Manifest | 已完成；见整改复审 | [`extend_script/src/qa` 完整产物审计（2026-08-24）](audits-000002-2026-08-24-qa-items.md) |
+| 2026-08-25 | QA 审计整改 | 提交 `09ad403`、`7d7990f`、`586f953` 及对应测试证据 | 部分关闭；兼容矩阵待补 | [QA 整改复审（2026-08-25）](audits-000003-2026-08-25-qa-remediation.md) |
 
 <!-- END: auto-generated -->
