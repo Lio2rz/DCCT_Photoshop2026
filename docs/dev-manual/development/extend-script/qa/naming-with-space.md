@@ -38,7 +38,9 @@ Collector 从活动文档 `Document.Name` 按最后一个点拆分文件名，�
         "fileName": "hero body.psd",
         "stem": "hero body"
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.name.stem", "value": "hero body"}
+    ]
 }
 ```
 

@@ -35,7 +35,9 @@ Collector 只读取 `Document.Layers.Count`。该集合同时包含顶层 ArtLay
     "actual": {
         "topLevelCount": 12
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.layers.length", "value": 12}
+    ]
 }
 ```
 

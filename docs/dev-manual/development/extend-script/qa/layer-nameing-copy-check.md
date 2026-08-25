@@ -45,7 +45,9 @@ Collector 为根文档和每个 LayerSet 分别建立容器记录。每个容器
             }
         ]
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.layerTree.containers", "value": 1}
+    ]
 }
 ```
 

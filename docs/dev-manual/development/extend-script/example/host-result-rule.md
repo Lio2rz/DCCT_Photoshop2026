@@ -20,41 +20,45 @@
 
 ## Collector 负载
 
-JSX 读取 `app.version` 并返回字符串形式的版本事实：
+JSX 读取当前 `app.version` 并返回字符串事实：
 
 ```json
 {
-    "actual": "26.11.0",
-    "evidence": []
+  "actual": "26.11.0",
+  "evidence": []
 }
 ```
 
-Collector 不比较版本，也不生成最终文案。它没有 `#target photoshop`，原因与 `hello_world` 相同：COM 调用
-已经绑定 Photoshop。
+`26.11.0` 只是某次 Photoshop Host 的示例值；真实输出始终取当前应用版本。Collector 不比较版本，也不生成
+最终文案。它没有 `#target photoshop`，因为仓库 COM 调用已经绑定目标应用。
 
-## Rule 作用
+## Rule 与仓库 Host
 
-Manifest 声明 Windows 平台、application 目标和 `host.version` Checker，并使用：
+Manifest 使用 `host.version` Checker，并断言：
 
 ```json
 {
-    "op": "gte",
-    "value": "26.0"
+  "op": "gte",
+  "value": "26.0"
 }
 ```
 
-Checker 按点分版本比较 `actual` 与 `26.0`。满足时返回 `pass/right`，否则返回 `fail/error`。这里的断言是
-业务规则；Metadata 中的 Photoshop 23.0 最低版本则决定 JSX 是否允许执行，两者不能互换。
+Checker 按点分版本比较 `actual`。满足时为 `pass/right`，否则为 `fail/error`。该断言是业务规则；Metadata
+中的 Photoshop 23.0 则决定 JSX 是否允许执行，两者不能互换。
 
-## 执行
+这个 Package 说明 Rule 目录的最小文件边界，但 Create 命令不会生成它。新 Rule Package 仍必须手工增加
+Metadata `category`、`rule.json`、Checker Registry、`validateActual/evaluate` 和测试。发行 ZIP 不包含
+Checker 源码，独立 Rule Host 必须随自身实现提供 `host.version` 等注册项。
 
-Example Rule 不参与默认批量检查，必须显式选择：
+## 构建与检查
+
+Example Rule 不参与无选择器的默认批量 Check，必须显式选择：
 
 ```powershell
 pnpm cli -- build extend_script --path example/host_result_rule
 pnpm cli -- check extend_script --path example/host_result_rule --json
 ```
 
-该 Collector 只读、非交互且不修改 Photoshop 状态；重复执行返回值仅随 Host 版本变化。
+该 Collector 只读、非交互，重复输出只随当前 Host 版本变化。
 
 <!-- END: auto-generated -->

@@ -43,8 +43,8 @@ Collector 要求活动文档，并把文档宽高的 UnitValue 显式规范化�
 
 ## 参数与判定
 
-`sizePx` 是 number，范围 1～300000，默认 `2048`。宽度和高度都与该数值严格相等时为 `pass/right`；任一不等时
-为 `fail/error`，结果文案包含实际 `width x height`。
+`sizePx` 是有限 number，默认 `2048`。当前 Manifest 没有声明 `minimum` 或 `maximum`；宽度和高度都与该值
+严格相等时为 `pass/right`，任一不等时为 `fail/error`，结果文案包含实际 `width x height`。
 
 ```json
 {
@@ -63,8 +63,8 @@ Collector 不修改单位首选项、活动文档或保存状态，也不创建�
 检查；没有活动文档时抛出 `NO_ACTIVE_DOCUMENT`，由 Host 转换为 Collector error。
 
 ```powershell
-pnpm cli build extend_script --path qa/resolution_check
-pnpm cli check extend_script --path qa/resolution_check --request request.json --json
+pnpm cli -- build extend_script --path qa/resolution_check
+pnpm cli -- check extend_script --path qa/resolution_check --request request.json --json
 ```
 
 <!-- END: auto-generated -->

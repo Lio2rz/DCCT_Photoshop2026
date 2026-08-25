@@ -41,7 +41,9 @@ Collector 使用 T1 访问全部 ArtLayer，并把 `Layer.Visible` 规范化为�
             }
         ]
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.artLayers.visible", "value": 1}
+    ]
 }
 ```
 

@@ -45,14 +45,17 @@ Collector 使用 T1 遍历全部 ArtLayer 和 LayerSet，保留每个名称及�
             }
         }
     ],
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.layerTree.names", "value": 1}
+    ]
 }
 ```
 
 ## Checker 判定
 
-每个名称必须匹配精确正则 `^[a-zA-Z0-9_/\s]+$`，即英文字母、数字、下划线、斜线和空白字符。
-全部匹配为 `pass/right`；任一不匹配为 `fail/error`，并返回违规名称与对应 `node` 列表。
+每个名称必须匹配精确正则 `^[A-Za-z0-9_/ ]+$`，即 ASCII 英文字母、数字、下划线、斜线和 U+0020。
+制表符、换行、NBSP、全角空格及所有非 ASCII 字符都不允许。全部匹配为 `pass/right`；任一不匹配为
+`fail/error`，并返回违规名称与对应 `node` 列表。
 
 Collector 只读。节点顺序由容器索引而不是名称决定，因此重复名称不会破坏定位。
 

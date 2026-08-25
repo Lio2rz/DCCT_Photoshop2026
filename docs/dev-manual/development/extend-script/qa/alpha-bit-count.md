@@ -46,7 +46,21 @@ Collector 读取文档模式、位深以及每个通道的类型，保留原有�
         "spotChannelCount": 0,
         "unknownChannelCount": 0
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.bitsPerChannel", "unit": "bits", "value": 8},
+        {
+            "details": {
+                "alphaChannelCount": 0,
+                "componentChannelCount": 4,
+                "mode": 3,
+                "spotChannelCount": 0,
+                "unknownChannelCount": 0
+            },
+            "kind": "fact",
+            "source": "Document.channels",
+            "value": 4
+        }
+    ]
 }
 ```
 

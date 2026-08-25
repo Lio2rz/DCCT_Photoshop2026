@@ -46,7 +46,14 @@ Collector 创建原文档的合并副本，在副本中构造基准层、Differe
         "histograms": [[100, 0, 0], [100, 0, 0], [100, 0, 0], [100, 0, 0], [100, 0, 0]],
         "readState": "ok"
     },
-    "evidence": []
+    "evidence": [
+        {
+            "details": {"histogramCount": 5},
+            "kind": "fact",
+            "source": "Document.compositeHistogram",
+            "value": "ok"
+        }
+    ]
 }
 ```
 

@@ -43,7 +43,14 @@ Collector 把画布宽高和全部 ArtLayer Bounds 规范化为像素：
         ],
         "width": 2048
     },
-    "evidence": []
+    "evidence": [
+        {
+            "details": {"height": 2048, "width": 2048},
+            "kind": "fact",
+            "source": "Document.artLayers.bounds",
+            "value": 1
+        }
+    ]
 }
 ```
 

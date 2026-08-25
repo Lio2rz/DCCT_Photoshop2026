@@ -44,7 +44,14 @@ Collector 尝试读取 `Document.BackgroundLayer`。存在时返回名称和稳�
             "objectType": "artLayer"
         }
     },
-    "evidence": []
+    "evidence": [
+        {
+            "details": {"name": "Background"},
+            "kind": "fact",
+            "source": "Document.backgroundLayer",
+            "value": true
+        }
+    ]
 }
 ```
 

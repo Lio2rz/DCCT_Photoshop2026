@@ -50,7 +50,14 @@ Collector 要求活动文档已经保存，使用 `Document.Path` 与 `Document.
         "readState": "ok",
         "typeCode": 10
     },
-    "evidence": []
+    "evidence": [
+        {
+            "details": {"extension": "tga", "readState": "ok"},
+            "kind": "fact",
+            "source": "TGA.header.imageType",
+            "value": 10
+        }
+    ]
 }
 ```
 

@@ -52,7 +52,9 @@ fillOpacity，因此固定为 null：
             }
         ]
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.layerTree.opacity", "value": 2}
+    ]
 }
 ```
 

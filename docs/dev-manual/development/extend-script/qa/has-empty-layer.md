@@ -41,7 +41,9 @@ Collector 使用 T1 访问所有 ArtLayer，不采集 LayerSet Bounds。每个 U
             }
         ]
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.artLayers.bounds", "value": 1}
+    ]
 }
 ```
 

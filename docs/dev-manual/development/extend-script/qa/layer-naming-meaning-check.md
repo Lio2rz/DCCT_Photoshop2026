@@ -44,7 +44,9 @@ Collector 与 C08 相同，使用 T1 返回全部 ArtLayer 和 LayerSet 的 `{na
             }
         }
     ],
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.layerTree.names", "value": 1}
+    ]
 }
 ```
 
@@ -59,9 +61,10 @@ Rule 通过 `compatibility.requiredCapabilities` 声明一个结构化 `lexicon`
 - Provider 抛出异常或返回错误语言、空版本、重复、缺少或额外名称：返回 `LEXICON_LOOKUP_FAILED`。
 - 全部名称有意义：`pass/right`；任一名称无意义：`fail/warn`，所有对应图层或组节点进入 `node`。
 
-词典 evidence 记录请求语言、实际语言、回退状态、词典版本、检查名称数量和规范化后的未知词项。Collector
-`actual/evidence` 契约不变，Collector 仍然只读、无临时对象。默认 CLI 不注入词典服务，因此独立运行 C09
-会稳定返回 capability skip；真实 API、鉴权、缓存、超时和语言分词由外部 Host/Backend 实现。
+Collector 返回名称数组和 `Document.layerTree.names` 的 `fact` evidence。词典 Provider 成功后，Checker 再追加
+请求语言、实际语言、回退状态、词典版本、检查名称数量和未知词项的 `lexicon` evidence。Collector 仍然只读、
+无临时对象。默认 CLI 不注入词典服务，因此独立运行 C09 会在执行 JSX 前稳定返回 capability skip；真实 API、
+鉴权、缓存、超时和语言分词由外部 Host/Backend 实现。
 
 ```powershell
 pnpm cli -- build extend_script --path qa/layer_naming_meaning_check

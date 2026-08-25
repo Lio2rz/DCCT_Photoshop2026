@@ -39,7 +39,9 @@ Collector 要求存在活动文档，并访问 `Document.FullName` 以确认文�
         "fileName": "asset.psd",
         "stem": "asset"
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Document.name.extension", "value": "psd"}
+    ]
 }
 ```
 

@@ -35,7 +35,9 @@ Collector 直接读取 `Application.Version`，不要求活动文档：
         "majorVersion": 27,
         "version": "27.0.0"
     },
-    "evidence": []
+    "evidence": [
+        {"kind": "fact", "source": "Application.version", "value": "27.0.0"}
+    ]
 }
 ```
 
@@ -43,25 +45,25 @@ Collector 直接读取 `Application.Version`，不要求活动文档：
 
 ## 参数与映射
 
-`psVersion_option` 是 select 索引，默认值为 0。Checker 先从 Manifest 当前 `options` 读取索引对应的标签，再按
-标签映射主版本，因此选项排序不会与判定数组脱节：
+`targetMajorVersion` 是结构化 select 的语义值，默认 `27`。请求直接传 Photoshop 主版本，不传 Option 索引：
 
-| 索引 | 标签 | Photoshop 主版本 |
-| ---: | --- | ---: |
-| 0 | CC2026 | 27 |
-| 1 | CC2025 | 26 |
-| 2 | CC2024 | 25 |
-| 3 | CC2023 | 24 |
-| 4 | CC2022 | 23 |
-| 5 | CC2021 | 22 |
-| 6 | CC2020 | 21 |
-| 7 | CS6 | 13 |
+| 参数值 | 标签 |
+| ---: | --- |
+| 27 | CC2026 |
+| 26 | CC2025 |
+| 25 | CC2024 |
+| 24 | CC2023 |
+| 23 | CC2022 |
+| 22 | CC2021 |
+| 21 | CC2020 |
+| 13 | CS6 |
 
-请求值越界会在参数解析阶段形成 error；Manifest 中出现未注册标签时，Checker 确定性返回 fail。
+请求值必须匹配一个 Manifest Option；旧参数名、错误类型或未注册值在参数预检阶段形成 error，且不调用
+Photoshop Executor。
 
 ## Checker 判定
 
-`majorVersion` 等于所选标签的映射值时为 `pass/right`，否则为 `fail/warn` 并返回当前完整版本和修改建议。
+`majorVersion` 等于 `targetMajorVersion` 时为 `pass/right`，否则为 `fail/warn` 并返回当前完整版本和修改建议。
 该 Package 只读且不依赖文档状态。
 
 ```powershell

@@ -51,6 +51,7 @@
     - [README 逐字审计（2026-08-20）](audits/audits-000001-2026-08-20-readme.md)
     - [`extend_script/src/qa` 完整产物审计（2026-08-24）](audits/audits-000002-2026-08-24-qa-items.md)
     - [QA 整改复审（2026-08-25）](audits/audits-000003-2026-08-25-qa-remediation.md)
+    - [ExtendScript 开发文档审计（2026-08-25）](audits/audits-000004-2026-08-25-extend-script-docs.md)
 - [技术难点](technical-challenges/technical-challenges.md)
 - [开发](development/development.md)
     - [工程基线](development/engineering-baseline/engineering-baseline.md)
