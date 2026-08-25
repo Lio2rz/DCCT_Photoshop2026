@@ -108,6 +108,47 @@ test("C03 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
     }), /NO_ACTIVE_DOCUMENT/);
 });
 
+test("C06 identifies the Photoshop background object independently of its localized name", async () => {
+    const backgroundLayer = { isBackgroundLayer: true, name: "背景" };
+    const psDocument = { artLayers: [{ name: "Artwork" }, backgroundLayer], backgroundLayer };
+    const globals = { app: { documents: [psDocument], activeDocument: psDocument } };
+    const first = await runCollector("background_exist", globals);
+    const second = await runCollector("background_exist", globals);
+
+    assert.equal(first.result, second.result);
+    assert.deepEqual(JSON.parse(first.result), {
+        actual: {
+            exists: true,
+            name: "背景",
+            node: { containerPath: [], index: 1, name: "背景", objectType: "artLayer" },
+        },
+        evidence: [],
+    });
+    assert.deepEqual(backgroundLayer, { isBackgroundLayer: true, name: "背景" });
+});
+
+test("C06 does not treat an ordinary layer named Background as a background object", async () => {
+    const ordinaryLayer = { isBackgroundLayer: false, name: "Background" };
+    const psDocument: Record<string, unknown> = { artLayers: [ordinaryLayer] };
+    Object.defineProperty(psDocument, "backgroundLayer", {
+        get: () => { throw new Error("NO_BACKGROUND_LAYER"); },
+    });
+
+    const execution = await runCollector("background_exist", {
+        app: { documents: [psDocument], activeDocument: psDocument },
+    });
+    assert.deepEqual(JSON.parse(execution.result), {
+        actual: { exists: false, name: null, node: null },
+        evidence: [],
+    });
+});
+
+test("C06 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
+    await assert.rejects(async () => runCollector("background_exist", {
+        app: { documents: [] },
+    }), /NO_ACTIVE_DOCUMENT/);
+});
+
 test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", async () => {
     const childGroup = { name: "nested", artLayers: [{ name: "child" }], layerSets: [] };
     const psDocument = { artLayers: [{ name: "top" }], layerSets: [childGroup] };

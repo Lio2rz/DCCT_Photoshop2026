@@ -6,14 +6,20 @@
 
 (function () {
     var psDocument = qaActiveDocument();
+    var backgroundLayer = null;
     var actual;
     try {
+        backgroundLayer = psDocument.backgroundLayer;
+    } catch (ignore) {
+        backgroundLayer = null;
+    }
+    if (backgroundLayer !== null) {
         actual = {
             exists: true,
-            name: String(psDocument.backgroundLayer.name),
-            node: qaNode([], "artLayer", Number(psDocument.artLayers.length) - 1, psDocument.backgroundLayer.name)
+            name: String(backgroundLayer.name),
+            node: qaNode([], "artLayer", Number(psDocument.artLayers.length) - 1, backgroundLayer.name)
         };
-    } catch (error) {
+    } else {
         actual = { exists: false, name: null, node: null };
     }
     return qaResult(actual, []);

@@ -18,15 +18,15 @@
 ## Photoshop API 契约
 
 - `psDocument.backgroundLayer` 对应 COM `Document.BackgroundLayer`，是只读 `ArtLayer` 引用。
-- `backgroundLayer.name` 对应 COM `ArtLayer.Name`，是读写字符串；Collector 只读并与对象引用一起形成节点。
+- `backgroundLayer.name` 对应 COM `ArtLayer.Name`，是读写字符串；Collector 仅将名称作为证据和节点字段，
+  不用本地化显示名判断背景身份。
 - `psDocument.artLayers` 对应 COM `Document.ArtLayers`；节点索引明确使用 `artLayers.length - 1`，符合背景层
   位于 ArtLayers 集合末项的当前契约。它不用名称反查对象，因此重复名称不会改变节点身份。
-- 没有背景层时，读取 `backgroundLayer` 会抛出 Photoshop DOM 异常。当前 `try/catch` 同时覆盖名称和
-  `artLayers.length` 读取，因此这些访问中的任何异常都会规范化为 `exists: false`；Collector 不创建或转换
-  背景层。
+- 没有背景层时，读取 `backgroundLayer` 会抛出 Photoshop DOM 异常。`try/catch` 仅覆盖这一预期访问；
+  名称或节点构造发生的非预期异常不会被误报为“背景层不存在”。Collector 不创建或转换背景层。
 
 API 基线：*Photoshop JavaScript Object Reference 2020* 的 ArtLayer（pp.55–56）与 Document（p.90）。
-`isBackgroundLayer` 并未用于判定，因为需求对应的 COM 调用是 `Document.BackgroundLayer`。
+`isBackgroundLayer` 无需重复用于判定，因为成功取得 `Document.BackgroundLayer` 已经提供结构身份。
 
 ## 执行负载
 
@@ -53,8 +53,11 @@ Collector 尝试读取 `Document.BackgroundLayer`。存在时返回名称和稳�
 ## Checker 判定
 
 - `exists !== true`：`fail/error`，背景层不存在。
-- 名称按 `en-US` 小写后等于 `background`：`pass/right`。
-- 层存在但名称不正确：`fail/warn`，最终结果附带节点。
+- `exists === true`：`pass/right`；名称仅进入结果说明，不参与判定。
+
+因此 `Background`、`背景` 等 Photoshop 本地化名称不会造成存在性误报；英文命名政策如有需要，
+应由独立且显式支持 locale 的命名规则负责。Photoshop 26.11.0 实测中，重命名真实背景层会将其转换为
+`isBackgroundLayer === false` 的普通图层，C06 会按结构正确报告背景层不存在。
 
 Collector 只读，不会为了满足规则而创建或重命名背景层。
 

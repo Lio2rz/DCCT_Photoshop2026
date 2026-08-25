@@ -290,12 +290,9 @@ function evaluateBackground(input: RuleEvaluationInput): RuleResult {
         return result(input, "fail", "error", "The background layer does not exist.");
     }
     const name = stringValue(actual.name);
-    if (name.toLocaleLowerCase("en-US") === "background") {
-        return result(input, "pass", "right", `The background layer name "${name}" is correct.`);
-    }
-    return result(input, "fail", "warn", `The background layer name is "${name}".`, {
-        node: nodeList([actual]),
-    });
+    return result(input, "pass", "right", name.length > 0
+        ? `The background layer exists; name: "${name}".`
+        : "The background layer exists.");
 }
 
 function evaluateTotalLayers(input: RuleEvaluationInput): RuleResult {

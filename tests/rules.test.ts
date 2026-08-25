@@ -168,11 +168,18 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         name: "Background",
         node,
     })).status, "pass");
-    assert.equal((await evaluate("photoshop.qa.backgroundExist", {
+    const localizedBackground = await evaluate("photoshop.qa.backgroundExist", {
         exists: true,
-        name: "Base",
+        name: "背景",
         node,
-    })).node?.length, 1);
+    });
+    assert.equal(localizedBackground.status, "pass");
+    assert.equal(localizedBackground.node, undefined);
+    assert.equal((await evaluate("photoshop.qa.backgroundExist", {
+        exists: false,
+        name: null,
+        node: null,
+    })).status, "fail");
     assert.equal(
         (await evaluate("photoshop.qa.totalLayers", { topLevelCount: 7 })).res_des,
         "Top-level layers and groups: 7.",
