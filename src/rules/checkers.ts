@@ -611,8 +611,8 @@ function evaluateTransparencyPixels(input: RuleEvaluationInput): RuleResult {
         .map(arrayValue)
         .some((histogram) => hasNonZero(histogram.map(numberValue), 1));
     return result(input, transparent ? "fail" : "pass", transparent ? "warn" : "right", transparent
-        ? "The PNG contains transparent pixels."
-        : "The PNG is opaque.");
+        ? "The document contains transparent pixels."
+        : "The document is opaque.");
 }
 
 function evaluateNamingWithSpace(input: RuleEvaluationInput): RuleResult {

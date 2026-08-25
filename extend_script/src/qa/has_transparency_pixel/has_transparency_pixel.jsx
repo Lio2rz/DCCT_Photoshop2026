@@ -34,7 +34,7 @@ function transparencySolidColor(red, green, blue) {
         differenceLayer.blendMode = BlendMode.DIFFERENCE;
         fillLayer = baseLayer.duplicate();
         fillLayer.blendMode = BlendMode.NORMAL;
-        fillLayer.move(differenceLayer, ElementPlacement.PLACEAFTER);
+        fillLayer.move(baseLayer, ElementPlacement.PLACEAFTER);
         for (index = 0; index < colors.length; index += 1) {
             duplicate.selection.selectAll();
             duplicate.activeLayer = fillLayer;

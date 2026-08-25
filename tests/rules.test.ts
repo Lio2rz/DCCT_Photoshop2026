@@ -576,14 +576,19 @@ test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spa
         histogram: histogram({ 1: 1 }),
     })).status, "fail");
 
-    assert.equal((await evaluate("photoshop.qa.hasTransparencyPixel", {
+    const opaqueDocument = await evaluate("photoshop.qa.hasTransparencyPixel", {
         readState: "ok",
         histograms: [histogram(), histogram(), histogram(), histogram(), histogram()],
-    })).status, "pass");
-    assert.equal((await evaluate("photoshop.qa.hasTransparencyPixel", {
+    });
+    assert.equal(opaqueDocument.status, "pass");
+    assert.equal(opaqueDocument.res_des, "The document is opaque.");
+    const transparentDocument = await evaluate("photoshop.qa.hasTransparencyPixel", {
         readState: "ok",
         histograms: [histogram(), histogram({ 200: 1 })],
-    })).res_des, "The PNG contains transparent pixels.");
+    });
+    assert.equal(transparentDocument.status, "fail");
+    assert.equal(transparentDocument.icon, "warn");
+    assert.equal(transparentDocument.res_des, "The document contains transparent pixels.");
 
     assert.equal((await evaluate(
         "photoshop.qa.namingWithSpace",

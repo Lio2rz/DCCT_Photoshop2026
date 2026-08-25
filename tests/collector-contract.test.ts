@@ -599,9 +599,17 @@ test("C17 failure closes its disposable duplicate and restores the original acti
 
 test("C18 failure closes its merged duplicate and restores the original active document", async () => {
     let duplicateClosed = false;
+    let movePlacement: unknown;
+    let moveTarget: unknown;
     const layer = {
         blendMode: "normal",
-        duplicate: () => ({ blendMode: "normal", move: () => undefined }),
+        duplicate: () => ({
+            blendMode: "normal",
+            move: (target: unknown, placement: unknown) => {
+                moveTarget = target;
+                movePlacement = placement;
+            },
+        }),
     };
     const duplicate = {
         activeLayer: layer,
@@ -627,4 +635,6 @@ test("C18 failure closes its merged duplicate and restores the original active d
     }), /injected fill failure/);
     assert.equal(duplicateClosed, true);
     assert.equal(app.activeDocument, original);
+    assert.equal(moveTarget, layer);
+    assert.equal(movePlacement, "after");
 });
