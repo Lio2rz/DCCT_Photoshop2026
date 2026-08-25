@@ -138,7 +138,7 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
             options: "Grayscale|RGB|CMYK|Lab|Bitmap|IndexedColor|MultiChannel|Duotone",
             required: true,
         },
-        colorModeCheck_channel_option: { type: "select", options: "8 bit|16 bit|32 bit", required: true },
+        colorModeCheck_channel_option: { type: "select", options: "8 bit|16 bit|32 bit|1 bit", required: true },
     } as const;
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 2,
@@ -154,6 +154,20 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         colorModeCheck_mode_option: 1,
         colorModeCheck_channel_option: 0,
     })).res_des, "The color mode is incorrect, but the bit depth is correct.");
+    assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
+        mode: 5,
+        bitsPerChannel: 1,
+    }, colorParameters, {
+        colorModeCheck_mode_option: 4,
+        colorModeCheck_channel_option: 3,
+    })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
+        mode: 5,
+        bitsPerChannel: 1,
+    }, colorParameters, {
+        colorModeCheck_mode_option: 4,
+        colorModeCheck_channel_option: 0,
+    })).res_des, "The color mode is correct, but the bit depth is incorrect.");
     assert.equal((await evaluate("photoshop.qa.colorModeCheck", {
         mode: 2,
         bitsPerChannel: 8,

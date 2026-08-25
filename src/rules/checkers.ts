@@ -259,7 +259,7 @@ function evaluateResolution(input: RuleEvaluationInput, parameters: Record<strin
 function evaluateColorMode(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
     const actual = record(input.collector.actual);
     const modeOptions = [1, 2, 3, 4, 5, 6, 7, 8];
-    const bitOptions = [8, 16, 32];
+    const bitOptions = [8, 16, 32, 1];
     const expectedMode = modeOptions[numberValue(parameters.colorModeCheck_mode_option)];
     const expectedBits = bitOptions[numberValue(parameters.colorModeCheck_channel_option)];
     const modeMatches = numberValue(actual.mode) === expectedMode;

@@ -47,23 +47,33 @@ Lab=4、Bitmap=5、IndexedColor=6、MultiChannel=7、Duotone=8；BitsPerChannel 
 两个 select 参数都必须显式提供：
 
 - `colorModeCheck_mode_option`：Grayscale、RGB、CMYK、Lab、Bitmap、IndexedColor、MultiChannel、Duotone。
-- `colorModeCheck_channel_option`：8 bit、16 bit、32 bit。
+- `colorModeCheck_channel_option`：8 bit、16 bit、32 bit、1 bit。为保持已有请求兼容，原索引 0/1/2
+  仍对应 8/16/32 bit，新增 1 bit 使用索引 3。
 
 模式和位深均匹配时为 pass；仅模式匹配、仅位深匹配、两者均不匹配时都为 fail，但输出各自对应的明确文案。
-当前参数模型没有 1-bit 选项，因此不能用该 Rule 表达 Bitmap 1-bit 为期望位深。
+Bitmap 1-bit 现在可以由 mode 索引 4 与 channel 索引 3 明确表达；Collector 已将
+`DocumentMode.BITMAP` / `BitsPerChannelType.ONE` 规范化为 5/1。
 
 ```json
 {
     "schemaVersion": 1,
     "parameters": {
         "photoshop.qa.color_mode_check": {
-            "colorModeCheck_mode_option": 1,
-            "colorModeCheck_channel_option": 0
+            "colorModeCheck_mode_option": 4,
+            "colorModeCheck_channel_option": 3
         }
     }
 }
 ```
 
 Collector 只读；没有活动文档时形成统一执行错误。
+
+## 验证证据
+
+- 离线合约测试覆盖 Bitmap/1-bit 规范化、重复执行稳定性和无活动文档错误。
+- 在 Photoshop 26.11.0（`zh_CN`）中创建 16×16、72 ppi 的未保存灰度文档，并通过
+  `BitmapConversionOptions` / `ChangeMode.BITMAP` 转为 Bitmap。构建后的 Collector 返回
+  `{"bitsPerChannel":1,"mode":5}`，Rule Host 使用 mode 索引 4、channel 索引 3 判定为 pass。
+- 测试前 Photoshop 无打开文档；清理后临时文档已关闭，文档数从 0 恢复为 0，未产生保存文件。
 
 <!-- END: auto-generated -->

@@ -108,6 +108,44 @@ test("C03 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
     }), /NO_ACTIVE_DOCUMENT/);
 });
 
+test("C04 normalizes Bitmap mode and one-bit channels without mutating the document", async () => {
+    const psDocument = { bitsPerChannel: "one", mode: "bitmap" };
+    const globals = {
+        app: { documents: [psDocument], activeDocument: psDocument },
+        BitsPerChannelType: {
+            ONE: "one",
+            EIGHT: "eight",
+            SIXTEEN: "sixteen",
+            THIRTYTWO: "thirtytwo",
+        },
+        DocumentMode: {
+            GRAYSCALE: "grayscale",
+            RGB: "rgb",
+            CMYK: "cmyk",
+            LAB: "lab",
+            BITMAP: "bitmap",
+            INDEXEDCOLOR: "indexed",
+            MULTICHANNEL: "multichannel",
+            DUOTONE: "duotone",
+        },
+    };
+    const first = await runCollector("color_mode_check", globals);
+    const second = await runCollector("color_mode_check", globals);
+
+    assert.equal(first.result, second.result);
+    assert.deepEqual(JSON.parse(first.result), {
+        actual: { bitsPerChannel: 1, mode: 5 },
+        evidence: [],
+    });
+    assert.deepEqual(psDocument, { bitsPerChannel: "one", mode: "bitmap" });
+});
+
+test("C04 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
+    await assert.rejects(async () => runCollector("color_mode_check", {
+        app: { documents: [] },
+    }), /NO_ACTIVE_DOCUMENT/);
+});
+
 test("C05 classifies component, alpha, spot, and unknown channels without assuming RGB", async () => {
     const runtimeEnums = {
         BitsPerChannelType: { ONE: "one", EIGHT: "eight", SIXTEEN: "sixteen", THIRTYTWO: "thirtytwo" },

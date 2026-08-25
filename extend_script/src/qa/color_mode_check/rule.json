@@ -20,7 +20,7 @@
     },
     "colorModeCheck_channel_option": {
       "type": "select",
-      "options": "8 bit|16 bit|32 bit",
+      "options": "8 bit|16 bit|32 bit|1 bit",
       "required": true
     }
   }
