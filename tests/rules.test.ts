@@ -570,8 +570,15 @@ test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spa
     });
     assert.equal(notTga.status, "skip");
     assert.equal(notTga.skipReason, "notApplicable");
-    assert.equal((await evaluate("photoshop.qa.isTgaRLE", {
+    const pipeExtension = await evaluate("photoshop.qa.isTgaRLE", {
         extension: "|GA",
+        readState: "notApplicable",
+        typeCode: null,
+    });
+    assert.equal(pipeExtension.status, "skip");
+    assert.equal(pipeExtension.skipReason, "notApplicable");
+    assert.equal((await evaluate("photoshop.qa.isTgaRLE", {
+        extension: "TgA",
         readState: "ok",
         typeCode: 10,
     })).status, "pass");

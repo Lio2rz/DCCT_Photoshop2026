@@ -570,7 +570,7 @@ function evaluateColorThreshold(input: RuleEvaluationInput, parameters: Record<s
 function evaluateTgaRle(input: RuleEvaluationInput): RuleResult {
     const actual = record(input.collector.actual);
     const extension = stringValue(actual.extension);
-    if (!/^[T|t][G|g][A|a]$/.test(extension)) {
+    if (!/^tga$/i.test(extension)) {
         return result(input, "skip", "info", "The active file is not TGA; this rule does not apply.", {
             skipReason: "notApplicable",
         });

@@ -22,9 +22,8 @@
 - `Document.fullName` 对应 COM `Document.FullName`，只读 `File`；未保存文档访问失败。
 - `Document.path` / `name` 对应 COM `Document.Path` / `Name`。Collector 使用 Photoshop 返回的目录与文件名
   构造 ExtendScript `File`，但不把绝对路径写入 JSON。
-- 扩展名来自 `Document.name` 的最后一个句点。Collector 与 Rule Checker 都逐字使用需求正则
-  `^[T|t][G|g][A|a]$`；Collector 只在该正则匹配后读取文件。由于 `|` 位于字符类中，它也被当作可选字符，
-  这是为保持原规则语义而保留的行为，不应擅自改写成 `/^tga$/i`。
+- 扩展名来自 `Document.name` 的最后一个句点。Collector 与 Rule Checker 统一使用 `/^tga$/i`；仅大小写形式
+  的 `tga` 被接受，`|GA`、`T|A`、`TG|` 等包含字面量 `|` 的扩展名不会触发文件读取。
 
 ### ExtendScript File Runtime
 
@@ -67,6 +66,16 @@ Collector 要求活动文档已经保存，使用 `Document.Path` 与 `Document.
 - 其它类型码：`fail/error`。
 
 Collector 只读文件头，不保存或重新编码 TGA。相同文件重复执行结果稳定。
+
+离线合约测试覆盖混合大小写 `TgA`、RLE type 10、重复执行、文件关闭，以及三个字面量 `|` 位置均不打开文件。
+
+## 验证证据
+
+- Photoshop 26.11.0（`zh_CN`）使用 `TargaSaveOptions.rleCompression=true` 生成的真实 TGA 返回
+  `extension="tga"`、`readState="ok"`、`typeCode=10`，Rule Host 判定 pass。
+- 同一宿主使用 `rleCompression=false` 生成的真实 TGA 返回 type 2，Rule Host 判定 fail。
+- 两轮测试均关闭审计文档、删除审计文件，并使 Photoshop 文档数从 0 恢复为 0。
+- Windows 文件名不能包含 `|`，因此三个伪扩展名分支属于离线合约验证，不标记为当前宿主实测。
 
 ```powershell
 pnpm cli -- build extend_script --path qa/is_tga_rle

@@ -12,7 +12,7 @@
     var typeCode = null;
     psDocument.fullName;
     parts = qaFileParts(String(psDocument.name));
-    if (/^[T|t][G|g][A|a]$/.test(parts.extension)) {
+    if (/^tga$/i.test(parts.extension)) {
         file = new File(psDocument.path + "/" + psDocument.name);
         file.encoding = "BINARY";
         if (!file.open("r")) {

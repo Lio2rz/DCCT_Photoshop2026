@@ -525,6 +525,65 @@ test("C15 reads the HSB saturation histogram from the isolated duplicate when th
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 
+test("C16 accepts only case-insensitive TGA extensions and closes the binary file", async () => {
+    const fileCalls: Array<{ path: string; encoding: string; mode: string; position: number; origin: number }> = [];
+    let closeCount = 0;
+    const psDocument = { fullName: "C:/audit/asset.TgA", name: "asset.TgA", path: "C:/audit" };
+    function MockFile(path: string) {
+        return {
+            encoding: "",
+            close() { closeCount += 1; },
+            open(mode: string) {
+                fileCalls.push({ path, encoding: this.encoding, mode, position: -1, origin: -1 });
+                return true;
+            },
+            read(characters: number) { return characters === 1 ? String.fromCharCode(10) : ""; },
+            seek(position: number, origin: number) {
+                fileCalls[fileCalls.length - 1].position = position;
+                fileCalls[fileCalls.length - 1].origin = origin;
+                return true;
+            },
+        };
+    }
+    const first = await runCollector("is_tga_rle", {
+        app: { documents: [psDocument], activeDocument: psDocument },
+        File: MockFile,
+    });
+    const second = await runCollector("is_tga_rle", {
+        app: { documents: [psDocument], activeDocument: psDocument },
+        File: MockFile,
+    });
+
+    assert.equal(first.result, second.result);
+    assert.deepEqual(JSON.parse(first.result), {
+        actual: { extension: "TgA", readState: "ok", typeCode: 10 },
+        evidence: [],
+    });
+    assert.deepEqual(fileCalls, [
+        { path: "C:/audit/asset.TgA", encoding: "BINARY", mode: "r", position: 2, origin: 0 },
+        { path: "C:/audit/asset.TgA", encoding: "BINARY", mode: "r", position: 2, origin: 0 },
+    ]);
+    assert.equal(closeCount, 2);
+});
+
+test("C16 rejects literal pipe characters without opening a file", async () => {
+    for (const extension of ["|GA", "T|A", "TG|"]) {
+        const psDocument = {
+            fullName: `C:/audit/asset.${extension}`,
+            name: `asset.${extension}`,
+            path: "C:/audit",
+        };
+        const execution = await runCollector("is_tga_rle", {
+            app: { documents: [psDocument], activeDocument: psDocument },
+            File: function UnexpectedFileOpen() { throw new Error("non-TGA file must not be opened"); },
+        });
+        assert.deepEqual(JSON.parse(execution.result), {
+            actual: { extension, readState: "notApplicable", typeCode: null },
+            evidence: [],
+        });
+    }
+});
+
 test("C17 reads its histogram from a disposable duplicate without mutating the source document", async () => {
     let duplicateClosed = false;
     let duplicateDeselected = false;
