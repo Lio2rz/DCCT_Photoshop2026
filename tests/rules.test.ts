@@ -159,9 +159,32 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         bitsPerChannel: 8,
     }, colorParameters)).error?.code, "RULE_PARAMETER_REQUIRED");
 
-    const alpha = await evaluate("photoshop.qa.alphaBitCount", { bitsPerChannel: 8, channelCount: 4 });
+    const alpha = await evaluate("photoshop.qa.alphaBitCount", {
+        alphaChannelCount: 1,
+        bitsPerChannel: 8,
+        channelCount: 4,
+        componentChannelCount: 3,
+        spotChannelCount: 0,
+        unknownChannelCount: 0,
+    });
     assert.equal(alpha.res_des, "Alpha channels: 1; 32 bits/pixel.");
     assert.equal(alpha.icon, "info");
+    assert.equal((await evaluate("photoshop.qa.alphaBitCount", {
+        alphaChannelCount: 0,
+        bitsPerChannel: 8,
+        channelCount: 4,
+        componentChannelCount: 4,
+        spotChannelCount: 0,
+        unknownChannelCount: 0,
+    })).res_des, "No alpha channels; 32 bits/pixel.");
+    assert.equal((await evaluate("photoshop.qa.alphaBitCount", {
+        alphaChannelCount: 0,
+        bitsPerChannel: 8,
+        channelCount: 5,
+        componentChannelCount: 4,
+        spotChannelCount: 1,
+        unknownChannelCount: 0,
+    })).res_des, "No alpha channels; spot channels: 1; 40 bits/pixel.");
 
     assert.equal((await evaluate("photoshop.qa.backgroundExist", {
         exists: true,

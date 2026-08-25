@@ -108,6 +108,85 @@ test("C03 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
     }), /NO_ACTIVE_DOCUMENT/);
 });
 
+test("C05 classifies component, alpha, spot, and unknown channels without assuming RGB", async () => {
+    const runtimeEnums = {
+        BitsPerChannelType: { ONE: "one", EIGHT: "eight", SIXTEEN: "sixteen", THIRTYTWO: "thirtytwo" },
+        ChannelType: {
+            COMPONENT: "component",
+            MASKEDAREA: "masked",
+            SELECTEDAREA: "selected",
+            SPOTCOLOR: "spot",
+        },
+        DocumentMode: {
+            BITMAP: "bitmap",
+            CMYK: "cmyk",
+            DUOTONE: "duotone",
+            GRAYSCALE: "grayscale",
+            INDEXEDCOLOR: "indexed",
+            LAB: "lab",
+            MULTICHANNEL: "multichannel",
+            RGB: "rgb",
+        },
+    };
+    const channels = [
+        { kind: "component" },
+        { kind: "component" },
+        { kind: "component" },
+        { kind: "component" },
+        { kind: "masked" },
+        { kind: "selected" },
+        { kind: "spot" },
+        { kind: "unexpected" },
+    ];
+    const psDocument = { bitsPerChannel: "eight", channels, mode: "cmyk" };
+    const globals = {
+        ...runtimeEnums,
+        app: { documents: [psDocument], activeDocument: psDocument },
+    };
+    const first = await runCollector("alpha_bit_count", globals);
+    const second = await runCollector("alpha_bit_count", globals);
+
+    assert.equal(first.result, second.result);
+    assert.deepEqual(JSON.parse(first.result), {
+        actual: {
+            alphaChannelCount: 2,
+            bitsPerChannel: 8,
+            channelCount: 8,
+            channelKinds: [
+                "component",
+                "component",
+                "component",
+                "component",
+                "maskedArea",
+                "selectedArea",
+                "spotColor",
+                "unknown",
+            ],
+            componentChannelCount: 4,
+            mode: 3,
+            spotChannelCount: 1,
+            unknownChannelCount: 1,
+        },
+        evidence: [],
+    });
+    assert.deepEqual(channels.map((channel) => channel.kind), [
+        "component",
+        "component",
+        "component",
+        "component",
+        "masked",
+        "selected",
+        "spot",
+        "unexpected",
+    ]);
+});
+
+test("C05 propagates NO_ACTIVE_DOCUMENT when no document is open", async () => {
+    await assert.rejects(async () => runCollector("alpha_bit_count", {
+        app: { documents: [] },
+    }), /NO_ACTIVE_DOCUMENT/);
+});
+
 test("C06 identifies the Photoshop background object independently of its localized name", async () => {
     const backgroundLayer = { isBackgroundLayer: true, name: "背景" };
     const psDocument = { artLayers: [{ name: "Artwork" }, backgroundLayer], backgroundLayer };

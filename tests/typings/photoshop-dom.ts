@@ -19,6 +19,10 @@ photoshopLayer.opacity = 75;
 photoshopLayer.blendMode = BlendMode.MULTIPLY;
 photoshopLayer.translate(UnitValue(10, "px"), 20);
 
+const photoshopChannel = photoshopDocument.channels[0];
+const photoshopChannelKind: ChannelType = photoshopChannel.kind;
+photoshopChannel.kind = photoshopChannelKind;
+
 const photoshopGroup = photoshopDocument.layerSets.add();
 photoshopGroup.name = "Group";
 photoshopLayer.move(photoshopGroup, ElementPlacement.INSIDE);

@@ -20,22 +20,31 @@
 - `psDocument.bitsPerChannel` 对应 COM `Document.BitsPerChannel`；Collector 将枚举转换为 1/8/16/32。
 - `psDocument.channels` 对应 COM `Document.Channels`，是只读 `Channels` 集合。
 - `psDocument.channels.length` 对应 COM `Channels.Count`，统计集合中的全部颜色、Alpha 和 Spot 通道；
-  Collector 不按 `Channel.kind` 过滤，也不改变活动通道。
-- ExtendScript 集合以 0-based 索引访问，但本项只读取 `length`，不会访问或重排任何 `Channel` 对象。
+  bits/pixel 仍以全部通道数计算。
+- Collector 读取每个 `Channel.kind`：`COMPONENT` 是文档颜色模式的组件通道，`MASKEDAREA` 和
+  `SELECTEDAREA` 是 Alpha 通道，`SPOTCOLOR` 是专色通道；未知枚举单独计数。
+- Collector 同时返回数值 `Document.mode`，避免 RGB、CMYK、Lab、灰度和多通道文档产生相同且不可恢复的
+  `actual`。它只读通道集合，不改变活动通道、通道顺序或文档模式。
 
-`alphaCount` 与 `bitsPerPixel` 是宿主依据这些原始值推导的结果，不是 Photoshop DOM 属性。API 基线：
+分类计数与 `bitsPerPixel` 是 Collector/Host 依据这些原始值推导的结果，不是 Photoshop DOM 属性。API 基线：
 *Photoshop JavaScript Object Reference 2020* 的 Channel/Channels（pp.74–76）、Document（p.90）和
-`BitsPerChannelType`（p.200）。
+`BitsPerChannelType`/`ChannelType`（pp.200–201）。
 
 ## 执行负载
 
-Collector 读取 `Document.BitsPerChannel` 和 `Document.Channels.Count`，并把位深枚举转成数值：
+Collector 读取文档模式、位深以及每个通道的类型，保留原有字段并增加可恢复的分类信息：
 
 ```json
 {
     "actual": {
+        "alphaChannelCount": 0,
         "bitsPerChannel": 8,
-        "channelCount": 4
+        "channelCount": 4,
+        "channelKinds": ["component", "component", "component", "component"],
+        "componentChannelCount": 4,
+        "mode": 3,
+        "spotChannelCount": 0,
+        "unknownChannelCount": 0
     },
     "evidence": []
 }
@@ -47,11 +56,12 @@ Collector 读取 `Document.BitsPerChannel` 和 `Document.Channels.Count`，并�
 
 ```text
 bitsPerPixel = bitsPerChannel * channelCount
-alphaCount = channelCount >= 4 ? channelCount - 3 : 0
+alphaCount = count(kind == maskedArea or kind == selectedArea)
 ```
 
-通道数少于 4 时文案显示没有 Alpha 通道；否则显示 Alpha 数量和 bits/pixel。此算法忠实保留原检查的 RGB
-三基础通道假设，不根据 DocumentMode 重新解释基础通道数。
+Rule Host 始终返回 `pass/info`，根据结构化分类报告 Alpha 数量；Spot 和未知通道存在时单独列出。CMYK 的
+四个 `component` 通道因此不会再被误报为一个 Alpha 通道。bits/pixel 继续保持参考实现的定义，即每通道
+位深乘以集合中的全部通道数。
 
 Collector 只读且需要活动文档。
 

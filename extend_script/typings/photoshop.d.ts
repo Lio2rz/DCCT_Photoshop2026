@@ -76,6 +76,14 @@ declare const BitsPerChannelType: {
     readonly THIRTYTWO: BitsPerChannelType;
 };
 
+type ChannelType = PhotoshopEnumerator<"ChannelType">;
+declare const ChannelType: {
+    readonly COMPONENT: ChannelType;
+    readonly MASKEDAREA: ChannelType;
+    readonly SELECTEDAREA: ChannelType;
+    readonly SPOTCOLOR: ChannelType;
+};
+
 type SaveOptions = PhotoshopEnumerator<"SaveOptions">;
 declare const SaveOptions: {
     readonly DONOTSAVECHANGES: SaveOptions;
@@ -415,11 +423,30 @@ type PhotoshopFileSaveOptions =
     | PNGSaveOptions
     | TiffSaveOptions;
 
+interface Channel {
+    kind: ChannelType;
+    name: string;
+    readonly parent: Document;
+    readonly typename: string;
+}
+
+interface Channels {
+    readonly [index: number]: Channel;
+    readonly length: number;
+    readonly parent: Document;
+    readonly typename: string;
+
+    add(): Channel;
+    getByName(name: string): Channel;
+    removeAll(): void;
+}
+
 interface Document {
     activeLayer: ArtLayer | LayerSet;
     readonly artLayers: ArtLayers;
     readonly backgroundLayer: ArtLayer;
     bitsPerChannel: BitsPerChannelType;
+    readonly channels: Channels;
     colorProfileName: string;
     readonly fullName: File;
     readonly height: UnitValue;

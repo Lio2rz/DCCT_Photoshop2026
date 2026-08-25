@@ -277,10 +277,18 @@ function evaluateAlphaBits(input: RuleEvaluationInput): RuleResult {
     const actual = record(input.collector.actual);
     const bits = numberValue(actual.bitsPerChannel);
     const channels = numberValue(actual.channelCount);
+    const alphaChannels = numberValue(actual.alphaChannelCount);
+    const spotChannels = numberValue(actual.spotChannelCount);
+    const unknownChannels = numberValue(actual.unknownChannelCount);
     const bitsPerPixel = bits * channels;
-    const message = channels >= 4
-        ? `Alpha channels: ${channels - 3}; ${bitsPerPixel} bits/pixel.`
-        : `No alpha channels; ${bitsPerPixel} bits/pixel.`;
+    let message = alphaChannels > 0 ? `Alpha channels: ${alphaChannels};` : "No alpha channels;";
+    if (spotChannels > 0) {
+        message += ` spot channels: ${spotChannels};`;
+    }
+    if (unknownChannels > 0) {
+        message += ` unclassified channels: ${unknownChannels};`;
+    }
+    message += ` ${bitsPerPixel} bits/pixel.`;
     return result(input, "pass", "info", message);
 }
 
