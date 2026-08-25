@@ -470,24 +470,104 @@ test("C15 reads RGB histograms in an isolated duplicate without changing the sel
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 
-test("C15 rejects unsupported HSB channel values before duplicating the document", async () => {
-    let duplicateCalled = false;
+test("C15 reads saturation from a flattened isolated HSB duplicate", async () => {
+    let duplicateClosed = false;
+    let duplicateDeselected = 0;
+    let duplicateArguments: unknown[] = [];
+    const actions: Array<{ descriptor: MockActionDescriptor; event: string; mode: number }> = [];
+    const saturationHistogram = [7, 11];
+    const duplicateLayer = { name: "merged", visible: true };
+    let activeChannels: Array<{ index: number }> = [];
+    const componentChannels = [[1, 2], saturationHistogram, [5, 6]].map((histogram, index) => ({
+        index,
+        get histogram(): number[] {
+            if (activeChannels[0]?.index !== index) { throw new Error("component channel is not active"); }
+            return histogram;
+        },
+    }));
+    const duplicate = {
+        get activeChannels(): Array<{ index: number }> { return activeChannels; },
+        set activeChannels(value: Array<{ index: number }>) { activeChannels = value; },
+        activeLayer: duplicateLayer,
+        artLayers: [duplicateLayer],
+        close: () => { duplicateClosed = true; },
+        componentChannels,
+        layerSets: [],
+        selection: { deselect: () => { duplicateDeselected += 1; } },
+    };
     const psDocument = {
-        duplicate: () => { duplicateCalled = true; throw new Error("unsupported channels must not duplicate"); },
+        duplicate: (...args: unknown[]) => { duplicateArguments = args; return duplicate; },
         mode: 2,
     };
+    class MockActionDescriptor {
+        readonly enumerated: string[][] = [];
+
+        putEnumerated(key: string, type: string, value: string): void {
+            this.enumerated.push([key, type, value]);
+        }
+    }
     const execution = await runCollector("color_threshold_value", {
         __dcctoolArguments: { channel: 4 },
         app: { documents: [psDocument], activeDocument: psDocument },
+        ActionDescriptor: MockActionDescriptor,
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 3 },
         DocumentMode: {
             BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
             LAB: 4, MULTICHANNEL: 7, RGB: 2,
         },
+        executeAction: (event: string, descriptor: MockActionDescriptor, mode: number) => {
+            actions.push({ descriptor, event, mode });
+        },
+        SaveOptions: { DONOTSAVECHANGES: 0 },
+    });
+    const actual = JSON.parse(execution.result).actual as { histograms: number[][]; readState: string };
+    assert.equal(actual.readState, "ok");
+    assert.deepEqual(actual.histograms, [saturationHistogram]);
+    assert.equal(duplicateArguments.length, 2);
+    assert.equal(duplicateArguments[0], undefined);
+    assert.equal(duplicateArguments[1], true);
+    assert.equal(duplicateDeselected, 1);
+    assert.equal(duplicateClosed, true);
+    assert.deepEqual(actions.map((action) => ({
+        enumerated: action.descriptor.enumerated,
+        event: action.event,
+        mode: action.mode,
+    })), [{
+        enumerated: [["Inpt", "ClrS", "RGBC"], ["Otpt", "ClrS", "HSBl"]],
+        event: "HsbP",
+        mode: 3,
+    }]);
+    assert.equal(activeChannels[0]?.index, 1);
+    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
+});
+
+test("C15 closes the HSB duplicate and restores the source document when conversion fails", async () => {
+    let duplicateClosed = false;
+    const duplicate = {
+        artLayers: [{ name: "merged", visible: true }],
+        close: () => { duplicateClosed = true; },
+        layerSets: [],
+        selection: { deselect() {} },
+    };
+    const psDocument = { duplicate: () => duplicate, mode: 2 };
+    class MockActionDescriptor { putEnumerated(): void {} }
+    const execution = await runCollector("color_threshold_value", {
+        __dcctoolArguments: { channel: 5 },
+        app: { documents: [psDocument], activeDocument: psDocument },
+        ActionDescriptor: MockActionDescriptor,
+        charIDToTypeID: (value: string) => value,
+        DialogModes: { NO: 3 },
+        DocumentMode: {
+            BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
+            LAB: 4, MULTICHANNEL: 7, RGB: 2,
+        },
+        executeAction: () => { throw new Error("HSBHSL unavailable"); },
         SaveOptions: { DONOTSAVECHANGES: 0 },
     });
     const actual = JSON.parse(execution.result).actual;
-    assert.deepEqual(actual, { channel: 4, histograms: [], mode: 2, readState: "parameterMissing" });
-    assert.equal(duplicateCalled, false);
+    assert.deepEqual(actual, { channel: 5, histograms: [], mode: 2, readState: "hsbUnavailable" });
+    assert.equal(duplicateClosed, true);
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 

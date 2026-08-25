@@ -62,13 +62,34 @@ function colorThresholdReadRgb(psDocument, channel) {
     });
 }
 
+function colorThresholdConvertRgbToHsb() {
+    var descriptor = new ActionDescriptor();
+    var colorSpace = charIDToTypeID("ClrS");
+    descriptor.putEnumerated(charIDToTypeID("Inpt"), colorSpace, charIDToTypeID("RGBC"));
+    descriptor.putEnumerated(charIDToTypeID("Otpt"), colorSpace, charIDToTypeID("HSBl"));
+    executeAction(charIDToTypeID("HsbP"), descriptor, DialogModes.NO);
+}
+
+function colorThresholdReadHsb(psDocument, channel) {
+    colorThresholdConvertRgbToHsb();
+    return colorThresholdFirstReadableHistogram(psDocument, function (currentDocument) {
+        // HSBHSL writes H, S, and B into the R, G, and B component channels respectively.
+        return [colorThresholdReadComponent(currentDocument, channel === 4 ? 1 : 2)];
+    });
+}
+
 function colorThresholdReadIsolated(psDocument, channel) {
     var duplicate = null;
     try {
         app.activeDocument = psDocument;
-        duplicate = psDocument.duplicate();
+        duplicate = channel <= 3
+            ? psDocument.duplicate()
+            : psDocument.duplicate(undefined, true);
+        app.activeDocument = duplicate;
         duplicate.selection.deselect();
-        return colorThresholdReadRgb(duplicate, channel);
+        return channel <= 3
+            ? colorThresholdReadRgb(duplicate, channel)
+            : colorThresholdReadHsb(duplicate, channel);
     } finally {
         try {
             if (duplicate !== null) {
@@ -88,14 +109,22 @@ function colorThresholdReadIsolated(psDocument, channel) {
     var readState = "ok";
     if (colorThresholdDocumentMode(psDocument.mode) !== 2) {
         readState = "notRgb";
-    } else if (channel < 0 || channel > 3 || isNaN(channel)) {
+    } else if (channel < 0 || channel > 5 || isNaN(channel)) {
         readState = "parameterMissing";
-    } else {
+    } else if (channel <= 3) {
         try {
             histograms = colorThresholdReadIsolated(psDocument, channel);
             if (histograms === null) { readState = "noReadableLayer"; }
         } catch (error) {
             readState = "noReadableLayer";
+            histograms = null;
+        }
+    } else {
+        try {
+            histograms = colorThresholdReadIsolated(psDocument, channel);
+            if (histograms === null) { readState = "noReadableLayer"; }
+        } catch (error) {
+            readState = "hsbUnavailable";
             histograms = null;
         }
     }

@@ -19,7 +19,9 @@
         { "label": "RGB", "value": 0 },
         { "label": "R", "value": 1 },
         { "label": "G", "value": 2 },
-        { "label": "B", "value": 3 }
+        { "label": "B", "value": 3 },
+        { "label": "Saturation", "value": 4 },
+        { "label": "Brightness", "value": 5 }
       ],
       "required": true
     },

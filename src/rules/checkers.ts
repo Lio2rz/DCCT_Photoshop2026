@@ -551,12 +551,20 @@ function evaluateColorThreshold(input: RuleEvaluationInput, parameters: Record<s
         });
     }
     if (actual.readState === "parameterMissing") {
-        return result(input, "error", "error", "The collector did not receive a supported RGB channel.", {
-            error: { code: "COLLECTOR_PARAMETER_INVALID", message: "Expected channel RGB, R, G, or B." },
+        return result(input, "error", "error", "The collector did not receive a supported color channel.", {
+            error: {
+                code: "COLLECTOR_PARAMETER_INVALID",
+                message: "Expected channel RGB, R, G, B, Saturation, or Brightness.",
+            },
         });
     }
     if (actual.readState === "noReadableLayer") {
         return histogramError(input);
+    }
+    if (actual.readState === "hsbUnavailable") {
+        return result(input, "error", "error", "Saturation or brightness conversion is unavailable.", {
+            error: { code: "HSB_UNAVAILABLE", message: "The HSBHSL conversion action is unavailable." },
+        });
     }
     const minimum = numberValue(parameters.minimum);
     const maximum = numberValue(parameters.maximum);
@@ -924,7 +932,7 @@ function validateColorThresholdActual(actual: unknown): string | undefined {
         channel: (value) => value === null || isInteger(value),
         histograms: (value) => isArrayOf(value, isHistogram),
         mode: isFiniteNumber,
-        readState: (value) => ["ok", "notRgb", "parameterMissing", "noReadableLayer"]
+        readState: (value) => ["ok", "notRgb", "parameterMissing", "noReadableLayer", "hsbUnavailable"]
             .includes(value as string),
     });
     return contract(actual, valid, "mode, channel, readState, and 256-bin histogram arrays");

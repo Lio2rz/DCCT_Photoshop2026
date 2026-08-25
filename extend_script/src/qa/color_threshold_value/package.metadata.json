@@ -15,7 +15,7 @@
     "en-US": "Color Threshold Value"
   },
   "description": {
-    "en-US": "Collect isolated RGB, red, green, or blue component histograms for threshold evaluation."
+    "en-US": "Collect isolated RGB, component, saturation, or brightness histograms for threshold evaluation."
   },
   "interactive": false
 }

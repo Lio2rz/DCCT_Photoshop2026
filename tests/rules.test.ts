@@ -631,6 +631,8 @@ test("C15 threshold evaluator includes bin zero and handles natural empty bounda
                 { label: "R", value: 1 },
                 { label: "G", value: 2 },
                 { label: "B", value: 3 },
+                { label: "Saturation", value: 4 },
+                { label: "Brightness", value: 5 },
             ],
             required: true,
         },
@@ -677,9 +679,33 @@ test("C15 threshold evaluator includes bin zero and handles natural empty bounda
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
         channel: 4,
         mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 240: 1 })],
+    }, parameters, { channel: 4 })).status, "fail");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 5,
+        mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 128: 1 })],
+    }, parameters, { channel: 5 })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 4,
+        mode: 2,
+        readState: "hsbUnavailable",
+        histograms: [],
+    }, parameters, { channel: 4 })).error?.code, "HSB_UNAVAILABLE");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 4,
+        mode: 2,
         readState: "parameterMissing",
         histograms: [],
-    }, parameters, { channel: 4 })).error?.code, "RULE_PARAMETER_TYPE");
+    }, parameters, { channel: 4 })).error?.code, "COLLECTOR_PARAMETER_INVALID");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 6,
+        mode: 2,
+        readState: "parameterMissing",
+        histograms: [],
+    }, parameters, { channel: 6 })).error?.code, "RULE_PARAMETER_TYPE");
 });
 
 test("C16-C19 evaluators cover TGA regex, grayscale, transparency, and ASCII spaces", async () => {
