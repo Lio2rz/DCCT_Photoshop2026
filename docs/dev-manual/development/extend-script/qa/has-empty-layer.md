@@ -23,7 +23,6 @@
 - 每个边界值经 ExtendScript `UnitValue.as("px")` 转成像素数；该转换不依赖当前 RulerUnits。
 - `ArtLayer.name` 对应 COM `ArtLayer.Name`，只用于结果文案；稳定身份来自 `node`。
 
-Checker 按需求直接判断绝对坐标 `right == 0 || bottom == 0`，不是判断 `right-left` 或 `bottom-top`。
 API 基线：*Photoshop JavaScript Object Reference 2020* pp.55–56；`UnitValue.as()`：
 *JavaScript Tools Guide CC* p.232。
 
@@ -50,8 +49,16 @@ Collector 使用 T1 访问所有 ArtLayer，不采集 LayerSet Bounds。每个 U
 
 ## Checker 判定
 
-Bounds 按 `[left, top, right, bottom]` 读取。`right == 0` 或 `bottom == 0` 时判为空图层；规则不会以
-`right-left` 或 `bottom-top` 重新定义空层。无空层为 `pass/right`，否则为 `fail/error` 并附带节点。
+Bounds 按 `[left, top, right, bottom]` 读取，并计算：
+
+```text
+width = right - left
+height = bottom - top
+empty = width <= 0 or height <= 0
+```
+
+因此 `[-10,0,0,10]` 是位于画布左侧但具有 10×10 面积的非空层；`[5,5,5,10]` 则是零宽空层。
+无空层为 `pass/right`，否则为 `fail/error` 并附带节点。
 
 Collector 只读，不删除空图层。
 

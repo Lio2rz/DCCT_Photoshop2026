@@ -495,7 +495,9 @@ function evaluateLayerNameCopies(input: RuleEvaluationInput): RuleResult {
 function evaluateEmptyLayers(input: RuleEvaluationInput): RuleResult {
     const invalid = arrayValue(record(input.collector.actual).layers).filter((item) => {
         const bounds = arrayValue(record(item).bounds);
-        return numberValue(bounds[2]) === 0 || numberValue(bounds[3]) === 0;
+        const width = numberValue(bounds[2]) - numberValue(bounds[0]);
+        const height = numberValue(bounds[3]) - numberValue(bounds[1]);
+        return width <= 0 || height <= 0;
     });
     return layerListResult(input, invalid, "No empty layers were found.", "Empty layers were found.");
 }

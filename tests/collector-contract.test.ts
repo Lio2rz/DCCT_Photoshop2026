@@ -243,6 +243,41 @@ test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", 
     assert.deepEqual(records[2]?.node.containerPath, [0]);
 });
 
+test("C11 preserves off-canvas and zero-area bounds as pixels without mutating layers", async () => {
+    const pixelUnits: string[] = [];
+    const unit = (value: number) => ({
+        as(unitName: string) {
+            pixelUnits.push(unitName);
+            return value;
+        },
+    });
+    const offCanvasLayer = {
+        bounds: [unit(-10), unit(0), unit(0), unit(10)],
+        name: "off-canvas",
+    };
+    const zeroWidthLayer = {
+        bounds: [unit(5), unit(5), unit(5), unit(10)],
+        name: "zero-width",
+    };
+    const childGroup = { name: "nested", artLayers: [zeroWidthLayer], layerSets: [] };
+    const psDocument = { artLayers: [offCanvasLayer], layerSets: [childGroup] };
+    const globals = { app: { documents: [psDocument], activeDocument: psDocument } };
+    const first = await runCollector("has_empty_layer", globals);
+    const second = await runCollector("has_empty_layer", globals);
+
+    assert.equal(first.result, second.result);
+    const layers = JSON.parse(first.result).actual.layers as Array<{
+        bounds: number[];
+        name: string;
+        node: { containerPath: number[] };
+    }>;
+    assert.deepEqual(layers.map((layer) => layer.bounds), [[-10, 0, 0, 10], [5, 5, 5, 10]]);
+    assert.deepEqual(layers[1]?.node.containerPath, [0]);
+    assert.deepEqual(pixelUnits, new Array(16).fill("px"));
+    assert.equal(offCanvasLayer.name, "off-canvas");
+    assert.equal(zeroWidthLayer.name, "zero-width");
+});
+
 test("C15 reads RGB histograms in an isolated duplicate without changing the selected original", async () => {
     let duplicateClosed = false;
     let duplicateDeselected = 0;

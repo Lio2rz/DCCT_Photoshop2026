@@ -233,8 +233,22 @@ test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", 
     assert.equal(duplicate.status, "fail");
     assert.equal(duplicate.edit_des, "Names: abc copyy");
 
-    assert.equal((await evaluate("photoshop.qa.hasEmptyLayer", {
+    const emptyLayers = await evaluate("photoshop.qa.hasEmptyLayer", {
         layers: [{ name: "empty", node, bounds: [0, 0, 0, 10] }],
+    });
+    assert.equal(emptyLayers.status, "fail");
+    assert.deepEqual(emptyLayers.node, [node]);
+    assert.equal((await evaluate("photoshop.qa.hasEmptyLayer", {
+        layers: [{ name: "off-canvas", node, bounds: [-10, 0, 0, 10] }],
+    })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.hasEmptyLayer", {
+        layers: [{ name: "zero-width", node, bounds: [5, 5, 5, 10] }],
+    })).status, "fail");
+    assert.equal((await evaluate("photoshop.qa.hasEmptyLayer", {
+        layers: [{ name: "zero-height", node, bounds: [5, 5, 10, 5] }],
+    })).status, "fail");
+    assert.equal((await evaluate("photoshop.qa.hasEmptyLayer", {
+        layers: [{ name: "inverted", node, bounds: [10, 5, 5, 10] }],
     })).status, "fail");
     assert.equal((await evaluate("photoshop.qa.hasHiddenLayer", {
         layers: [{ name: "hidden", node, visible: false }],
