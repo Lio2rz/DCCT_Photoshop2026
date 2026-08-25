@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Alpha Bit Count"
+    "en-US": "Alpha Bit Count",
+    "zh-CN": "Alpha 位数",
+    "zh-TW": "Alpha 位元數",
+    "ja-JP": "Alpha ビット数"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Alpha Bit Count."
+    "en-US": "Collect deterministic Photoshop QA evidence for Alpha Bit Count.",
+    "zh-CN": "收集用于 Alpha 位数检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於 Alpha 位元數檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "Alpha ビット数チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

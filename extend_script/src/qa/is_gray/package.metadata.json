@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Is Gray"
+    "en-US": "Is Gray",
+    "zh-CN": "是否为灰度图像",
+    "zh-TW": "是否為灰階影像",
+    "ja-JP": "グレースケール判定"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Is Gray."
+    "en-US": "Collect deterministic Photoshop QA evidence for Is Gray.",
+    "zh-CN": "收集用于灰度图像检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於灰階影像檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "グレースケール判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

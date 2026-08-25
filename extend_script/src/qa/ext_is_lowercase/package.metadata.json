@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Extension Is Lowercase"
+    "en-US": "Extension Is Lowercase",
+    "zh-CN": "扩展名是否为小写",
+    "zh-TW": "副檔名是否為小寫",
+    "ja-JP": "拡張子の小文字チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Extension Is Lowercase."
+    "en-US": "Collect deterministic Photoshop QA evidence for Extension Is Lowercase.",
+    "zh-CN": "收集用于扩展名小写检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於副檔名小寫檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "拡張子の小文字チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

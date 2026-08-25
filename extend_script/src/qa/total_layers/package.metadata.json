@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Total Layers"
+    "en-US": "Total Layers",
+    "zh-CN": "图层总数",
+    "zh-TW": "圖層總數",
+    "ja-JP": "レイヤー総数"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Total Layers."
+    "en-US": "Collect deterministic Photoshop QA evidence for Total Layers.",
+    "zh-CN": "收集用于图层总数统计的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於圖層總數統計的可重現 Photoshop QA 證據。",
+    "ja-JP": "レイヤー総数の集計に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

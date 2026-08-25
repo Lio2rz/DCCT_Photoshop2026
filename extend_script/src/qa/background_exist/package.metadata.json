@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Background Exists"
+    "en-US": "Background Exists",
+    "zh-CN": "背景图层是否存在",
+    "zh-TW": "背景圖層是否存在",
+    "ja-JP": "背景レイヤーの有無"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Background Exists."
+    "en-US": "Collect deterministic Photoshop QA evidence for Background Exists.",
+    "zh-CN": "收集用于背景图层存在性检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於背景圖層存在狀態檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "背景レイヤーの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

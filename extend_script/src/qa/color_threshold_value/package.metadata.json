@@ -15,10 +15,16 @@
     "26.11.0"
   ],
   "displayName": {
-    "en-US": "Color Threshold Value"
+    "en-US": "Color Threshold Value",
+    "zh-CN": "颜色阈值",
+    "zh-TW": "色彩臨界值",
+    "ja-JP": "色のしきい値"
   },
   "description": {
-    "en-US": "Collect isolated RGB, component, saturation, or brightness histograms for threshold evaluation."
+    "en-US": "Collect isolated RGB, component, saturation, or brightness histograms for threshold evaluation.",
+    "zh-CN": "分别收集 RGB、颜色分量、饱和度或亮度直方图，用于阈值评估。",
+    "zh-TW": "分別收集 RGB、色彩分量、飽和度或亮度直方圖，用於臨界值評估。",
+    "ja-JP": "しきい値評価用に、RGB、各成分、彩度、または明度のヒストグラムを個別に収集します。"
   },
   "interactive": false
 }

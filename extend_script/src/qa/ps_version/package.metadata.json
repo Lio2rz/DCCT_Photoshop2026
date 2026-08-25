@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Photoshop Version"
+    "en-US": "Photoshop Version",
+    "zh-CN": "Photoshop 版本",
+    "zh-TW": "Photoshop 版本",
+    "ja-JP": "Photoshop バージョン"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Photoshop Version."
+    "en-US": "Collect deterministic Photoshop QA evidence for Photoshop Version.",
+    "zh-CN": "收集用于 Photoshop 版本检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於 Photoshop 版本檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "Photoshop バージョンチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

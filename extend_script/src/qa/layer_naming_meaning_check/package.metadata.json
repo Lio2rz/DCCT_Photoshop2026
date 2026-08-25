@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Layer Naming Meaning Check"
+    "en-US": "Layer Naming Meaning Check",
+    "zh-CN": "图层名称语义检查",
+    "zh-TW": "圖層名稱語意檢查",
+    "ja-JP": "レイヤー名の意味チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Meaning Check."
+    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Meaning Check.",
+    "zh-CN": "收集用于图层名称语义检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於圖層名稱語意檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "レイヤー名の意味チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

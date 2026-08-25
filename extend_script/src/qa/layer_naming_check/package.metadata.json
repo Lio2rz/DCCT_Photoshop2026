@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Layer Naming Check"
+    "en-US": "Layer Naming Check",
+    "zh-CN": "图层命名检查",
+    "zh-TW": "圖層命名檢查",
+    "ja-JP": "レイヤー名チェック"
   },
   "description": {
-    "en-US": "Check layer and group names for ASCII letters, digits, underscore, slash, and U+0020 only."
+    "en-US": "Check layer and group names for ASCII letters, digits, underscore, slash, and U+0020 only.",
+    "zh-CN": "检查图层和组名称是否仅使用 ASCII 字母、数字、下划线、斜杠和 U+0020。",
+    "zh-TW": "檢查圖層與群組名稱是否僅使用 ASCII 字母、數字、底線、斜線及 U+0020。",
+    "ja-JP": "レイヤー名とグループ名が ASCII 英字、数字、アンダースコア、スラッシュ、U+0020 のみで構成されているか確認します。"
   },
   "interactive": false
 }

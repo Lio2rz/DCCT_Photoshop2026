@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Has Oversize Layer"
+    "en-US": "Has Oversize Layer",
+    "zh-CN": "是否存在超出画布尺寸的图层",
+    "zh-TW": "是否存在超出畫布尺寸的圖層",
+    "ja-JP": "カンバスサイズを超えるレイヤーの有無"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Has Oversize Layer."
+    "en-US": "Collect deterministic Photoshop QA evidence for Has Oversize Layer.",
+    "zh-CN": "收集用于超出画布尺寸的图层检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於超出畫布尺寸的圖層檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "カンバスサイズを超えるレイヤーの判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

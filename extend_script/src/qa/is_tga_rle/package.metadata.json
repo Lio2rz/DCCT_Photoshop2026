@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Is TGA RLE"
+    "en-US": "Is TGA RLE",
+    "zh-CN": "TGA 是否使用 RLE",
+    "zh-TW": "TGA 是否使用 RLE",
+    "ja-JP": "TGA の RLE 圧縮チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Is TGA RLE."
+    "en-US": "Collect deterministic Photoshop QA evidence for Is TGA RLE.",
+    "zh-CN": "收集用于 TGA RLE 压缩检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於 TGA RLE 壓縮檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "TGA の RLE 圧縮チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Naming With Space"
+    "en-US": "Naming With Space",
+    "zh-CN": "文件名空格检查",
+    "zh-TW": "檔名空格檢查",
+    "ja-JP": "ファイル名のスペースチェック"
   },
   "description": {
-    "en-US": "Check the document file-name stem for U+0020; other Unicode whitespace is not treated as a space."
+    "en-US": "Check the document file-name stem for U+0020; other Unicode whitespace is not treated as a space.",
+    "zh-CN": "检查文档文件名（不含扩展名）中是否包含 U+0020；其他 Unicode 空白字符不视为空格。",
+    "zh-TW": "檢查文件檔名（不含副檔名）是否包含 U+0020；其他 Unicode 空白字元不視為空格。",
+    "ja-JP": "ドキュメントのファイル名（拡張子を除く）に U+0020 が含まれるか確認します。その他の Unicode 空白文字はスペースとして扱いません。"
   },
   "interactive": false
 }

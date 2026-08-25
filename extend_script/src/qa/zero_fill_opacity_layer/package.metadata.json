@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Zero Fill Opacity Layer"
+    "en-US": "Zero Fill Opacity Layer",
+    "zh-CN": "填充不透明度为零的图层",
+    "zh-TW": "填滿不透明度為零的圖層",
+    "ja-JP": "塗りの不透明度が 0% のレイヤー"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Zero Fill Opacity Layer."
+    "en-US": "Collect deterministic Photoshop QA evidence for Zero Fill Opacity Layer.",
+    "zh-CN": "收集用于填充不透明度为零的图层检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於填滿不透明度為零的圖層檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "塗りの不透明度が 0% のレイヤーチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

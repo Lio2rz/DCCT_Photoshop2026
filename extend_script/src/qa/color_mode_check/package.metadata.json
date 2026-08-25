@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Color Mode Check"
+    "en-US": "Color Mode Check",
+    "zh-CN": "颜色模式检查",
+    "zh-TW": "色彩模式檢查",
+    "ja-JP": "カラーモードチェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Color Mode Check."
+    "en-US": "Collect deterministic Photoshop QA evidence for Color Mode Check.",
+    "zh-CN": "收集用于颜色模式检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於色彩模式檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "カラーモードチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

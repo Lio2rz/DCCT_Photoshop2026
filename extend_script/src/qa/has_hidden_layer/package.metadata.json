@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Has Hidden Layer"
+    "en-US": "Has Hidden Layer",
+    "zh-CN": "是否存在隐藏图层",
+    "zh-TW": "是否存在隱藏圖層",
+    "ja-JP": "非表示レイヤーの有無"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Has Hidden Layer."
+    "en-US": "Collect deterministic Photoshop QA evidence for Has Hidden Layer.",
+    "zh-CN": "收集用于隐藏图层检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於隱藏圖層檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "非表示レイヤーの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }

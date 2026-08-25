@@ -12,10 +12,16 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Layer Naming Copy Check"
+    "en-US": "Layer Naming Copy Check",
+    "zh-CN": "图层名称重复检查",
+    "zh-TW": "圖層名稱重複檢查",
+    "ja-JP": "レイヤー名の重複チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Copy Check."
+    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Copy Check.",
+    "zh-CN": "收集用于图层名称重复及副本后缀检查的可复现 Photoshop QA 证据。",
+    "zh-TW": "收集用於圖層名稱重複及副本後綴檢查的可重現 Photoshop QA 證據。",
+    "ja-JP": "レイヤー名の重複とコピー接尾辞のチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
   "interactive": false
 }
