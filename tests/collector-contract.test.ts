@@ -243,6 +243,68 @@ test("T1 traversal is ArtLayer then LayerSet then recursive with stable nodes", 
     assert.deepEqual(records[2]?.node.containerPath, [0]);
 });
 
+test("C10 preserves raw names and independent object-type and container sets", async () => {
+    const childGroup = {
+        name: "body",
+        artLayers: [{ name: "body \u62f7\u8d1d 2" }],
+        layerSets: [],
+    };
+    const psDocument = {
+        artLayers: [{ name: "body" }, { name: "body copyy" }],
+        layerSets: [childGroup],
+    };
+    const globals = { app: { documents: [psDocument], activeDocument: psDocument } };
+    const first = await runCollector("layer_nameing_copy_check", globals);
+    const second = await runCollector("layer_nameing_copy_check", globals);
+
+    assert.equal(first.result, second.result);
+    assert.deepEqual(JSON.parse(first.result), {
+        actual: {
+            containers: [
+                {
+                    artLayers: [
+                        {
+                            name: "body",
+                            node: { containerPath: [], index: 0, name: "body", objectType: "artLayer" },
+                        },
+                        {
+                            name: "body copyy",
+                            node: { containerPath: [], index: 1, name: "body copyy", objectType: "artLayer" },
+                        },
+                    ],
+                    containerPath: [],
+                    layerSets: [
+                        {
+                            name: "body",
+                            node: { containerPath: [], index: 0, name: "body", objectType: "layerSet" },
+                        },
+                    ],
+                },
+                {
+                    artLayers: [
+                        {
+                            name: "body \u62f7\u8d1d 2",
+                            node: {
+                                containerPath: [0],
+                                index: 0,
+                                name: "body \u62f7\u8d1d 2",
+                                objectType: "artLayer",
+                            },
+                        },
+                    ],
+                    containerPath: [0],
+                    layerSets: [],
+                },
+            ],
+        },
+        evidence: [],
+    });
+    assert.deepEqual(psDocument, {
+        artLayers: [{ name: "body" }, { name: "body copyy" }],
+        layerSets: [childGroup],
+    });
+});
+
 test("C11 preserves off-canvas and zero-area bounds as pixels without mutating layers", async () => {
     const pixelUnits: string[] = [];
     const unit = (value: number) => ({

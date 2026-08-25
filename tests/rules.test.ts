@@ -220,7 +220,7 @@ test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", 
     assert.equal(naming.edit_des, "Names: 中文");
     assert.deepEqual(naming.node, [{ ...node, index: 1 }]);
 
-    const duplicate = await evaluate("photoshop.qa.layerNameingCopyCheck", {
+    const independentNames = await evaluate("photoshop.qa.layerNameingCopyCheck", {
         containers: [{
             containerPath: [],
             artLayers: [
@@ -230,8 +230,7 @@ test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", 
             layerSets: [{ name: "abc", node: { ...node, objectType: "layerSet" } }],
         }],
     });
-    assert.equal(duplicate.status, "fail");
-    assert.equal(duplicate.edit_des, "Names: abc copyy");
+    assert.equal(independentNames.status, "pass");
 
     const emptyLayers = await evaluate("photoshop.qa.hasEmptyLayer", {
         layers: [{ name: "empty", node, bounds: [0, 0, 0, 10] }],
@@ -269,6 +268,77 @@ test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", 
     assert.equal((await evaluate("photoshop.qa.zeroFillOpacityLayer", {
         layers: [{ name: "group", node, objectType: "layerSet", opacity: 0, fillOpacity: null }],
     })).status, "fail");
+});
+
+test("C10 matches complete Photoshop copy suffixes within independent name sets", async () => {
+    const unrelated = await evaluate("photoshop.qa.layerNameingCopyCheck", {
+        containers: [
+            {
+                containerPath: [],
+                artLayers: [
+                    { name: "body", node: { ...node, index: 0 } },
+                    { name: "bod", node: { ...node, index: 1 } },
+                    { name: "copy", node: { ...node, index: 2 } },
+                    { name: "", node: { ...node, index: 3 } },
+                    { name: "abc", node: { ...node, index: 4 } },
+                    { name: "abc copyy", node: { ...node, index: 5 } },
+                    { name: "solo copy", node: { ...node, index: 6 } },
+                ],
+                layerSets: [{ name: "body", node: { ...node, objectType: "layerSet" } }],
+            },
+            {
+                containerPath: [0],
+                artLayers: [{ name: "body", node: { ...node, containerPath: [0], index: 0 } }],
+                layerSets: [],
+            },
+        ],
+    });
+    assert.equal(unrelated.status, "pass");
+
+    const duplicate = await evaluate("photoshop.qa.layerNameingCopyCheck", {
+        containers: [
+            {
+                containerPath: [],
+                artLayers: [
+                    { name: "body", node: { ...node, index: 0 } },
+                    { name: "body copy", node: { ...node, index: 1 } },
+                    { name: "body copy 2", node: { ...node, index: 2 } },
+                    { name: "tone", node: { ...node, index: 3 } },
+                    { name: "tone \u526f\u672c", node: { ...node, index: 4 } },
+                    { name: "color", node: { ...node, index: 5 } },
+                    { name: "color \u62f7\u8d1d 2", node: { ...node, index: 6 } },
+                    { name: "beta copy", node: { ...node, index: 7 } },
+                    { name: "beta copy \u62f7\u8d1d", node: { ...node, index: 8 } },
+                ],
+                layerSets: [
+                    { name: "body", node: { ...node, objectType: "layerSet", index: 0 } },
+                    { name: "body copy", node: { ...node, objectType: "layerSet", index: 1 } },
+                ],
+            },
+            {
+                containerPath: [0],
+                artLayers: [
+                    { name: "body", node: { ...node, containerPath: [0], index: 0 } },
+                    { name: "body", node: { ...node, containerPath: [0], index: 1 } },
+                ],
+                layerSets: [],
+            },
+        ],
+    });
+    assert.equal(duplicate.status, "fail");
+    assert.equal(
+        duplicate.edit_des,
+        "Names: body copy,body copy 2,tone \u526f\u672c,color \u62f7\u8d1d 2,beta copy \u62f7\u8d1d,body copy,body",
+    );
+    assert.deepEqual(duplicate.node, [
+        { ...node, index: 1 },
+        { ...node, index: 2 },
+        { ...node, index: 4 },
+        { ...node, index: 6 },
+        { ...node, index: 8 },
+        { ...node, objectType: "layerSet", index: 1 },
+        { ...node, containerPath: [0], index: 1 },
+    ]);
 });
 
 test("C09 sends complete unique names and maps normalized lexicon results to every matching node", async () => {

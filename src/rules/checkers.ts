@@ -39,6 +39,7 @@ interface NormalizedLexiconResponse {
 }
 
 const DEFAULT_LEXICON_LANGUAGE: LexiconLanguageTag = "en-US";
+const COPY_NAME_SUFFIX = / (?:copy|\u526f\u672c|\u62f7\u8d1d)(?: [1-9][0-9]*)?$/;
 
 const CHECKERS: Record<string, Checker> = {
     "host.version": evaluateHostVersion,
@@ -709,7 +710,7 @@ function collectDuplicateNames(items: unknown[], invalid: unknown[]): void {
     const registered = new Set<string>();
     for (const item of items) {
         const name = stringValue(record(item).name);
-        const stripped = stripRightCharacters(stripRightCharacters(name, " copy"), " \u526f\u672c");
+        const stripped = stripCopySuffixes(name);
         if (registered.has(name) || registered.has(stripped)) {
             invalid.push(item);
         } else {
@@ -718,12 +719,14 @@ function collectDuplicateNames(items: unknown[], invalid: unknown[]): void {
     }
 }
 
-function stripRightCharacters(value: string, characters: string): string {
-    let end = value.length;
-    while (end > 0 && characters.indexOf(value.charAt(end - 1)) !== -1) {
-        end -= 1;
+function stripCopySuffixes(value: string): string {
+    let stripped = value;
+    let next = stripped.replace(COPY_NAME_SUFFIX, "");
+    while (next !== stripped) {
+        stripped = next;
+        next = stripped.replace(COPY_NAME_SUFFIX, "");
     }
-    return value.slice(0, end);
+    return stripped;
 }
 
 function hasOutsideThreshold(histogram: number[], minimum: number, maximum: number): boolean {

@@ -25,8 +25,9 @@ Package 名中的 `nameing` 是既有兼容标识，文档和 Capability ID 均�
   `artLayers` / `layerSets` 数组，保留对象类型边界。
 - `containerPath` 只由父 `LayerSet` 的同类索引组成；同名组不会合并。递归顺序遵循 T1。
 
-移除 `" copy"` / `" 副本"` 字符集并判重是 Node Checker 的纯字符串逻辑，不会调用 Photoshop 的
-重命名、查找或删除 API。API 基线：*Photoshop JavaScript Object Reference 2020* pp.55–56、90–92、131。
+名称归一化和判重是 Node Checker 的纯字符串逻辑，不会调用 Photoshop 的重命名、查找或删除 API。
+`ArtLayer.duplicate()` / `LayerSet.duplicate()` 的复制能力由 *Photoshop JavaScript Object Reference 2020*
+pp.55–56、62、90–92、131 支持；自动生成的本地化名称不属于该参考手册承诺的契约。
 
 ## 执行负载
 
@@ -52,13 +53,17 @@ Collector 为根文档和每个 LayerSet 分别建立容器记录。每个容器
 
 ## Checker 判定
 
-对同一数组按出现顺序处理名称。规范化不是删除固定后缀，而是连续移除右端属于下列字符集的字符：
+对同一数组按出现顺序处理名称，只移除完整的尾部副本词元 `" copy"`、`" 副本"` 或 `" 拷贝"`，
+以及这些词元后的正整数编号（如 `" copy 2"`、`" 拷贝 2"`）。连续的本地化副本词元会重复移除，
+以覆盖复制一个已经带副本后缀的图层。匹配区分大小写，并要求词元前存在 U+0020 空格。
 
-1. `{空格, c, o, p, y}`，对应字符串 `" copy"` 的字符集合。
-2. `{空格, 副, 本}`，对应字符串 `" 副本"` 的字符集合。
+规范化名称已注册，或原名称与已注册规范化名称相同，均判定为重复。`body/bod`、`copy/空名称` 和
+`abc/abc copyy` 不会被合并；ArtLayer 与 LayerSet、不同容器之间仍独立判重。无重复为 `pass/right`；
+发现重复或副本关系为 `fail/warn`，附带后出现的违规名称和节点。Collector 保留原始名称且只读。
 
-规范化名称已注册，或原名称与已注册规范化名称相同，均判定为重复。无重复为 `pass/right`；发现重复或
-copy 语义为 `fail/warn`，附带违规名称和节点。Collector 只读。
+Photoshop 26.11.0 `zh_CN` 宿主实测：连续复制 ArtLayer 和 LayerSet 都生成 `"name 拷贝"`、
+`"name 拷贝 2"`；复制名为 `"name copy"` 的对象生成 `"name copy 拷贝"`。英文 `copy` 与参考代码的
+`副本` 形式保留为兼容规则；其他 Photoshop 语言界面的自动命名尚未实测，不宣称支持。
 
 ```powershell
 pnpm cli -- build extend_script --path qa/layer_nameing_copy_check
