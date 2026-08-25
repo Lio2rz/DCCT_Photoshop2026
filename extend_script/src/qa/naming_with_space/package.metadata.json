@@ -15,7 +15,7 @@
     "en-US": "Naming With Space"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Naming With Space."
+    "en-US": "Check the document file-name stem for U+0020; other Unicode whitespace is not treated as a space."
   },
   "interactive": false
 }

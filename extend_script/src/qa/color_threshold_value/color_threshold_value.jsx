@@ -62,24 +62,13 @@ function colorThresholdReadRgb(psDocument, channel) {
     });
 }
 
-function colorThresholdReadHsb(psDocument, channel) {
-    psDocument.mergeVisibleLayers();
-    // Adobe Photoshop JavaScript Reference 2020, Appendix A: HSBHSL event = 'HsbP'.
-    executeAction(charIDToTypeID("HsbP"), undefined, DialogModes.NO);
-    return colorThresholdFirstReadableHistogram(psDocument, function (currentDocument) {
-        return [colorThresholdReadComponent(currentDocument, channel === 4 ? 1 : 2)];
-    });
-}
-
 function colorThresholdReadIsolated(psDocument, channel) {
     var duplicate = null;
     try {
         app.activeDocument = psDocument;
         duplicate = psDocument.duplicate();
         duplicate.selection.deselect();
-        return channel <= 3
-            ? colorThresholdReadRgb(duplicate, channel)
-            : colorThresholdReadHsb(duplicate, channel);
+        return colorThresholdReadRgb(duplicate, channel);
     } finally {
         try {
             if (duplicate !== null) {
@@ -99,22 +88,14 @@ function colorThresholdReadIsolated(psDocument, channel) {
     var readState = "ok";
     if (colorThresholdDocumentMode(psDocument.mode) !== 2) {
         readState = "notRgb";
-    } else if (channel < 0 || channel > 5 || isNaN(channel)) {
+    } else if (channel < 0 || channel > 3 || isNaN(channel)) {
         readState = "parameterMissing";
-    } else if (channel <= 3) {
-        try {
-            histograms = colorThresholdReadIsolated(psDocument, channel);
-            if (histograms === null) { readState = "noReadableLayer"; }
-        } catch (error) {
-            readState = "noReadableLayer";
-            histograms = null;
-        }
     } else {
         try {
             histograms = colorThresholdReadIsolated(psDocument, channel);
             if (histograms === null) { readState = "noReadableLayer"; }
         } catch (error) {
-            readState = "hsbUnavailable";
+            readState = "noReadableLayer";
             histograms = null;
         }
     }

@@ -15,7 +15,7 @@
     "en-US": "Color Threshold Value"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Color Threshold Value."
+    "en-US": "Collect isolated RGB, red, green, or blue component histograms for threshold evaluation."
   },
   "interactive": false
 }

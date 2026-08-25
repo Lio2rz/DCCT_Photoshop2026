@@ -470,90 +470,24 @@ test("C15 reads RGB histograms in an isolated duplicate without changing the sel
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 
-test("C15 HSB failure closes its duplicate without touching the original or clipboard", async () => {
-    let duplicateClosed = false;
-    let duplicateMerged = false;
-    let originalPasted = false;
-    let originalSelectionTouched = false;
-    const duplicateLayer = { name: "duplicate", visible: true };
-    const duplicate = {
-        activeLayer: duplicateLayer,
-        artLayers: [duplicateLayer],
-        close: () => { duplicateClosed = true; },
-        componentChannels: [{ index: 0 }, { index: 1 }, { index: 2 }],
-        layerSets: [],
-        mergeVisibleLayers: () => { duplicateMerged = true; },
-        selection: { deselect: () => undefined },
-    };
-    const originalLayer = { name: "original", visible: true };
+test("C15 rejects unsupported HSB channel values before duplicating the document", async () => {
+    let duplicateCalled = false;
     const psDocument = {
-        activeLayer: originalLayer,
-        duplicate: () => duplicate,
+        duplicate: () => { duplicateCalled = true; throw new Error("unsupported channels must not duplicate"); },
         mode: 2,
-        paste: () => { originalPasted = true; },
-        selection: { deselect: () => { originalSelectionTouched = true; } },
     };
     const execution = await runCollector("color_threshold_value", {
         __dcctoolArguments: { channel: 4 },
         app: { documents: [psDocument], activeDocument: psDocument },
-        charIDToTypeID: (value: string) => value,
-        DialogModes: { NO: 0 },
         DocumentMode: {
             BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
             LAB: 4, MULTICHANNEL: 7, RGB: 2,
         },
-        executeAction: () => { throw new Error("injected HSB failure"); },
         SaveOptions: { DONOTSAVECHANGES: 0 },
     });
-    assert.equal(JSON.parse(execution.result).actual.readState, "hsbUnavailable");
-    assert.equal(duplicateClosed, true);
-    assert.equal(duplicateMerged, true);
-    assert.equal(originalPasted, false);
-    assert.equal(originalSelectionTouched, false);
-    assert.equal(psDocument.activeLayer, originalLayer);
-    assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
-});
-
-test("C15 reads the HSB saturation histogram from the isolated duplicate when the action is available", async () => {
-    let duplicateClosed = false;
-    let selectedComponent = -1;
-    const saturationHistogram = [0, 7, 0];
-    const componentChannels = [0, 1, 2].map((index) => ({
-        index,
-        get histogram(): number[] {
-            if (selectedComponent !== index) { throw new Error("component channel is not active"); }
-            return index === 1 ? saturationHistogram : [];
-        },
-    }));
-    const duplicateLayer = { name: "duplicate", visible: true };
-    const duplicate = {
-        set activeChannels(value: Array<{ index: number }>) { selectedComponent = value[0]?.index ?? -1; },
-        activeLayer: duplicateLayer,
-        artLayers: [duplicateLayer],
-        close: () => { duplicateClosed = true; },
-        componentChannels,
-        layerSets: [],
-        mergeVisibleLayers: () => undefined,
-        selection: { deselect: () => undefined },
-    };
-    const psDocument = { duplicate: () => duplicate, mode: 2 };
-    const execution = await runCollector("color_threshold_value", {
-        __dcctoolArguments: { channel: 4 },
-        app: { documents: [psDocument], activeDocument: psDocument },
-        charIDToTypeID: (value: string) => value,
-        DialogModes: { NO: 0 },
-        DocumentMode: {
-            BITMAP: 5, CMYK: 3, DUOTONE: 8, GRAYSCALE: 1, INDEXEDCOLOR: 6,
-            LAB: 4, MULTICHANNEL: 7, RGB: 2,
-        },
-        executeAction: () => undefined,
-        SaveOptions: { DONOTSAVECHANGES: 0 },
-    });
-    const actual = JSON.parse(execution.result).actual as { histograms: number[][]; readState: string };
-    assert.equal(actual.readState, "ok");
-    assert.deepEqual(actual.histograms, [saturationHistogram]);
-    assert.equal(selectedComponent, 1);
-    assert.equal(duplicateClosed, true);
+    const actual = JSON.parse(execution.result).actual;
+    assert.deepEqual(actual, { channel: 4, histograms: [], mode: 2, readState: "parameterMissing" });
+    assert.equal(duplicateCalled, false);
     assert.equal((execution.runtime.app as { activeDocument: unknown }).activeDocument, psDocument);
 });
 

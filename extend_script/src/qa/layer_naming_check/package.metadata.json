@@ -15,7 +15,7 @@
     "en-US": "Layer Naming Check"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Layer Naming Check."
+    "en-US": "Check layer and group names for ASCII letters, digits, underscore, slash, and U+0020 only."
   },
   "interactive": false
 }

@@ -359,6 +359,23 @@ test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", 
     })).status, "fail");
 });
 
+test("C08 and C19 apply explicit ASCII and U+0020 whitespace policies", async () => {
+    for (const name of ["A", "z", "0", "_", "/", "A B", "A/B_09"]) {
+        assert.equal((await evaluate("photoshop.qa.layerNamingCheck", [{ name, node }])).status, "pass", name);
+    }
+    for (const name of ["A\tB", "A\nB", "A\u00a0B", "A\u3000B", "fullwidthＡ", "中文"]) {
+        assert.equal((await evaluate("photoshop.qa.layerNamingCheck", [{ name, node }])).status, "fail", name);
+    }
+    assert.equal((await evaluate("photoshop.qa.namingWithSpace", {
+        extension: "psd", fileName: "A B.psd", stem: "A B",
+    })).status, "fail");
+    for (const stem of ["A\tB", "A\nB", "A\u00a0B", "A\u3000B"]) {
+        assert.equal((await evaluate("photoshop.qa.namingWithSpace", {
+            extension: "psd", fileName: `${stem}.psd`, stem,
+        })).status, "pass", stem);
+    }
+});
+
 test("C10 matches complete Photoshop copy suffixes within independent name sets", async () => {
     const unrelated = await evaluate("photoshop.qa.layerNameingCopyCheck", {
         containers: [
@@ -633,6 +650,18 @@ test("C15 threshold evaluator includes bin zero and handles natural empty bounda
         readState: "ok",
         histograms: [histogram({ 0: 1, 255: 1 })],
     }, parameters, { channel: 1, minimum: 0, maximum: 255 })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 1,
+        mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 128: 1 })],
+    }, parameters, { channel: 1, minimum: 128, maximum: 128 })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
+        channel: 1,
+        mode: 2,
+        readState: "ok",
+        histograms: [histogram({ 127: 1 })],
+    }, parameters, { channel: 1, minimum: 128, maximum: 128 })).status, "fail");
     assert.equal((await evaluate("photoshop.qa.colorThresholdValue", {
         channel: 0,
         mode: 1,

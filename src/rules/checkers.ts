@@ -313,7 +313,7 @@ function evaluateTotalLayers(input: RuleEvaluationInput): RuleResult {
 
 function evaluateLayerNaming(input: RuleEvaluationInput): RuleResult {
     const invalid = arrayValue(input.collector.actual).filter((item) => (
-        !/^[a-zA-Z0-9_/\s]+$/.test(stringValue(record(item).name))
+        !/^[A-Za-z0-9_/ ]+$/.test(stringValue(record(item).name))
     ));
     return invalid.length === 0
         ? result(input, "pass", "right", "Layer and group names use only permitted ASCII characters.")
@@ -550,13 +550,13 @@ function evaluateColorThreshold(input: RuleEvaluationInput, parameters: Record<s
             error: { code: "DOCUMENT_NOT_RGB", message: "The active document is not RGB." },
         });
     }
+    if (actual.readState === "parameterMissing") {
+        return result(input, "error", "error", "The collector did not receive a supported RGB channel.", {
+            error: { code: "COLLECTOR_PARAMETER_INVALID", message: "Expected channel RGB, R, G, or B." },
+        });
+    }
     if (actual.readState === "noReadableLayer") {
         return histogramError(input);
-    }
-    if (actual.readState === "hsbUnavailable") {
-        return result(input, "error", "error", "Install the plugin to check saturation or brightness before CC.", {
-            error: { code: "HSB_UNAVAILABLE", message: "The HSB conversion action is unavailable." },
-        });
     }
     const minimum = numberValue(parameters.minimum);
     const maximum = numberValue(parameters.maximum);
@@ -924,7 +924,7 @@ function validateColorThresholdActual(actual: unknown): string | undefined {
         channel: (value) => value === null || isInteger(value),
         histograms: (value) => isArrayOf(value, isHistogram),
         mode: isFiniteNumber,
-        readState: (value) => ["ok", "notRgb", "parameterMissing", "noReadableLayer", "hsbUnavailable"]
+        readState: (value) => ["ok", "notRgb", "parameterMissing", "noReadableLayer"]
             .includes(value as string),
     });
     return contract(actual, valid, "mode, channel, readState, and 256-bin histogram arrays");
