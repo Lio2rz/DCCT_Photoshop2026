@@ -56,20 +56,20 @@ TypeScript 与 Bundler 生成对应 Runtime Files。完整要求见[开发环境
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm cli -- build extend_script --path example/hello_world
+pnpm cli build extend_script --path example/hello_world
 ```
 
 在 Windows Photoshop 中执行已构建的自包含 JSX：
 
 ```powershell
-pnpm cli -- execute extend_script --path example/hello_world
+pnpm cli execute extend_script --path example/hello_world
 ```
 
 也可以直接执行可信的 `.jsx` 文件。`--file` 支持绝对路径和仓库根目录相对路径，但会绕过 Package Metadata、
 构建一致性和 Host 兼容范围检查：
 
 ```powershell
-pnpm cli -- execute extend_script --file extend_script/build/example/hello_world/hello_world.jsx
+pnpm cli execute extend_script --file extend_script/build/example/hello_world/hello_world.jsx
 ```
 
 `build` 与 `execute` 始终是两个独立操作；Package 选择器不会隐式重新构建。执行器使用系统自带的 Windows
@@ -80,12 +80,31 @@ Rule Package 的 JSX 只采集 `actual/evidence`，Node Checker 根据构建后�
 全部非 `example` 规则：
 
 ```powershell
-pnpm cli -- check extend_script --path qa/ext_is_lowercase --json
-pnpm cli -- check extend_script --request request.json --json
+pnpm cli check extend_script --path qa/ext_is_lowercase --json
+pnpm cli check extend_script --request request.json --json
 ```
 
 `check` 要求 Build 为最新状态；有参数时将规范化 JSON 注入已构建 JSX，并通过 COM `DoJavaScript` 执行。
 任一 `fail/error` 返回退出码 1，只有 `pass/skip` 返回 0，参数用法错误返回 2。
+
+<!-- BEGIN: auto-generated -->
+## ExtendScript 构建与打包
+
+安装依赖后，在仓库根目录运行以下命令；校验、构建与打包均不需要启动 Photoshop：
+
+| 命令 | 用途与产物 |
+| --- | --- |
+| `pnpm validate:extendscript` | 校验全部源码 Package，不写入构建产物 |
+| `pnpm build:extendscript` | 全量构建到 `extend_script/build/<group>/<package>/` |
+| `pnpm package:extendscript` | 生成发行归档 `extend_script/dist/extend_script.zip` |
+
+Build 输出自包含 JSX、`package.metadata.json`，以及规则包的 `rule.json`。Package 会自动重新全量校验和构建，
+再将顶层非 `example` 组聚合为一个 ZIP；不需要先手动运行 Build，也不接受 `--id` 或 `--path`。
+示例包参与校验和构建，但不会进入发行 ZIP。构建和打包都不会自动执行脚本或安装插件。
+
+首次操作见[快速开始](docs/dev-manual/getting-started/quick-start.md#全量构建与打包)，
+选择器、产物结构与失败处理见[部署](docs/dev-manual/deploy/deployment.md)。
+<!-- END: auto-generated -->
 
 ## 核心模型
 
@@ -135,7 +154,7 @@ pnpm cli -- check extend_script --request request.json --json
 - [工程基线](docs/dev-manual/development/engineering-baseline/engineering-baseline.md)
 - [测试策略](docs/dev-manual/tests/tests.md)
 - [部署与 Artifact](docs/dev-manual/deploy/deployment.md)
-- [ExtendScript 到 UXP 的迁移](docs/dev-manual/best-practices/development-practices/extend_script-to-uxp-migration.md)
+- [ExtendScript 到 UXP 的迁移](docs/dev-manual/best-practices/development-practices/extendscript-to-uxp-migration.md)
 - [重构前 README 逐字审计记录](docs/dev-manual/audits/audits-000001-2026-08-20-readme.md)
 
 ## 仓库结构
