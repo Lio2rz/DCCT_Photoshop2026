@@ -23,5 +23,17 @@
     "zh-TW": "收集用於透明像素檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "透明ピクセルの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check pixel transparency (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查像素透明度（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查像素透明度（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "ピクセルの透明度を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Transparent or partially transparent pixels were found: {actual}.",
+    "zh-CN": "发现透明或半透明像素：{actual}。",
+    "zh-TW": "發現透明或半透明像素：{actual}。",
+    "ja-JP": "透明または半透明のピクセルが見つかりました：{actual}。"
+  },
   "interactive": false
 }

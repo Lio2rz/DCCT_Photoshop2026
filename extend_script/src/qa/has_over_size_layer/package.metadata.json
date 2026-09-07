@@ -23,5 +23,17 @@
     "zh-TW": "收集用於超出畫布尺寸的圖層檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "カンバスサイズを超えるレイヤーの判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check layer bounds (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查图层边界（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查圖層邊界（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "レイヤーの境界を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Layers extend beyond the canvas: {actual}.",
+    "zh-CN": "发现超出画布范围的图层：{actual}。",
+    "zh-TW": "發現超出畫布範圍的圖層：{actual}。",
+    "ja-JP": "キャンバスの範囲を超えるレイヤーがあります：{actual}。"
+  },
   "interactive": false
 }

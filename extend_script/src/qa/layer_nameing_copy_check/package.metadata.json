@@ -23,5 +23,17 @@
     "zh-TW": "收集用於圖層名稱重複及副本後綴檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "レイヤー名の重複とコピー接尾辞のチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check copy-name suffixes (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查副本名称后缀（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查副本名稱後綴（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "名前のコピー接尾辞を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Layer or group names are duplicated or contain copy suffixes: {actual}.",
+    "zh-CN": "图层或组名称重复或包含副本后缀：{actual}。",
+    "zh-TW": "圖層或群組名稱重複或包含副本後綴：{actual}。",
+    "ja-JP": "レイヤー名またはグループ名が重複しているか、コピーの接尾辞を含んでいます：{actual}。"
+  },
   "interactive": false
 }

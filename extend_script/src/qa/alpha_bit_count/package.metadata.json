@@ -23,5 +23,17 @@
     "zh-TW": "收集用於 Alpha 位元數檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "Alpha ビット数チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check channel and bit-depth statistics (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查通道与位深统计（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查通道與位元深度統計（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "チャンネルとビット深度の統計を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Channel and bit-depth statistics do not meet the requirements: {actual}.",
+    "zh-CN": "通道与位深统计不符合要求：{actual}。",
+    "zh-TW": "通道與位元深度統計不符合要求：{actual}。",
+    "ja-JP": "チャンネルとビット深度の統計が要件を満たしていません：{actual}。"
+  },
   "interactive": false
 }

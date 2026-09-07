@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -12,6 +12,7 @@ import { runExecuteCommand } from "../src/commands/execute.ts";
 import { runPackageCommand } from "../src/commands/package.ts";
 import { runValidateCommand } from "../src/commands/validate.ts";
 import { validateEs3Policy } from "../src/extendscript/es3-policy.ts";
+import { createMetadataValidator, type ExtendScriptMetadata } from "../src/extendscript/metadata.ts";
 import {
     executeExtendScriptFile,
     type ExtendScriptExecutionRequest,
@@ -160,6 +161,99 @@ test("metadata schema and package path are enforced", async (context) => {
     const validation = await runValidateCommand([], commandContext);
     assert.equal(validation.exitCode, 1);
     assert.ok(validation.diagnostics.some((diagnostic) => diagnostic.code === "METADATA_SCHEMA"));
+});
+
+test("metadata warning and error accept optional localized templates and reject malformed values", async () => {
+    const validate = await createMetadataValidator(schemaSource);
+    const metadata: ExtendScriptMetadata = JSON.parse(await readFile(join(
+        repositoryRoot, "extend_script", "src", "qa", "resolution_check", "package.metadata.json",
+    ), "utf8"));
+    delete metadata.warning;
+    delete metadata.error;
+    assert.equal(validate(metadata), true, JSON.stringify(validate.errors));
+
+    for (const field of ["warning", "error"] as const) {
+        const valid = {
+            "en-US": "Unable to check: {message}.",
+            "zh-CN": "无法检查：{message}。",
+            "zh-TW": "無法檢查：{message}。",
+            "ja-JP": "確認できません：{message}。",
+        };
+        assert.equal(validate({ ...metadata, [field]: valid }), true, JSON.stringify(validate.errors));
+        const invalidValues = [
+            {}, null, [], "message", { "en-US": "" }, { "zh-CN": " \t\n" },
+            { "zh_CN": "message" }, { "en-US": 1 }, { "en-US": { message: "nested" } },
+        ];
+        for (const value of invalidValues) {
+            assert.equal(validate({ ...metadata, [field]: value }), false, `${field}: ${JSON.stringify(value)}`);
+        }
+    }
+});
+
+test("all QA packages provide distinct execution warnings and failed-check errors in four languages", async () => {
+    const qaRoot = join(repositoryRoot, "extend_script", "src", "qa");
+    const metadataPaths = (await readdir(qaRoot, { recursive: true }))
+        .filter((path) => path.endsWith("package.metadata.json"));
+    assert.equal(metadataPaths.length, 19);
+    const locales = ["en-US", "ja-JP", "zh-CN", "zh-TW"];
+    const withExpected = new Set(["ps_version", "resolution_check", "color_mode_check", "color_threshold_value"]);
+    const validate = await createMetadataValidator(schemaSource);
+
+    for (const path of metadataPaths) {
+        const metadata: ExtendScriptMetadata = JSON.parse(await readFile(join(qaRoot, path), "utf8"));
+        assert.equal(validate(metadata), true, `${path}: ${JSON.stringify(validate.errors)}`);
+        const packageName = metadata.id.split(".").at(-1)!;
+        for (const field of ["warning", "error"] as const) {
+            const templates = metadata[field];
+            assert.ok(templates, `${path}: missing ${field}`);
+            assert.deepEqual(Object.keys(templates).sort(), locales, `${path}: ${field} locales`);
+            const expectedTokens = field === "warning" ? ["message"]
+                : withExpected.has(packageName) ? ["actual", "expected"] : ["actual"];
+            for (const locale of locales) {
+                const template: string = templates[locale];
+                const label = `${path}: ${field}.${locale}`;
+                assert.match(template, /\S/, label);
+                const tokens: string[] = [...template.matchAll(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g)]
+                    .map((match) => match[1]);
+                assert.deepEqual([...new Set(tokens)].sort(), expectedTokens, label);
+                assert.doesNotMatch(template.replace(/\{(?:message|actual|expected)\}/g, ""), /[{}]/, label);
+                assert.notEqual(metadata.warning?.[locale], metadata.error?.[locale], label);
+            }
+        }
+    }
+});
+
+test("build and ZIP packaging preserve every QA localized template", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    await copyFile(
+        join(repositoryRoot, "schemas", "rule-manifest.schema.json"),
+        join(commandContext.repositoryRoot, "schemas", "rule-manifest.schema.json"),
+    );
+    const sourceRoot = join(repositoryRoot, "extend_script", "src", "qa");
+    await cp(sourceRoot, join(commandContext.repositoryRoot, "extend_script", "src", "qa"), { recursive: true });
+    const metadataPaths = (await readdir(sourceRoot, { recursive: true }))
+        .filter((path) => path.endsWith("package.metadata.json"));
+    const build = await runBuildCommand([], commandContext);
+    assert.equal(build.exitCode, 0, JSON.stringify(build.diagnostics));
+    for (const path of metadataPaths) {
+        const source = JSON.parse(await readFile(join(sourceRoot, path), "utf8"));
+        const built = JSON.parse(await readFile(join(
+            commandContext.repositoryRoot, "extend_script", "build", "qa", path,
+        ), "utf8"));
+        assert.deepEqual(built, source, path);
+    }
+
+    const packaged = await runPackageCommand([], commandContext);
+    assert.equal(packaged.exitCode, 0, JSON.stringify(packaged.diagnostics));
+    const archive = unzipSync(await readFile(join(
+        commandContext.repositoryRoot, "extend_script", "dist", "extend_script.zip",
+    )));
+    assert.equal(Object.keys(archive).filter((path) => path.endsWith("package.metadata.json")).length, 19);
+    for (const path of metadataPaths) {
+        const source = JSON.parse(await readFile(join(sourceRoot, path), "utf8"));
+        const archived = JSON.parse(strFromU8(archive[`qa/${path.replaceAll("\\", "/")}`]));
+        assert.deepEqual(archived, source, path);
+    }
 });
 
 test("include validation rejects cycles, absolute paths, and source escapes", async (context) => {

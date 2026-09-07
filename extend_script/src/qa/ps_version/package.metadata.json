@@ -23,5 +23,17 @@
     "zh-TW": "收集用於 Photoshop 版本檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "Photoshop バージョンチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check the Photoshop version (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查Photoshop 版本（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查Photoshop 版本（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "Photoshop のバージョンを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The Photoshop version does not meet the requirement: current {actual}; required {expected}.",
+    "zh-CN": "Photoshop 版本不符合要求：当前 {actual}，要求 {expected}。",
+    "zh-TW": "Photoshop 版本不符合要求：目前 {actual}，要求 {expected}。",
+    "ja-JP": "Photoshop のバージョンが要件を満たしていません：現在 {actual}、要件 {expected}。"
+  },
   "interactive": false
 }

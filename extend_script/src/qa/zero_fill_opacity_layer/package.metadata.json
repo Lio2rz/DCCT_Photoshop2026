@@ -23,5 +23,17 @@
     "zh-TW": "收集用於填滿不透明度為零的圖層檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "塗りの不透明度が 0% のレイヤーチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check layer opacity (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查图层不透明度（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查圖層不透明度（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "レイヤーの不透明度を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Fully transparent layers or groups were found: {actual}.",
+    "zh-CN": "发现完全透明的图层或组：{actual}。",
+    "zh-TW": "發現完全透明的圖層或群組：{actual}。",
+    "ja-JP": "完全に透明なレイヤーまたはグループが見つかりました：{actual}。"
+  },
   "interactive": false
 }

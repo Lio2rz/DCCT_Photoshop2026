@@ -26,5 +26,17 @@
     "zh-TW": "分別收集 RGB、色彩分量、飽和度或亮度直方圖，用於臨界值評估。",
     "ja-JP": "しきい値評価用に、RGB、各成分、彩度、または明度のヒストグラムを個別に収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check color thresholds (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查颜色阈值（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查色彩閾值（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "カラー値のしきい値を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Color values are outside the allowed range: observed {actual}; required {expected}.",
+    "zh-CN": "颜色值超出允许范围：实际 {actual}，要求 {expected}。",
+    "zh-TW": "色彩值超出允許範圍：實際 {actual}，要求 {expected}。",
+    "ja-JP": "カラー値が許容範囲外です：実際 {actual}、要件 {expected}。"
+  },
   "interactive": false
 }

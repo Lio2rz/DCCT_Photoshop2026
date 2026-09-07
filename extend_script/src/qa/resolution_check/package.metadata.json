@@ -23,5 +23,17 @@
     "zh-TW": "收集用於解析度檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "解像度チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check document dimensions (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查文档尺寸（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查文件尺寸（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "ドキュメントの寸法を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Document dimensions do not meet the requirements: current {actual}; required {expected}.",
+    "zh-CN": "文档尺寸不符合要求：当前 {actual}，要求 {expected}。",
+    "zh-TW": "文件尺寸不符合要求：目前 {actual}，要求 {expected}。",
+    "ja-JP": "ドキュメントの寸法が要件を満たしていません：現在 {actual}、要件 {expected}。"
+  },
   "interactive": false
 }

@@ -23,5 +23,17 @@
     "zh-TW": "檢查文件檔名（不含副檔名）是否包含 U+0020；其他 Unicode 空白字元不視為空格。",
     "ja-JP": "ドキュメントのファイル名（拡張子を除く）に U+0020 が含まれるか確認します。その他の Unicode 空白文字はスペースとして扱いません。"
   },
+  "warning": {
+    "en-US": "Cannot check spaces in the file name (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查文件名空格（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查檔案名稱空格（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "ファイル名のスペースを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The file name contains spaces: {actual}.",
+    "zh-CN": "文件名包含空格：{actual}。",
+    "zh-TW": "檔案名稱包含空格：{actual}。",
+    "ja-JP": "ファイル名にスペースが含まれています：{actual}。"
+  },
   "interactive": false
 }

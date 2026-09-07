@@ -20,6 +20,8 @@ export interface ExtendScriptMetadata {
     testedVersions?: string[];
     displayName: Record<string, string>;
     description?: Record<string, string>;
+    warning?: Record<string, string>;
+    error?: Record<string, string>;
     interactive?: boolean;
 }
 

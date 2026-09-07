@@ -23,5 +23,17 @@
     "zh-TW": "收集用於背景圖層存在狀態檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "背景レイヤーの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check the background layer (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查背景图层（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查背景圖層（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "背景レイヤーを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The required background layer is missing: {actual}.",
+    "zh-CN": "缺少要求的背景图层：{actual}。",
+    "zh-TW": "缺少要求的背景圖層：{actual}。",
+    "ja-JP": "必要な背景レイヤーがありません：{actual}。"
+  },
   "interactive": false
 }

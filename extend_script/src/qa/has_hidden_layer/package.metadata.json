@@ -23,5 +23,17 @@
     "zh-TW": "收集用於隱藏圖層檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "非表示レイヤーの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check hidden layers (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查隐藏图层（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查隱藏圖層（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "非表示のレイヤーを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Hidden layers or groups were found: {actual}.",
+    "zh-CN": "发现隐藏的图层或组：{actual}。",
+    "zh-TW": "發現隱藏的圖層或群組：{actual}。",
+    "ja-JP": "非表示のレイヤーまたはグループが見つかりました：{actual}。"
+  },
   "interactive": false
 }

@@ -23,5 +23,17 @@
     "zh-TW": "檢查圖層與群組名稱是否僅使用 ASCII 字母、數字、底線、斜線及 U+0020。",
     "ja-JP": "レイヤー名とグループ名が ASCII 英字、数字、アンダースコア、スラッシュ、U+0020 のみで構成されているか確認します。"
   },
+  "warning": {
+    "en-US": "Cannot check layer-name characters (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查图层名称字符（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查圖層名稱字元（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "レイヤー名の文字を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Layer or group names contain invalid characters: {actual}.",
+    "zh-CN": "图层或组名称包含不允许的字符：{actual}。",
+    "zh-TW": "圖層或群組名稱包含不允許的字元：{actual}。",
+    "ja-JP": "レイヤー名またはグループ名に使用できない文字が含まれています：{actual}。"
+  },
   "interactive": false
 }

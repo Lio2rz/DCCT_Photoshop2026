@@ -23,5 +23,17 @@
     "zh-TW": "收集用於空白圖層檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "空レイヤーの有無の判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check empty layers (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查空图层（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查空圖層（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "空のレイヤーを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Empty layers were found: {actual}.",
+    "zh-CN": "发现空图层：{actual}。",
+    "zh-TW": "發現空圖層：{actual}。",
+    "ja-JP": "空のレイヤーが見つかりました：{actual}。"
+  },
   "interactive": false
 }

@@ -23,5 +23,17 @@
     "zh-TW": "收集用於圖層總數統計的可重現 Photoshop QA 證據。",
     "ja-JP": "レイヤー総数の集計に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check the layer and group count (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查图层与组的数量（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查圖層與群組的數量（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "レイヤーとグループの数を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The top-level layer and group count does not meet the requirement: {actual}.",
+    "zh-CN": "顶层图层与组的数量不符合要求：{actual}。",
+    "zh-TW": "頂層圖層與群組的數量不符合要求：{actual}。",
+    "ja-JP": "最上位のレイヤーとグループの数が要件を満たしていません：{actual}。"
+  },
   "interactive": false
 }

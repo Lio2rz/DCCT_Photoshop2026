@@ -23,5 +23,17 @@
     "zh-TW": "收集用於副檔名小寫檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "拡張子の小文字チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check the file extension (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查文件扩展名（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查檔案副檔名（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "ファイル拡張子を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The file extension must use lowercase letters: {actual}.",
+    "zh-CN": "文件扩展名必须使用小写字母：{actual}。",
+    "zh-TW": "檔案副檔名必須使用小寫字母：{actual}。",
+    "ja-JP": "ファイル拡張子は小文字にする必要があります：{actual}。"
+  },
   "interactive": false
 }

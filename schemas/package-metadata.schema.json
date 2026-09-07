@@ -64,6 +64,12 @@
     "description": {
       "$ref": "#/$defs/localizedString"
     },
+    "warning": {
+      "$ref": "#/$defs/localizedString"
+    },
+    "error": {
+      "$ref": "#/$defs/localizedString"
+    },
     "interactive": {
       "type": "boolean"
     }

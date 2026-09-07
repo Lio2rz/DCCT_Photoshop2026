@@ -23,5 +23,17 @@
     "zh-TW": "收集用於 TGA RLE 壓縮檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "TGA の RLE 圧縮チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check TGA RLE encoding (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查TGA RLE 编码（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查TGA RLE 編碼（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "TGA の RLE エンコードを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The TGA file does not use the required RLE encoding: {actual}.",
+    "zh-CN": "TGA 文件未使用要求的 RLE 编码：{actual}。",
+    "zh-TW": "TGA 檔案未使用要求的 RLE 編碼：{actual}。",
+    "ja-JP": "TGA ファイルが必要な RLE エンコードを使用していません：{actual}。"
+  },
   "interactive": false
 }

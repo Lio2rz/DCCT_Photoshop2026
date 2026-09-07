@@ -23,5 +23,17 @@
     "zh-TW": "收集用於色彩模式檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "カラーモードチェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check color mode and bit depth (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查颜色模式与位深（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查色彩模式與位元深度（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "カラーモードとビット深度を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Color mode or bit depth does not meet the requirements: current {actual}; required {expected}.",
+    "zh-CN": "颜色模式或位深不符合要求：当前 {actual}，要求 {expected}。",
+    "zh-TW": "色彩模式或位元深度不符合要求：目前 {actual}，要求 {expected}。",
+    "ja-JP": "カラーモードまたはビット深度が要件を満たしていません：現在 {actual}、要件 {expected}。"
+  },
   "interactive": false
 }

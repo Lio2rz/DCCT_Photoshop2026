@@ -23,5 +23,17 @@
     "zh-TW": "收集用於圖層名稱語意檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "レイヤー名の意味チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check layer-name meaning (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查图层名称含义（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查圖層名稱含義（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "レイヤー名の意味を確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "Layer or group names were not recognized as meaningful by the lexicon: {actual}.",
+    "zh-CN": "词库未将以下图层或组名称识别为有意义的名称：{actual}。",
+    "zh-TW": "詞庫未將以下圖層或群組名稱識別為有意義的名稱：{actual}。",
+    "ja-JP": "辞書が次のレイヤー名またはグループ名を意味のある名前として認識できませんでした：{actual}。"
+  },
   "interactive": false
 }

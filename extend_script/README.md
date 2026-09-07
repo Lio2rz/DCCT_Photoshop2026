@@ -43,3 +43,75 @@ files into `build/` or the ZIP archive.
 Absolute includes, `JSINCLUDE`, paths outside `extend_script/src/`, E4X, `for each`, modern JavaScript syntax, and
 Node/Browser/UXP runtime APIs are outside the current reproducible ES3 policy. A successful offline package still
 requires validation in an explicitly identified Photoshop host version.
+
+## Localized QA warning and error templates
+
+All 19 QA packages provide top-level `warning` and `error` objects in `package.metadata.json`. Each maps `en-US`,
+`zh-CN`, `zh-TW`, and `ja-JP` directly to a text template. Both fields are optional in Metadata v1 for compatibility
+with other packages; when present, each must contain at least one valid language key with non-blank string content.
+Build and ZIP packaging preserve these fields. The CLI does not render them or accept a new language option.
+
+- `warning` describes an unavailable check: JSX cannot execute, or the required target does not exist or cannot be
+  accessed. Supply `{message}` with the localized execution failure or missing-target reason from the calling tool.
+- `error` describes a completed check whose result violates the requirement. Supply `{actual}` with a readable
+  summary of the failed check, and `{expected}` where the template includes it.
+
+Choose the field by the outcome, not by the rule's configured `Info`, `Warning`, or `Error` severity. These metadata
+keys do not change `RuleResult.status`: an execution failure can have status `error` and use the `warning` template;
+a completed failed check has status `fail` and uses the `error` template. Do not render a failed-check message for a
+successful or skipped check. A missing document prevents background-layer collection and uses `warning`; a successful
+collection reporting `exists: false` means the required background layer is missing and uses `error`.
+
+For example, the Simplified Chinese templates for document dimensions are:
+
+```json
+{
+  "warning": {
+    "zh-CN": "无法检查文档尺寸（JSX 无法执行或目标不存在）：{message}。"
+  },
+  "error": {
+    "zh-CN": "文档尺寸不符合要求：当前 {actual}，要求 {expected}。"
+  }
+}
+```
+
+### Calling-tool formatting contract
+
+Select the exact requested language key within the chosen field; if absent, use `en-US`. If neither exists, the
+calling tool supplies its own generic message. Do not choose an arbitrary translation or switch warning/error fields.
+Replace named placeholders once as literal text, without evaluating expressions or expanding tokens inside inserted
+values. Leave a placeholder unchanged when its parameter is missing. Render the result as plain text.
+
+`message`, `actual`, and `expected` are display strings prepared by the calling tool, not raw collector objects or
+additional metadata fields. Localize reasons, labels, units, and list separators for the selected template language.
+Do not stringify an entire `actual` object as a substitute for a useful summary. Resolve rule parameter overrides and
+defaults before preparing `expected`; the table below refers to those effective parameters.
+
+Every warning uses only `{message}`. Error templates use the following inputs; `actual.*` refers to collector facts,
+while a failing-node list is selected by the external checker from those facts.
+
+| Package | `{actual}` source / display | `{expected}` source / display |
+| --- | --- | --- |
+| `alpha_bit_count` | Channel counts and `bitsPerChannel`; bits/pixel = bits × `channelCount` | — |
+| `background_exist` | `actual.exists` and background name, if available | — |
+| `color_mode_check` | `actual.mode` and `actual.bitsPerChannel`, with readable labels | `mode` and `bitsPerChannel` |
+| `color_threshold_value` | Selected-channel histogram violations | `channel`, `minimum`, `maximum` |
+| `ext_is_lowercase` | `actual.extension` | — |
+| `has_empty_layer` | Names of empty layers selected from `actual.layers` | — |
+| `has_hidden_layer` | Names of hidden layers/groups selected from `actual.layers` | — |
+| `has_over_size_layer` | Failing layer names/bounds against `actual.width` and `actual.height` | — |
+| `has_transparency_pixel` | Transparency findings derived from `actual.histograms` | — |
+| `is_gray` | Non-gray pixel findings derived from `actual.histogram` | — |
+| `is_tga_rle` | `actual.typeCode`, optionally with an encoding label | — |
+| `layer_nameing_copy_check` | Names selected for duplicates or copy suffixes | — |
+| `layer_naming_check` | Invalid layer/group names selected from the `actual` array | — |
+| `layer_naming_meaning_check` | Names rejected by the lexicon evaluation | — |
+| `naming_with_space` | `actual.stem` (file name without extension), checked for ASCII spaces | — |
+| `ps_version` | `actual.version` | Label for `targetMajorVersion`, or its numeric value |
+| `resolution_check` | `actual.width` × `actual.height`, in px | `sizePx` × `sizePx`, in px |
+| `total_layers` | `actual.topLevelCount` (layers and groups at the top level) | — |
+| `zero_fill_opacity_layer` | Names of layers/groups with zero opacity or applicable fill opacity | — |
+
+`alpha_bit_count` and `total_layers` remain information-only checks in this repository. Their error templates are
+available only when an external tool applies its own requirement and determines that the statistics are invalid.
+The templates introduce no thresholds, additional verdicts, or changes to JSX collection or existing check output.

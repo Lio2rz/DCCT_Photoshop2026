@@ -23,5 +23,17 @@
     "zh-TW": "收集用於灰階影像檢查的可重現 Photoshop QA 證據。",
     "ja-JP": "グレースケール判定に必要な再現可能な Photoshop QA 証拠を収集します。"
   },
+  "warning": {
+    "en-US": "Cannot check gray pixels (JSX failure or missing target): {message}.",
+    "zh-CN": "无法检查灰色像素（JSX 无法执行或目标不存在）：{message}。",
+    "zh-TW": "無法檢查灰色像素（JSX 無法執行或目標不存在）：{message}。",
+    "ja-JP": "グレーのピクセルを確認できません（JSX 実行不可または対象なし）：{message}。"
+  },
+  "error": {
+    "en-US": "The image contains non-gray pixels: {actual}.",
+    "zh-CN": "图像包含非灰色像素：{actual}。",
+    "zh-TW": "影像包含非灰色像素：{actual}。",
+    "ja-JP": "画像にグレー以外のピクセルが含まれています：{actual}。"
+  },
   "interactive": false
 }
