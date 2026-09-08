@@ -1,0 +1,21 @@
+[
+  "ext_is_lowercase",
+  "ps_version",
+  "resolution_check",
+  "color_mode_check",
+  "alpha_bit_count",
+  "background_exist",
+  "total_layers",
+  "layer_naming_check",
+  "layer_naming_meaning_check",
+  "layer_nameing_copy_check",
+  "has_empty_layer",
+  "has_hidden_layer",
+  "has_over_size_layer",
+  "zero_fill_opacity_layer",
+  "color_threshold_value",
+  "is_tga_rle",
+  "is_gray",
+  "has_transparency_pixel",
+  "naming_with_space"
+]

@@ -3,6 +3,7 @@ import { zipSync, type Zippable } from "fflate";
 import { errorDiagnostic, type Diagnostic } from "../utils/diagnostics.ts";
 import {
     readBinary,
+    readOptionalBinary,
     replaceDirectoryAtomically,
     sha256,
     writeBinary,
@@ -45,6 +46,7 @@ export async function packageBuildArtifacts(
         ));
 
     let prepared: PreparedPackage[];
+    const groupOrders = new Map<string, Uint8Array>();
     try {
         prepared = await Promise.all(distributableArtifacts.map(async (artifact) => ({
             artifact,
@@ -52,6 +54,15 @@ export async function packageBuildArtifacts(
             metadataCode: await readBinary(artifact.metadataPath),
             ...(artifact.rulePath === undefined ? {} : { ruleCode: await readBinary(artifact.rulePath) }),
         })));
+        const groups = new Set(distributableArtifacts.map((artifact) => (
+            artifact.packageRecord.relativeDirectory.split("/")[0]
+        )));
+        for (const group of groups) {
+            const orderCode = await readOptionalBinary(join(paths.buildRoot, group, "order.json"));
+            if (orderCode !== undefined) {
+                groupOrders.set(group, orderCode);
+            }
+        }
     } catch (error) {
         return {
             artifacts: [],
@@ -76,6 +87,9 @@ export async function packageBuildArtifacts(
                 if (item.ruleCode !== undefined) {
                     entries[`${packagePath}/rule.json`] = item.ruleCode;
                 }
+            }
+            for (const [group, orderCode] of groupOrders) {
+                entries[`${group}/order.json`] = orderCode;
             }
             archiveCode = zipSync(entries, { level: 9, mtime: ZIP_TIMESTAMP });
         }

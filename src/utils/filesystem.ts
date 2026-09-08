@@ -23,6 +23,17 @@ export async function readBinary(path: string): Promise<Uint8Array> {
     return readFile(path);
 }
 
+export async function readOptionalBinary(path: string): Promise<Uint8Array | undefined> {
+    try {
+        return await readBinary(path);
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+            return undefined;
+        }
+        throw error;
+    }
+}
+
 export async function writeText(path: string, value: string): Promise<void> {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, normalizeCrLf(value), "utf8");

@@ -1,6 +1,14 @@
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { errorDiagnostic, type Diagnostic } from "../utils/diagnostics.ts";
-import { normalizeCrLf, replaceDirectoryAtomically, sha256, writeText } from "../utils/filesystem.ts";
+import {
+    normalizeCrLf,
+    readOptionalBinary,
+    replaceDirectoryAtomically,
+    sha256,
+    writeBinary,
+    writeText,
+} from "../utils/filesystem.ts";
 import { fromPortablePath, type WorkspacePaths } from "../utils/paths.ts";
 import { serializeMetadata } from "./metadata.ts";
 import { serializeRuleManifest } from "../rules/manifest.ts";
@@ -52,11 +60,22 @@ export async function buildPackages(
     });
 
     try {
+        const groups = [...new Set(prepared.map((item) => item.packageRecord.relativeDirectory.split("/")[0]))];
+        const groupOrders = await Promise.all(groups.map(async (group) => ({
+            group,
+            code: await readOptionalBinary(join(paths.sourceRoot, group, "order.json")),
+        })));
+
         if (replaceEntireRoot) {
             await replaceDirectoryAtomically(paths.buildRoot, async (temporaryRoot) => {
                 for (const item of prepared) {
                     const packageRoot = fromPortablePath(temporaryRoot, item.packageRecord.relativeDirectory);
                     await writeBuiltPackage(packageRoot, item);
+                }
+                for (const order of groupOrders) {
+                    if (order.code !== undefined) {
+                        await writeBinary(join(temporaryRoot, order.group, "order.json"), order.code);
+                    }
                 }
             });
         } else {
@@ -65,6 +84,14 @@ export async function buildPackages(
                 await replaceDirectoryAtomically(target, async (temporaryDirectory) => {
                     await writeBuiltPackage(temporaryDirectory, item);
                 });
+            }
+            for (const order of groupOrders) {
+                const orderPath = join(paths.buildRoot, order.group, "order.json");
+                if (order.code === undefined) {
+                    await rm(orderPath, { force: true });
+                } else {
+                    await writeBinary(orderPath, order.code);
+                }
             }
         }
     } catch (error) {

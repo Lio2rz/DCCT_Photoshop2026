@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -11,14 +11,18 @@ import { runCreateCommand } from "../src/commands/create.ts";
 import { runExecuteCommand } from "../src/commands/execute.ts";
 import { runPackageCommand } from "../src/commands/package.ts";
 import { runValidateCommand } from "../src/commands/validate.ts";
+import { buildPackages } from "../src/extendscript/builder.ts";
 import { validateEs3Policy } from "../src/extendscript/es3-policy.ts";
 import { createMetadataValidator, type ExtendScriptMetadata } from "../src/extendscript/metadata.ts";
+import { packageBuildArtifacts } from "../src/extendscript/packager.ts";
+import { validateWorkspace } from "../src/extendscript/validator.ts";
 import {
     executeExtendScriptFile,
     type ExtendScriptExecutionRequest,
     type ProcessRequest,
 } from "../src/extendscript/executor.ts";
 import type { CommandContext } from "../src/utils/diagnostics.ts";
+import { createWorkspacePaths } from "../src/utils/paths.ts";
 
 const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const schemaSource = join(repositoryRoot, "schemas", "package-metadata.schema.json");
@@ -226,7 +230,33 @@ test("all QA packages provide distinct execution warnings and failed-check error
     }
 });
 
-test("build and ZIP packaging preserve every QA localized template", async (context) => {
+test("QA order lists every package in requirements C01 through C19 order", async () => {
+    const qaRoot = join(repositoryRoot, "extend_script", "src", "qa");
+    const requirements = await readFile(join(
+        repositoryRoot, "docs", "2026-08-21-ps-qa-checks-requirements.md",
+    ), "utf8");
+    const checks = [...requirements.matchAll(/^### (C\d{2}) (\w+) /gm)];
+    assert.deepEqual(checks.map((match) => match[1]), Array.from(
+        { length: 19 }, (_, index) => `C${String(index + 1).padStart(2, "0")}`,
+    ));
+    const expectedOrder = checks.map((match) => match[2]
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+        .toLowerCase());
+    const order: string[] = JSON.parse(await readFile(join(qaRoot, "order.json"), "utf8"));
+    assert.deepEqual(order, expectedOrder);
+    assert.equal(new Set(order).size, 19);
+    const packageNames = (await readdir(qaRoot, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory() && entry.name !== "_shared")
+        .map((entry) => entry.name);
+    assert.deepEqual([...order].sort(), packageNames.sort());
+    for (const name of order) {
+        const metadata = JSON.parse(await readFile(join(qaRoot, name, "package.metadata.json"), "utf8"));
+        assert.equal(metadata.id, `photoshop.qa.${name}`);
+    }
+});
+
+test("build and ZIP packaging preserve every QA localized template and group order", async (context) => {
     const commandContext = await createTemporaryWorkspace(context);
     await copyFile(
         join(repositoryRoot, "schemas", "rule-manifest.schema.json"),
@@ -238,6 +268,10 @@ test("build and ZIP packaging preserve every QA localized template", async (cont
         .filter((path) => path.endsWith("package.metadata.json"));
     const build = await runBuildCommand([], commandContext);
     assert.equal(build.exitCode, 0, JSON.stringify(build.diagnostics));
+    const orderCode = await readFile(join(sourceRoot, "order.json"));
+    assert.deepEqual(await readFile(join(
+        commandContext.repositoryRoot, "extend_script", "build", "qa", "order.json",
+    )), orderCode);
     for (const path of metadataPaths) {
         const source = JSON.parse(await readFile(join(sourceRoot, path), "utf8"));
         const built = JSON.parse(await readFile(join(
@@ -252,11 +286,141 @@ test("build and ZIP packaging preserve every QA localized template", async (cont
         commandContext.repositoryRoot, "extend_script", "dist", "extend_script.zip",
     )));
     assert.equal(Object.keys(archive).filter((path) => path.endsWith("package.metadata.json")).length, 19);
+    assert.deepEqual(Buffer.from(archive["qa/order.json"]), orderCode);
+    assert.equal(Object.keys(archive).filter((path) => path.endsWith("/order.json")).length, 1);
     for (const path of metadataPaths) {
         const source = JSON.parse(await readFile(join(sourceRoot, path), "utf8"));
         const archived = JSON.parse(strFromU8(archive[`qa/${path.replaceAll("\\", "/")}`]));
         assert.deepEqual(archived, source, path);
     }
+});
+
+test("full and selected builds sync complete group orders and preserve sibling packages", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    const paths = createWorkspacePaths(commandContext.repositoryRoot);
+    for (const [group, name] of [["document", "create"], ["document", "close"], ["layer", "rename"]]) {
+        const created = await runCreateCommand(createArguments(
+            `${group}/${name}`, `photoshop.${group}.${name}`, `${name}.jsx`, name,
+        ), commandContext);
+        assert.equal(created.exitCode, 0);
+    }
+    const sourceOrder = join(paths.sourceRoot, "document", "order.json");
+    const builtOrder = join(paths.buildRoot, "document", "order.json");
+    const originalOrder = Buffer.from('[\n  "close",\r\n  "create"\n]\n');
+    const layerOrder = Buffer.from('["rename"]');
+    await writeFile(sourceOrder, originalOrder);
+    await writeFile(join(paths.sourceRoot, "layer", "order.json"), layerOrder);
+
+    assert.equal((await runBuildCommand(["--path", "document/create"], commandContext)).exitCode, 0);
+    assert.deepEqual(await readFile(builtOrder), originalOrder);
+    await assert.rejects(readFile(join(paths.buildRoot, "document", "close", "close.jsx")), { code: "ENOENT" });
+    assert.equal((await runBuildCommand([], commandContext)).exitCode, 0);
+    assert.deepEqual(await readFile(builtOrder), originalOrder);
+    const siblingEntry = join(paths.buildRoot, "document", "close", "close.jsx");
+    const siblingCode = await readFile(siblingEntry);
+
+    const updatedOrder = Buffer.from('[ "create", "close" ]\n');
+    await writeFile(sourceOrder, updatedOrder);
+    await writeFile(join(paths.sourceRoot, "layer", "order.json"), '[ "rename" ]\n');
+    await writeFile(join(paths.sourceRoot, "document", "create", "create.jsx"), "var updatedEntry = true;\n");
+    assert.equal((await runBuildCommand(["--id", "photoshop.document.create"], commandContext)).exitCode, 0);
+    assert.deepEqual(await readFile(builtOrder), updatedOrder);
+    assert.deepEqual(await readFile(siblingEntry), siblingCode);
+    assert.deepEqual(await readFile(join(paths.buildRoot, "layer", "order.json")), layerOrder);
+    assert.match(await readFile(join(paths.buildRoot, "document", "create", "create.jsx"), "utf8"), /updatedEntry/);
+
+    await rm(sourceOrder);
+    assert.equal((await runBuildCommand(["--path", "document/create"], commandContext)).exitCode, 0);
+    await assert.rejects(readFile(builtOrder), { code: "ENOENT" });
+    assert.deepEqual(await readFile(siblingEntry), siblingCode);
+    await writeFile(sourceOrder, updatedOrder);
+    assert.equal((await runBuildCommand([], commandContext)).exitCode, 0);
+    assert.deepEqual(await readFile(builtOrder), updatedOrder);
+    await rm(sourceOrder);
+    assert.equal((await runBuildCommand([], commandContext)).exitCode, 0);
+    await assert.rejects(readFile(builtOrder), { code: "ENOENT" });
+});
+
+test("ZIP preserves staged group orders, deterministic output, and package counts", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    const paths = createWorkspacePaths(commandContext.repositoryRoot);
+    for (const [group, name] of [["document", "create"], ["document", "close"], ["example", "hello_world"]]) {
+        const created = await runCreateCommand(createArguments(
+            `${group}/${name}`, `photoshop.${group}.${name}`, `${name}.jsx`, name,
+        ), commandContext);
+        assert.equal(created.exitCode, 0);
+    }
+    const orderCode = Buffer.from('[\n "close", "create"\n]\n');
+    const sourceOrder = join(paths.sourceRoot, "document", "order.json");
+    await writeFile(sourceOrder, orderCode);
+    await writeFile(join(paths.sourceRoot, "example", "order.json"), '["hello_world"]');
+    const validation = await validateWorkspace(paths);
+    assert.deepEqual(validation.diagnostics, []);
+    const build = await buildPackages(paths, validation.packages, true);
+    assert.deepEqual(build.diagnostics, []);
+    await writeFile(sourceOrder, '["create", "close"]');
+    await mkdir(join(paths.buildRoot, "unused"));
+    await writeFile(join(paths.buildRoot, "unused", "order.json"), "[]");
+    await writeFile(join(paths.buildRoot, "document", "notes.txt"), "not a distribution artifact");
+
+    const packaged = await packageBuildArtifacts(paths, build.artifacts);
+    assert.deepEqual(packaged.diagnostics, []);
+    assert.equal(packaged.artifacts.length, 1);
+    assert.equal(packaged.artifacts[0].packageCount, 2);
+    const archiveCode = await readFile(packaged.artifacts[0].archivePath);
+    const archive = unzipSync(archiveCode);
+    assert.deepEqual(Object.keys(archive).sort(), [
+        "document/close/close.jsx",
+        "document/close/package.metadata.json",
+        "document/create/create.jsx",
+        "document/create/package.metadata.json",
+        "document/order.json",
+    ]);
+    assert.deepEqual(Buffer.from(archive["document/order.json"]), orderCode);
+    assert.equal(await readFile(join(paths.buildRoot, "example", "order.json"), "utf8"), '["hello_world"]');
+    const repeated = await packageBuildArtifacts(paths, build.artifacts);
+    assert.deepEqual(repeated, packaged);
+    assert.deepEqual(await readFile(packaged.artifacts[0].archivePath), archiveCode);
+});
+
+test("group order read and write errors return diagnostics and preserve previous full outputs", async (context) => {
+    const commandContext = await createTemporaryWorkspace(context);
+    const paths = createWorkspacePaths(commandContext.repositoryRoot);
+    assert.equal((await runCreateCommand(createArguments(), commandContext)).exitCode, 0);
+    const sourceOrder = join(paths.sourceRoot, "document", "order.json");
+    const builtOrder = join(paths.buildRoot, "document", "order.json");
+    const orderCode = Buffer.from('["create"]');
+    await writeFile(sourceOrder, orderCode);
+    const validation = await validateWorkspace(paths);
+    assert.deepEqual(validation.diagnostics, []);
+    const build = await buildPackages(paths, validation.packages, true);
+    assert.deepEqual(build.diagnostics, []);
+    const packaged = await packageBuildArtifacts(paths, build.artifacts);
+    assert.deepEqual(packaged.diagnostics, []);
+    const archivePath = packaged.artifacts[0].archivePath;
+    const archiveCode = await readFile(archivePath);
+    const entryCode = await readFile(build.artifacts[0].entryPath);
+
+    await rm(sourceOrder);
+    await mkdir(sourceOrder);
+    const failedBuild = await runBuildCommand([], commandContext);
+    assert.equal(failedBuild.exitCode, 1);
+    assert.ok(failedBuild.diagnostics.some((diagnostic) => diagnostic.code === "BUILD_WRITE"));
+    assert.deepEqual(await readFile(builtOrder), orderCode);
+    assert.deepEqual(await readFile(build.artifacts[0].entryPath), entryCode);
+
+    await rm(builtOrder);
+    await mkdir(builtOrder);
+    const failedPackage = await packageBuildArtifacts(paths, build.artifacts);
+    assert.deepEqual(failedPackage.artifacts, []);
+    assert.ok(failedPackage.diagnostics.some((diagnostic) => diagnostic.code === "PACKAGE_READ"));
+    assert.deepEqual(await readFile(archivePath), archiveCode);
+
+    await rmdir(sourceOrder);
+    await writeFile(sourceOrder, orderCode);
+    const failedWrite = await runBuildCommand(["--path", "document/create"], commandContext);
+    assert.equal(failedWrite.exitCode, 1);
+    assert.ok(failedWrite.diagnostics.some((diagnostic) => diagnostic.code === "BUILD_WRITE"));
 });
 
 test("include validation rejects cycles, absolute paths, and source escapes", async (context) => {
