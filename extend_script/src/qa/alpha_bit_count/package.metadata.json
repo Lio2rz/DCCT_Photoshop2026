@@ -18,10 +18,10 @@
     "ja-JP": "Alpha ビット数"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Alpha Bit Count.",
-    "zh-CN": "收集用于 Alpha 位数检查的可复现 Photoshop QA 证据。",
-    "zh-TW": "收集用於 Alpha 位元數檢查的可重現 Photoshop QA 證據。",
-    "ja-JP": "Alpha ビット数チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
+    "en-US": "Collect channel statistics and compare depth with a selected 1, 8, 16, or 32 bits/channel; default: 8.",
+    "zh-CN": "收集通道统计并检查每通道位深，可选 1、8、16、32 位，默认 8 位。",
+    "zh-TW": "收集通道統計並檢查每通道位元深度，可選 1、8、16、32 位元，預設 8 位元。",
+    "ja-JP": "チャンネル統計を収集し、1・8・16・32 ビットから選択した深度と比較します。既定値は 8 です。"
   },
   "warning": {
     "en-US": "Cannot check channel and bit-depth statistics (JSX failure or missing target): {message}.",
@@ -30,10 +30,10 @@
     "ja-JP": "チャンネルとビット深度の統計を確認できません（JSX 実行不可または対象なし）：{message}。"
   },
   "error": {
-    "en-US": "Channel and bit-depth statistics do not meet the requirements: {actual}.",
-    "zh-CN": "通道与位深统计不符合要求：{actual}。",
-    "zh-TW": "通道與位元深度統計不符合要求：{actual}。",
-    "ja-JP": "チャンネルとビット深度の統計が要件を満たしていません：{actual}。"
+    "en-US": "Bit depth per channel does not match the selection: current {actual}; expected {expected}.",
+    "zh-CN": "每通道位深不符合所选条件：当前 {actual}，要求 {expected}。",
+    "zh-TW": "每通道位元深度不符合所選條件：目前 {actual}，要求 {expected}。",
+    "ja-JP": "チャンネルごとのビット深度が選択値と一致しません：現在 {actual}、要件 {expected}。"
   },
   "interactive": false
 }

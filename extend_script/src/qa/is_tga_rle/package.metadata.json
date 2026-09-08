@@ -12,28 +12,28 @@
     "minVersion": "13.0"
   },
   "displayName": {
-    "en-US": "Is TGA RLE",
-    "zh-CN": "TGA 是否使用 RLE",
-    "zh-TW": "TGA 是否使用 RLE",
+    "en-US": "TGA RLE Compression Check",
+    "zh-CN": "TGA RLE 压缩检查",
+    "zh-TW": "TGA RLE 壓縮檢查",
     "ja-JP": "TGA の RLE 圧縮チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Is TGA RLE.",
-    "zh-CN": "收集用于 TGA RLE 压缩检查的可复现 Photoshop QA 证据。",
-    "zh-TW": "收集用於 TGA RLE 壓縮檢查的可重現 Photoshop QA 證據。",
-    "ja-JP": "TGA の RLE 圧縮チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
+    "en-US": "Require saved TGA files to use RLE: header image type must be 9, 10, 32, or 33. Other formats are skipped.",
+    "zh-CN": "检查已保存 TGA 文件的文件头图像类型码，要求为 9、10、32 或 33；其他格式不适用，文件读取失败时报错。",
+    "zh-TW": "檢查已儲存 TGA 檔案的標頭影像類型碼，要求為 9、10、32 或 33；其他格式不適用，檔案讀取失敗時回報錯誤。",
+    "ja-JP": "保存済み TGA のヘッダー画像タイプが 9・10・32・33 のいずれかであることを確認します。他の形式は対象外です。"
   },
   "warning": {
-    "en-US": "Cannot check TGA RLE encoding (JSX failure or missing target): {message}.",
-    "zh-CN": "无法检查TGA RLE 编码（JSX 无法执行或目标不存在）：{message}。",
-    "zh-TW": "無法檢查TGA RLE 編碼（JSX 無法執行或目標不存在）：{message}。",
-    "ja-JP": "TGA の RLE エンコードを確認できません（JSX 実行不可または対象なし）：{message}。"
+    "en-US": "Cannot read the saved TGA file header: {message}.",
+    "zh-CN": "无法读取已保存 TGA 文件的文件头：{message}。",
+    "zh-TW": "無法讀取已儲存 TGA 檔案的標頭：{message}。",
+    "ja-JP": "保存済み TGA ファイルのヘッダーを読み取れません：{message}。"
   },
   "error": {
-    "en-US": "The TGA file does not use the required RLE encoding: {actual}.",
-    "zh-CN": "TGA 文件未使用要求的 RLE 编码：{actual}。",
-    "zh-TW": "TGA 檔案未使用要求的 RLE 編碼：{actual}。",
-    "ja-JP": "TGA ファイルが必要な RLE エンコードを使用していません：{actual}。"
+    "en-US": "TGA header image type {actual} fails the RLE requirement; accepted types: 9, 10, 32, 33.",
+    "zh-CN": "TGA 文件头图像类型码 {actual} 不符合 RLE 要求；允许的类型码为 9、10、32、33。",
+    "zh-TW": "TGA 檔案標頭影像類型碼 {actual} 不符合 RLE 要求；允許的類型碼為 9、10、32、33。",
+    "ja-JP": "TGA ヘッダー画像タイプ {actual} は RLE 要件を満たしません。許可される値は 9・10・32・33 です。"
   },
   "interactive": false
 }

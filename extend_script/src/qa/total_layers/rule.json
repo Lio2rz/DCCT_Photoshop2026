@@ -11,5 +11,24 @@
   },
   "target": {
     "type": "layers"
+  },
+  "parameters": {
+    "op": {
+      "type": "select",
+      "options": [
+        { "label": "=", "value": "eq" },
+        { "label": "!=", "value": "neq" },
+        { "label": ">", "value": "gt" },
+        { "label": ">=", "value": "gte" },
+        { "label": "<", "value": "lt" },
+        { "label": "<=", "value": "lte" }
+      ],
+      "default": "eq"
+    },
+    "count": {
+      "type": "integer",
+      "default": 1,
+      "minimum": 0
+    }
   }
 }

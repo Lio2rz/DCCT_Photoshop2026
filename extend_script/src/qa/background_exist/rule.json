@@ -11,5 +11,15 @@
   },
   "target": {
     "type": "layers"
+  },
+  "parameters": {
+    "expected": {
+      "type": "select",
+      "options": [
+        { "label": "yes", "value": "yes" },
+        { "label": "no", "value": "no" }
+      ],
+      "default": "yes"
+    }
   }
 }

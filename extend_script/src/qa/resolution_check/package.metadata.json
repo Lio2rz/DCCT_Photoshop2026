@@ -18,10 +18,10 @@
     "ja-JP": "解像度チェック"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Resolution Check.",
-    "zh-CN": "收集用于分辨率检查的可复现 Photoshop QA 证据。",
-    "zh-TW": "收集用於解析度檢查的可重現 Photoshop QA 證據。",
-    "ja-JP": "解像度チェックに必要な再現可能な Photoshop QA 証拠を収集します。"
+    "en-US": "Collect document dimensions and compare width and height separately in pixels; defaults: 2048x2048.",
+    "zh-CN": "收集文档像素尺寸，分别精确匹配宽度 w 和高度 h，默认均为 2048。",
+    "zh-TW": "收集文件像素尺寸，分別精確比對寬度 w 和高度 h，預設均為 2048。",
+    "ja-JP": "ドキュメントのピクセル寸法を収集し、幅 w と高さ h を個別に比較します。既定値は各 2048 です。"
   },
   "warning": {
     "en-US": "Cannot check document dimensions (JSX failure or missing target): {message}.",

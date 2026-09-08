@@ -9,7 +9,7 @@
 | Checker | `photoshop.qa.isTgaRLE` |
 | Category / Severity / Target | `File` / `Error` / `file` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
-| 参数 | 无 |
+| 参数 | 无；按文件头图像类型码检查 RLE |
 
 源码：[JSX](../../../../../extend_script/src/qa/is_tga_rle/is_tga_rle.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/is_tga_rle/package.metadata.json) ·
@@ -66,17 +66,36 @@ Collector 要求活动文档已经保存，使用 `Document.Path` 与 `Document.
 
 ## Checker 判定
 
-- 扩展名不是大小写形式的 TGA：`skip/info`，`skipReason=notApplicable`。
+- Checker 使用 `/^tga$/i` 检查 `actual.extension`，与 JSX 一致；其它格式返回 `skip/info`，
+  `skipReason=notApplicable`。
 - `openError`：error，代码 `FILE_OPEN`。
 - 其它非 `ok` 读取状态：error，代码 `FILE_READ`。
-- 类型码 9、10、32、33：`pass/right`，表示 RLE。
-- 其它类型码：`fail/error`。
+- 成功读取后，Checker 检查 `actual.typeCode` 是否属于固定 RLE 类型码集合 `9、10、32、33`；
+  匹配时返回 `pass/right`，其它类型码返回 `fail/error`。结果说明包含实际类型码和固定要求。
+- `readState` 不属于适用范围过滤条件：文件打开或读取失败必须报告错误，不能被过滤成“不适用”。
+- 不提供 yes/no 选项，也不读取布尔型 RLE 事实。旧请求中的 `expected` 已移除，传入时返回
+  `RULE_PARAMETER_UNKNOWN`，不会执行 JSX。
+
+Manifest 仅声明身份、兼容性、Checker 和文件目标。按 Rule Manifest 契约，Checker 已提供明确默认行为时，
+可以省略 `appliesWhen` 和 `assertion`。本项的 `actual` 是包含三个字段的对象，不能用针对标量的
+`assertion: in [9,10,32,33]` 表达字段判断，也不应让 Checker 私自把通用断言重定向到 `typeCode`。
+
+该规则固定检查已保存 TGA 文件是否满足 RLE 类型码要求，无需参数。请求可省略，或仅传入：
+
+```json
+{
+    "schemaVersion": 1
+}
+```
 
 Collector 只读文件头，不保存或重新编码 TGA。相同文件重复执行结果稳定。
 
 离线合约测试覆盖混合大小写 `TgA`、RLE type 10、重复执行、文件关闭，以及三个字面量 `|` 位置均不打开文件。
 
 ## 验证证据
+
+以下为既有 Photoshop 26.11.0 采集证据。固定检查的文件适用范围、类型码判断和读取失败行为由离线 Checker
+和命令测试覆盖，本次未新增 Photoshop 宿主实测声明。
 
 - Photoshop 26.11.0（`zh_CN`）使用 `TargaSaveOptions.rleCompression=true` 生成的真实 TGA 返回
   `extension="tga"`、`readState="ok"`、`typeCode=10`，Rule Host 判定 pass。
@@ -85,8 +104,8 @@ Collector 只读文件头，不保存或重新编码 TGA。相同文件重复执
 - Windows 文件名不能包含 `|`，因此三个伪扩展名分支属于离线合约验证，不标记为当前宿主实测。
 
 ```powershell
-pnpm cli -- build extend_script --path qa/is_tga_rle
-pnpm cli -- check extend_script --path qa/is_tga_rle --json
+pnpm cli build extend_script --path qa/is_tga_rle
+pnpm cli check extend_script --path qa/is_tga_rle --json
 ```
 
 <!-- END: auto-generated -->

@@ -21,11 +21,11 @@ Collector、`package.metadata.json` 和 `rule.json` 组成。Collector 在 Photo
 | --- | --- | --- | --- | --- |
 | C01 | [ext_is_lowercase](ext-is-lowercase.md) | File | 无 | 只读 |
 | C02 | [ps_version](ps-version.md) | Host | `targetMajorVersion=27` | 只读 |
-| C03 | [resolution_check](resolution-check.md) | Document | `sizePx=2048` | 只读 |
+| C03 | [resolution_check](resolution-check.md) | Document | `w=2048`、`h=2048` | 只读 |
 | C04 | [color_mode_check](color-mode-check.md) | Color | `mode`、`bitsPerChannel` 必填 | 只读 |
-| C05 | [alpha_bit_count](alpha-bit-count.md) | Channel | 无 | 只读 |
-| C06 | [background_exist](background-exist.md) | Layer | 无 | 只读 |
-| C07 | [total_layers](total-layers.md) | Layer | 无 | 只读 |
+| C05 | [alpha_bit_count](alpha-bit-count.md) | Channel | `bitsPerChannel=8` | 只读 |
+| C06 | [background_exist](background-exist.md) | Layer | `expected=yes` | 只读 |
+| C07 | [total_layers](total-layers.md) | Layer | `op=eq`、`count=1` | 只读 |
 | C08 | [layer_naming_check](layer-naming-check.md) | Naming | 无 | 只读 |
 | C09 | [layer_naming_meaning_check](layer-naming-meaning-check.md) | Naming | Lexicon `en-US` | 只读 |
 | C10 | [layer_nameing_copy_check](layer-nameing-copy-check.md) | Naming | 无 | 只读 |
@@ -34,7 +34,7 @@ Collector、`package.metadata.json` 和 `rule.json` 组成。Collector 在 Photo
 | C13 | [has_over_size_layer](has-over-size-layer.md) | Layer | 无 | 只读 |
 | C14 | [zero_fill_opacity_layer](zero-fill-opacity-layer.md) | Layer | 无 | 只读 |
 | C15 | [color_threshold_value](color-threshold-value.md) | Color | `channel` 必填，`minimum=40`、`maximum=239` | 隔离副本 |
-| C16 | [is_tga_rle](is-tga-rle.md) | File | 无 | 只读文件字节 |
+| C16 | [is_tga_rle](is-tga-rle.md) | File | 无；固定 RLE 检查 | 只读文件字节 |
 | C17 | [is_gray](is-gray.md) | Color | 无 | 隔离副本与临时调整层 |
 | C18 | [has_transparency_pixel](has-transparency-pixel.md) | Transparency | 无 | 隔离副本与临时图层 |
 | C19 | [naming_with_space](naming-with-space.md) | File | 无 | 只读 |

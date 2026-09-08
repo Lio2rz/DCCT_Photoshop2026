@@ -92,8 +92,8 @@ while a failing-node list is selected by the external checker from those facts.
 
 | Package | `{actual}` source / display | `{expected}` source / display |
 | --- | --- | --- |
-| `alpha_bit_count` | Channel counts and `bitsPerChannel`; bits/pixel = bits × `channelCount` | — |
-| `background_exist` | `actual.exists` and background name, if available | — |
+| `alpha_bit_count` | `actual.bitsPerChannel`; retain channel statistics as context | `bitsPerChannel` (default 8) |
+| `background_exist` | `actual.exists` and background name, if available | `expected`: yes/no (default yes) |
 | `color_mode_check` | `actual.mode` and `actual.bitsPerChannel`, with readable labels | `mode` and `bitsPerChannel` |
 | `color_threshold_value` | Selected-channel histogram violations | `channel`, `minimum`, `maximum` |
 | `ext_is_lowercase` | `actual.extension` | — |
@@ -102,16 +102,26 @@ while a failing-node list is selected by the external checker from those facts.
 | `has_over_size_layer` | Failing layer names/bounds against `actual.width` and `actual.height` | — |
 | `has_transparency_pixel` | Transparency findings derived from `actual.histograms` | — |
 | `is_gray` | Non-gray pixel findings derived from `actual.histogram` | — |
-| `is_tga_rle` | `actual.typeCode`, optionally with an encoding label | — |
+| `is_tga_rle` | Numeric `actual.typeCode` from the saved TGA header | —; fixed types 9, 10, 32, 33 in the template |
 | `layer_nameing_copy_check` | Names selected for duplicates or copy suffixes | — |
 | `layer_naming_check` | Invalid layer/group names selected from the `actual` array | — |
 | `layer_naming_meaning_check` | Names rejected by the lexicon evaluation | — |
 | `naming_with_space` | `actual.stem` (file name without extension), checked for ASCII spaces | — |
 | `ps_version` | `actual.version` | Label for `targetMajorVersion`, or its numeric value |
-| `resolution_check` | `actual.width` × `actual.height`, in px | `sizePx` × `sizePx`, in px |
-| `total_layers` | `actual.topLevelCount` (layers and groups at the top level) | — |
+| `resolution_check` | `actual.width` × `actual.height`, in px | `w` × `h`, in px (each defaults to 2048) |
+| `total_layers` | `actual.topLevelCount` (layers and groups at the top level) | `op` and `count` (default eq 1) |
 | `zero_fill_opacity_layer` | Names of layers/groups with zero opacity or applicable fill opacity | — |
 
-`alpha_bit_count` and `total_layers` remain information-only checks in this repository. Their error templates are
-available only when an external tool applies its own requirement and determines that the statistics are invalid.
-The templates introduce no thresholds, additional verdicts, or changes to JSX collection or existing check output.
+`alpha_bit_count` compares the selected 1/8/16/32 bits per channel. `total_layers` compares the top-level count
+with a non-negative integer using eq/neq/gt/gte/lt/lte. Both retain Info severity but return fail when
+their condition is unmet.
+The four configurable checks return pass/right when the condition matches and fail/error otherwise; JSX only collects
+facts. `is_tga_rle` has no parameters: its manifest delegates the fixed check to `photoshop.qa.isTgaRLE`
+for a file target. The checker limits applicability to TGA extensions and accepts image types 9, 10, 32, and 33
+after a successful header read.
+Its object-shaped `actual` is not subject to a scalar manifest assertion; no implicit assertion field mapping is used.
+Non-TGA files are skipped; opening or reading a TGA file unsuccessfully is an error.
+Legacy `expected` requests are rejected.
+
+Resolution parameters `w` and `h` must be positive integers and match both dimensions exactly. The former `sizePx`
+parameter is rejected as unknown; migrate existing requests to `w` and `h`. Omitted parameters use their own defaults.

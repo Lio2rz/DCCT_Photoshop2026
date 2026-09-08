@@ -11,5 +11,17 @@
   },
   "target": {
     "type": "channels"
+  },
+  "parameters": {
+    "bitsPerChannel": {
+      "type": "select",
+      "options": [
+        { "label": "1 bit", "value": 1 },
+        { "label": "8 bit", "value": 8 },
+        { "label": "16 bit", "value": 16 },
+        { "label": "32 bit", "value": 32 }
+      ],
+      "default": 8
+    }
   }
 }

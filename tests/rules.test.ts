@@ -11,6 +11,15 @@ import type {
     RuleParameterDefinition,
 } from "../src/rules/types.ts";
 
+const configurableRules = new Map<string, RuleManifest>(await Promise.all([
+    "background_exist", "alpha_bit_count", "is_tga_rle", "resolution_check", "total_layers",
+].map(async (packageName): Promise<[string, RuleManifest]> => {
+    const rule = JSON.parse(await readFile(new URL(
+        `../extend_script/src/qa/${packageName}/rule.json`, import.meta.url,
+    ), "utf8")) as RuleManifest;
+    return [rule.checker, rule];
+})));
+
 function manifest(
     checker: string,
     parameters?: Record<string, RuleParameterDefinition>,
@@ -31,7 +40,7 @@ function evaluate(
     overrides?: Record<string, unknown>,
 ) {
     return evaluateRule({
-        manifest: manifest(checker, parameters),
+        manifest: manifest(checker, parameters ?? configurableRules.get(checker)?.parameters),
         collector: { actual, evidence: [{ kind: "fact" as const, source: "test" }] },
         parameterOverrides: overrides,
     });
@@ -172,12 +181,13 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
     }, versionParameters, { targetMajorVersion: 28 })).status, "error");
 
     const resolutionParameters = {
-        sizePx: { type: "number", default: 2048 },
+        w: { type: "integer", default: 2048, minimum: 1 },
+        h: { type: "integer", default: 2048, minimum: 1 },
     } as const;
     assert.equal((await evaluate("photoshop.qa.resolutionCheck", {
         width: 2048,
         height: 2048,
-    }, resolutionParameters)).res_des, "The dimensions are correct.");
+    }, resolutionParameters)).res_des, "Dimensions: 2048x2048 px; expected: 2048x2048 px.");
     assert.equal((await evaluate("photoshop.qa.resolutionCheck", {
         width: 2048,
         height: 2047,
@@ -252,8 +262,9 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         spotChannelCount: 0,
         unknownChannelCount: 0,
     });
-    assert.equal(alpha.res_des, "Alpha channels: 1; 32 bits/pixel.");
-    assert.equal(alpha.icon, "info");
+    assert.equal(alpha.res_des,
+        "Alpha channels: 1; 32 bits/pixel. Bit depth: 8 bits/channel; expected: 8 bits/channel.");
+    assert.equal(alpha.icon, "right");
     assert.equal((await evaluate("photoshop.qa.alphaBitCount", {
         alphaChannelCount: 0,
         bitsPerChannel: 8,
@@ -263,7 +274,7 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         mode: 2,
         spotChannelCount: 0,
         unknownChannelCount: 0,
-    })).res_des, "No alpha channels; 32 bits/pixel.");
+    })).res_des, "No alpha channels; 32 bits/pixel. Bit depth: 8 bits/channel; expected: 8 bits/channel.");
     assert.equal((await evaluate("photoshop.qa.alphaBitCount", {
         alphaChannelCount: 0,
         bitsPerChannel: 8,
@@ -273,7 +284,8 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
         mode: 2,
         spotChannelCount: 1,
         unknownChannelCount: 0,
-    })).res_des, "No alpha channels; spot channels: 1; 40 bits/pixel.");
+    })).res_des,
+        "No alpha channels; spot channels: 1; 40 bits/pixel. Bit depth: 8 bits/channel; expected: 8 bits/channel.");
 
     assert.equal((await evaluate("photoshop.qa.backgroundExist", {
         exists: true,
@@ -294,8 +306,133 @@ test("C01-C07 evaluators emit English messages and preserve basic COM values", a
     })).status, "fail");
     assert.equal(
         (await evaluate("photoshop.qa.totalLayers", { topLevelCount: 7 })).res_des,
-        "Top-level layers and groups: 7.",
+        "Top-level layers and groups: 7; expected: eq 1.",
     );
+});
+
+test("background yes/no conditions compare both existence states", async () => {
+    for (const expected of ["yes", "no"]) {
+        for (const exists of [true, false]) {
+            const actual = { exists, name: exists ? "背景" : null, node: exists ? node : null };
+            const checked = await evaluate("photoshop.qa.backgroundExist", actual, undefined, { expected });
+            const passed = exists === (expected === "yes");
+            assert.equal(checked.status, passed ? "pass" : "fail");
+            assert.equal(checked.icon, passed ? "right" : "error");
+            assert.equal(checked.actual, actual);
+            assert.match(checked.res_des, new RegExp(`exists: ${exists ? "yes" : "no"}; expected: ${expected}`));
+        }
+    }
+});
+
+test("TGA manifest delegates fixed RLE semantics to its checker without scalar assertions or parameters", async () => {
+    const rule = configurableRules.get("photoshop.qa.isTgaRLE")!;
+    assert.equal(rule.parameters, undefined);
+    assert.equal(rule.appliesWhen, undefined);
+    assert.equal(rule.assertion, undefined);
+    assert.deepEqual(rule.target, { type: "file" });
+    const evidence = [{ kind: "fact" as const, source: "TGA.header.imageType" }];
+    for (const extension of ["tga", "TGA", "TgA"]) {
+        for (const typeCode of [9, 10, 32, 33, 0, 1, 2, 3, 11, 255]) {
+            const actual = { extension, readState: "ok", typeCode };
+            const checked = await evaluateRule({ manifest: rule, collector: { actual, evidence } });
+            const passed = [9, 10, 32, 33].includes(typeCode);
+            assert.equal(checked.status, passed ? "pass" : "fail", `${extension}: ${typeCode}`);
+            assert.equal(checked.icon, passed ? "right" : "error");
+            assert.equal(checked.actual, actual);
+            assert.equal(checked.evidence, evidence);
+            assert.equal(checked.res_des, `TGA header image type: ${typeCode}; required RLE types: 9, 10, 32, 33.`);
+        }
+    }
+    for (const extension of ["png", "psd", "", "|GA", "T|A", "TG|"]) {
+        const skipped = await evaluateRule({
+            manifest: rule,
+            collector: { actual: { extension, readState: "notApplicable", typeCode: null }, evidence },
+        });
+        assert.equal(skipped.status, "skip");
+        assert.equal(skipped.skipReason, "notApplicable");
+    }
+    for (const [readState, code] of [["openError", "FILE_OPEN"], ["readError", "FILE_READ"]]) {
+        const checked = await evaluateRule({
+            manifest: rule,
+            collector: { actual: { extension: "tga", readState, typeCode: null }, evidence },
+        });
+        assert.equal(checked.status, "error");
+        assert.equal(checked.error?.code, code);
+    }
+});
+
+test("alpha bit depth compares all four options independently of channel statistics", async () => {
+    for (const bitsPerChannel of [1, 8, 16, 32]) {
+        for (const expected of [1, 8, 16, 32]) {
+            for (const channelKinds of [
+                ["component"],
+                ["component", "component", "component", "maskedArea", "spotColor", "unknown"],
+            ]) {
+                const actual = {
+                    bitsPerChannel,
+                    channelCount: channelKinds.length,
+                    channelKinds,
+                    alphaChannelCount: channelKinds.length === 1 ? 0 : 1,
+                    componentChannelCount: channelKinds.length === 1 ? 1 : 3,
+                    mode: channelKinds.length === 1 ? 1 : 2,
+                    spotChannelCount: channelKinds.length === 1 ? 0 : 1,
+                    unknownChannelCount: channelKinds.length === 1 ? 0 : 1,
+                };
+                const checked = await evaluate("photoshop.qa.alphaBitCount", actual, undefined, {
+                    bitsPerChannel: expected,
+                });
+                const passed = bitsPerChannel === expected;
+                assert.equal(checked.status, passed ? "pass" : "fail");
+                assert.equal(checked.icon, passed ? "right" : "error");
+                assert.equal(checked.actual, actual);
+                assert.ok(checked.res_des.includes(`${bitsPerChannel * channelKinds.length} bits/pixel`));
+                assert.ok(checked.res_des.includes(`expected: ${expected} bits/channel`));
+                if (channelKinds.length > 1) {
+                    assert.match(checked.res_des, /Alpha channels: 1; spot channels: 1; unclassified channels: 1/);
+                }
+            }
+        }
+    }
+});
+
+test("resolution compares width and height independently with per-dimension defaults", async () => {
+    for (const [width, height, status] of [
+        [1920, 1080, "pass"], [1919, 1080, "fail"], [1920, 1079, "fail"], [1080, 1920, "fail"],
+    ] as const) {
+        const checked = await evaluate("photoshop.qa.resolutionCheck", { width, height }, undefined, {
+            w: 1920, h: 1080,
+        });
+        assert.equal(checked.status, status);
+        assert.equal(checked.icon, status === "pass" ? "right" : "error");
+        assert.equal(checked.res_des, `Dimensions: ${width}x${height} px; expected: 1920x1080 px.`);
+    }
+    for (const [actual, overrides] of [
+        [{ width: 2048, height: 2048 }, {}],
+        [{ width: 1920, height: 2048 }, { w: 1920 }],
+        [{ width: 2048, height: 1080 }, { h: 1080 }],
+    ]) {
+        assert.equal((await evaluate("photoshop.qa.resolutionCheck", actual, undefined, overrides)).status, "pass");
+    }
+});
+
+test("total layers supports all numeric comparisons including zero and default equals one", async () => {
+    const outcomes = {
+        eq: [false, true, false], neq: [true, false, true],
+        gt: [false, false, true], gte: [false, true, true],
+        lt: [true, false, false], lte: [true, true, false],
+    };
+    for (const [op, expected] of Object.entries(outcomes)) {
+        for (const topLevelCount of [0, 1, 2]) {
+            const checked = await evaluate("photoshop.qa.totalLayers", { topLevelCount }, undefined, { op, count: 1 });
+            assert.equal(checked.status, expected[topLevelCount] ? "pass" : "fail", `${topLevelCount} ${op} 1`);
+            assert.equal(checked.icon, expected[topLevelCount] ? "right" : "error");
+            assert.equal(checked.res_des, `Top-level layers and groups: ${topLevelCount}; expected: ${op} 1.`);
+        }
+    }
+    assert.equal((await evaluate("photoshop.qa.totalLayers", { topLevelCount: 0 }, undefined, { count: 0 })).status,
+        "pass");
+    assert.equal((await evaluate("photoshop.qa.totalLayers", { topLevelCount: 1 })).status, "pass");
+    assert.equal((await evaluate("photoshop.qa.totalLayers", { topLevelCount: 0 })).status, "fail");
 });
 
 test("C08-C14 evaluators keep T1 node order and D4 independent duplicate sets", async () => {

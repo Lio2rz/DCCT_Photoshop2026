@@ -9,7 +9,7 @@
 | Checker | `photoshop.qa.backgroundExist` |
 | Category / Severity / Target | `Layer` / `Error` / `layers` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
-| 参数 | 无 |
+| 参数 | `expected`：`yes/no`，默认 `yes` |
 
 源码：[JSX](../../../../../extend_script/src/qa/background_exist/background_exist.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/background_exist/package.metadata.json) ·
@@ -59,8 +59,22 @@ Collector 尝试读取 `Document.BackgroundLayer`。存在时返回名称和稳�
 
 ## Checker 判定
 
-- `exists !== true`：`fail/error`，背景层不存在。
-- `exists === true`：`pass/right`；名称仅进入结果说明，不参与判定。
+- `expected="yes"` 要求背景层存在，`expected="no"` 要求不存在。
+- 实际存在状态与选择一致时返回 `pass/right`，否则返回 `fail/error`。结果说明包含实际状态和期望值；
+  背景层名称仅进入结果说明，不参与判定。参数只接受小写字符串 `yes/no`，不接受布尔值。
+
+请求示例（要求没有背景层）：
+
+```json
+{
+    "schemaVersion": 1,
+    "parameters": {
+        "photoshop.qa.background_exist": { "expected": "no" }
+    }
+}
+```
+
+将示例保存为 `request.json`，通过 `--request request.json` 传入；省略请求时默认要求背景层存在。
 
 因此 `Background`、`背景` 等 Photoshop 本地化名称不会造成存在性误报；英文命名政策如有需要，
 应由独立且显式支持 locale 的命名规则负责。Photoshop 26.11.0 实测中，重命名真实背景层会将其转换为

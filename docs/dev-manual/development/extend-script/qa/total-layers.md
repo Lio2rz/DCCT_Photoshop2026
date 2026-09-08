@@ -9,7 +9,7 @@
 | Checker | `photoshop.qa.totalLayers` |
 | Category / Severity / Target | `Layer` / `Info` / `layers` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
-| 参数 | 无 |
+| 参数 | `op`：默认 `eq`；`count`：非负整数，默认 1 |
 
 源码：[JSX](../../../../../extend_script/src/qa/total_layers/total_layers.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/total_layers/package.metadata.json) ·
@@ -43,8 +43,25 @@ Collector 只读取 `Document.Layers.Count`。该集合同时包含顶层 ArtLay
 
 ## Checker 判定
 
-这是信息项，始终返回 `pass/info`，并在文案中显示 `topLevelCount`。它不设置最大或最小图层数，也不输出
-节点。Collector 只读且需要活动文档。
+使用 `op` 将 `topLevelCount` 与 `count` 比较。`op` 支持 `eq`（等于）、`neq`（不等于）、`gt`（大于）、
+`gte`（大于等于）、`lt`（小于）、`lte`（小于等于），默认 `eq`。`count` 为非负整数，默认 1，允许 0，
+不接受负数、小数或字符串数字。
+
+条件满足时返回 `pass/right`，否则返回 `fail/error`，结果说明包含实际顶层数量、比较符及目标数量。
+规则保留 `Info` severity，但条件不满足仍是失败结果。不输出节点；Collector 只读且需要活动文档。
+
+请求示例（最多 10 个顶层图层和组）：
+
+```json
+{
+    "schemaVersion": 1,
+    "parameters": {
+        "photoshop.qa.total_layers": { "op": "lte", "count": 10 }
+    }
+}
+```
+
+将示例保存为 `request.json`，通过 `--request request.json` 传入；省略请求时默认要求顶层数量等于 1。
 
 ```powershell
 pnpm cli -- build extend_script --path qa/total_layers

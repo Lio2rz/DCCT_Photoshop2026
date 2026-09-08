@@ -9,7 +9,7 @@
 | Checker | `photoshop.qa.alphaBitCount` |
 | Category / Severity / Target | `Channel` / `Info` / `channels` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
-| 参数 | 无 |
+| 参数 | `bitsPerChannel`：1/8/16/32，默认 8 |
 
 源码：[JSX](../../../../../extend_script/src/qa/alpha_bit_count/alpha_bit_count.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/alpha_bit_count/package.metadata.json) ·
@@ -66,16 +66,33 @@ Collector 读取文档模式、位深以及每个通道的类型，保留原有�
 
 ## Checker 判定
 
-该 Rule 是信息项，始终返回 `pass/info`。Checker 计算：
+Checker 将 `actual.bitsPerChannel` 与所选 `bitsPerChannel` 严格比较：一致时返回 `pass/right`，
+否则返回 `fail/error`。参数为数值选项 1、8、16、32，默认 8，不接受字符串数字。规则保留 `Info` severity，
+但位深不符仍是失败结果。通道数量和文档颜色模式不参与位深匹配；无 Alpha 通道时也按文档每通道位深判定。
+
+Checker 同时保留以下统计：
 
 ```text
 bitsPerPixel = bitsPerChannel * channelCount
 alphaCount = count(kind == maskedArea or kind == selectedArea)
 ```
 
-Rule Host 始终返回 `pass/info`，根据结构化分类报告 Alpha 数量；Spot 和未知通道存在时单独列出。CMYK 的
+Rule Host 根据结构化分类报告 Alpha 数量；Spot 和未知通道存在时单独列出。CMYK 的
 四个 `component` 通道因此不会再被误报为一个 Alpha 通道。bits/pixel 继续保持参考实现的定义，即每通道
-位深乘以集合中的全部通道数。
+位深乘以集合中的全部通道数。结果说明同时包含实际和期望的 bits/channel；bits/pixel 仅用于统计展示。
+
+请求示例（要求每通道 16 位）：
+
+```json
+{
+    "schemaVersion": 1,
+    "parameters": {
+        "photoshop.qa.alpha_bit_count": { "bitsPerChannel": 16 }
+    }
+}
+```
+
+将示例保存为 `request.json`，通过 `--request request.json` 传入；省略请求时默认要求每通道 8 位。
 
 Collector 只读且需要活动文档。
 

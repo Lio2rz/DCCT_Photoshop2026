@@ -196,7 +196,10 @@ test("all QA packages provide distinct execution warnings and failed-check error
         .filter((path) => path.endsWith("package.metadata.json"));
     assert.equal(metadataPaths.length, 19);
     const locales = ["en-US", "ja-JP", "zh-CN", "zh-TW"];
-    const withExpected = new Set(["ps_version", "resolution_check", "color_mode_check", "color_threshold_value"]);
+    const withExpected = new Set([
+        "ps_version", "resolution_check", "color_mode_check", "color_threshold_value",
+        "background_exist", "alpha_bit_count", "total_layers",
+    ]);
     const validate = await createMetadataValidator(schemaSource);
 
     for (const path of metadataPaths) {

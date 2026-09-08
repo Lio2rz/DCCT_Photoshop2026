@@ -9,6 +9,7 @@
 | Checker | `photoshop.qa.resolutionCheck` |
 | Category / Severity / Target | `Document` / `Error` / `document` |
 | Host / Interactive | Photoshop 13.0 及以上 / `false` |
+| 参数 | `w`、`h`：正整数像素值，各默认 2048 |
 
 源码：[JSX](../../../../../extend_script/src/qa/resolution_check/resolution_check.jsx) ·
 [Metadata](../../../../../extend_script/src/qa/resolution_check/package.metadata.json) ·
@@ -43,15 +44,20 @@ Collector 要求活动文档，并把文档宽高的 UnitValue 显式规范化�
 
 ## 参数与判定
 
-`sizePx` 是有限 number，默认 `2048`。当前 Manifest 没有声明 `minimum` 或 `maximum`；宽度和高度都与该值
-严格相等时为 `pass/right`，任一不等时为 `fail/error`，结果文案包含实际 `width x height`。
+`w` 和 `h` 分别指定宽度和高度，均为最小值 1 的有限整数，各自默认 `2048`。宽度等于 `w` 且高度等于 `h`
+时返回 `pass/right`，任一不等时返回 `fail/error`。结果说明包含实际与期望的 `width x height`，单位为 px。
+只提供一个维度时，另一个维度使用默认值并继续参与检查；不提供忽略维度或可选比较符的模式。
+
+旧参数 `sizePx` 已移除，传入时返回 `RULE_PARAMETER_UNKNOWN`，不会执行 JSX。零、负数、小数和字符串数字
+同样在执行前被拒绝。请求示例（要求 1920×1080）：
 
 ```json
 {
     "schemaVersion": 1,
     "parameters": {
         "photoshop.qa.resolution_check": {
-            "sizePx": 4096
+            "w": 1920,
+            "h": 1080
         }
     }
 }

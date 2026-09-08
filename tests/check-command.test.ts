@@ -147,6 +147,163 @@ test("C15 rejects parameter ranges and relations before Photoshop execution", as
     assert.equal(executionCount, 0);
 });
 
+test("configurable QA rules build current manifests and apply defaults and request overrides", async () => {
+    const cases = [
+        {
+            name: "background_exist", defaults: { expected: "yes" }, overrides: { expected: "no" },
+            actual: {
+                exists: true, name: "Background",
+                node: { containerPath: [], objectType: "artLayer", index: 0, name: "Background" },
+            },
+        },
+        {
+            name: "alpha_bit_count", defaults: { bitsPerChannel: 8 }, overrides: { bitsPerChannel: 16 },
+            actual: {
+                bitsPerChannel: 8, channelCount: 1, channelKinds: ["component"], componentChannelCount: 1,
+                alphaChannelCount: 0, spotChannelCount: 0, unknownChannelCount: 0, mode: 1,
+            },
+        },
+        {
+            name: "resolution_check", defaults: { w: 2048, h: 2048 }, overrides: { w: 1920, h: 1080 },
+            actual: { width: 2048, height: 2048 },
+        },
+        {
+            name: "total_layers", defaults: { op: "eq", count: 1 }, overrides: { op: "gte", count: 2 },
+            actual: { topLevelCount: 1 },
+        },
+    ];
+    const root = await createRuleWorkspace(cases.map((item) => item.name));
+    for (const item of cases) {
+        const sourceRule = JSON.parse(await readFile(join(
+            root, "extend_script", "src", "qa", item.name, "rule.json",
+        ), "utf8"));
+        const builtRule = JSON.parse(await readFile(join(
+            root, "extend_script", "build", "qa", item.name, "rule.json",
+        ), "utf8"));
+        assert.deepEqual(builtRule, sourceRule);
+        let executionRequest: ExtendScriptExecutionRequest | undefined;
+        const evidence = [{ kind: "fact", source: "test", value: item.actual }];
+        const executor: ExtendScriptFileExecutor = async (request) => {
+            executionRequest = request;
+            return {
+                success: true, hostVersion: "27.0",
+                result: JSON.stringify({ actual: item.actual, evidence }),
+            };
+        };
+        const args = ["--path", `qa/${item.name}`, "--json"];
+        const defaults = await runCheckCommand(args, { repositoryRoot: root }, executor);
+        assert.equal(defaults.exitCode, 0, JSON.stringify(defaults));
+        assert.deepEqual(executionRequest?.arguments, item.defaults);
+        const passed = JSON.parse(defaults.messages[0] ?? "{}").results[0];
+        assert.equal(passed.status, "pass");
+        assert.equal(passed.icon, "right");
+        assert.equal(passed.severity, sourceRule.severity);
+        assert.deepEqual(passed.actual, item.actual);
+        assert.deepEqual(passed.evidence, evidence);
+
+        const requestPath = join(root, "qa-conditions.json");
+        await writeFile(requestPath, JSON.stringify({
+            schemaVersion: 1, parameters: { [sourceRule.id]: item.overrides },
+        }), "utf8");
+        const overridden = await runCheckCommand([
+            ...args, "--request", requestPath,
+        ], { repositoryRoot: root }, executor);
+        assert.equal(overridden.exitCode, 1);
+        assert.deepEqual(executionRequest?.arguments, item.overrides);
+        const failed = JSON.parse(overridden.messages[0] ?? "{}").results[0];
+        assert.equal(failed.status, "fail");
+        assert.equal(failed.icon, "error");
+        assert.equal(failed.severity, sourceRule.severity);
+    }
+});
+
+test("invalid QA conditions and legacy sizePx are rejected before Photoshop execution", async () => {
+    const cases: Array<[string, Record<string, unknown>, string]> = [];
+    for (const name of ["background_exist"]) {
+        for (const expected of [true, false, "YES", "invalid", 1, null]) {
+            cases.push([name, { expected }, typeof expected === "boolean" || expected === null
+                ? "CHECK_REQUEST_SCHEMA" : "RULE_PARAMETER_TYPE"]);
+        }
+    }
+    for (const bitsPerChannel of ["8", 2, 8.5, -8, null]) {
+        cases.push(["alpha_bit_count", { bitsPerChannel }, bitsPerChannel === null
+            ? "CHECK_REQUEST_SCHEMA" : "RULE_PARAMETER_TYPE"]);
+    }
+    for (const dimension of ["w", "h"]) {
+        for (const value of ["2048", 1.5, null]) {
+            cases.push(["resolution_check", { [dimension]: value }, value === null
+                ? "CHECK_REQUEST_SCHEMA" : "RULE_PARAMETER_TYPE"]);
+        }
+        for (const value of [0, -1]) {
+            cases.push(["resolution_check", { [dimension]: value }, "RULE_PARAMETER_RANGE"]);
+        }
+    }
+    cases.push(["resolution_check", { sizePx: 2048 }, "RULE_PARAMETER_UNKNOWN"]);
+    cases.push(["is_tga_rle", { expected: "yes" }, "RULE_PARAMETER_UNKNOWN"]);
+    cases.push(["is_tga_rle", { expected: "no" }, "RULE_PARAMETER_UNKNOWN"]);
+    for (const count of ["1", 1.5, null]) {
+        cases.push(["total_layers", { count }, count === null ? "CHECK_REQUEST_SCHEMA" : "RULE_PARAMETER_TYPE"]);
+    }
+    cases.push(["total_layers", { count: -1 }, "RULE_PARAMETER_RANGE"]);
+    cases.push(["total_layers", { op: "equals" }, "RULE_PARAMETER_TYPE"]);
+    const root = await createRuleWorkspace([...new Set(cases.map(([name]) => name))]);
+    let executionCount = 0;
+    const executor: ExtendScriptFileExecutor = async () => {
+        executionCount += 1;
+        throw new Error("invalid QA parameters must not execute Photoshop");
+    };
+    for (const [name, parameters, code] of cases) {
+        const requestPath = join(root, "invalid-qa-conditions.json");
+        await writeFile(requestPath, JSON.stringify({
+            schemaVersion: 1, parameters: { [`photoshop.qa.${name}`]: parameters },
+        }), "utf8");
+        const result = await runCheckCommand([
+            "--path", `qa/${name}`, "--request", requestPath, "--json",
+        ], { repositoryRoot: root }, executor);
+        assert.equal(result.exitCode, 1);
+        if (code === "CHECK_REQUEST_SCHEMA") {
+            assert.ok(result.diagnostics.some((diagnostic) => diagnostic.code === code));
+        } else {
+            const batch = JSON.parse(result.messages[0] ?? "{}");
+            assert.equal(batch.results?.[0]?.error?.code, code, JSON.stringify({ name, parameters, result }));
+        }
+    }
+    assert.equal(executionCount, 0);
+});
+
+test("TGA checks stage the fixed checker contract and preserve read failures", async () => {
+    const root = await createRuleWorkspace(["is_tga_rle"]);
+    const builtRule = JSON.parse(await readFile(join(
+        root, "extend_script", "build", "qa", "is_tga_rle", "rule.json",
+    ), "utf8"));
+    assert.equal(builtRule.parameters, undefined);
+    assert.equal(builtRule.appliesWhen, undefined);
+    assert.equal(builtRule.assertion, undefined);
+    assert.deepEqual(builtRule.target, { type: "file" });
+    for (const [extension, readState, typeCode, status, code] of [
+        ["TgA", "ok", 10, "pass", undefined],
+        ["tga", "ok", 2, "fail", undefined],
+        ["psd", "notApplicable", null, "skip", undefined],
+        ["tga", "openError", null, "error", "FILE_OPEN"],
+        ["tga", "readError", null, "error", "FILE_READ"],
+    ] as const) {
+        const actual = { extension, readState, typeCode };
+        const executor: ExtendScriptFileExecutor = async (request) => {
+            assert.deepEqual(request.arguments, {});
+            return { success: true, hostVersion: "27.0", result: JSON.stringify({ actual, evidence: [] }) };
+        };
+        const result = await runCheckCommand([
+            "--path", "qa/is_tga_rle", "--json",
+        ], { repositoryRoot: root }, executor);
+        assert.equal(result.exitCode, status === "pass" || status === "skip" ? 0 : 1);
+        const checked = JSON.parse(result.messages[0] ?? "{}").results[0];
+        assert.equal(checked.status, status);
+        assert.equal(checked.error?.code, code);
+        assert.deepEqual(checked.actual, actual);
+        assert.equal(checked.skipReason, status === "skip" ? "notApplicable" : undefined);
+    }
+});
+
 test("check rejects legacy evidence objects returned by collectors", async () => {
     const root = await createRuleWorkspace(["ext_is_lowercase"]);
     const executor: ExtendScriptFileExecutor = async () => ({

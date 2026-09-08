@@ -13,9 +13,15 @@
     "type": "document"
   },
   "parameters": {
-    "sizePx": {
-      "type": "number",
-      "default": 2048
+    "w": {
+      "type": "integer",
+      "default": 2048,
+      "minimum": 1
+    },
+    "h": {
+      "type": "integer",
+      "default": 2048,
+      "minimum": 1
     }
   }
 }

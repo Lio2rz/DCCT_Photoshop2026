@@ -252,11 +252,11 @@ function evaluateResolution(input: RuleEvaluationInput, parameters: Record<strin
     const actual = record(input.collector.actual);
     const width = numberValue(actual.width);
     const height = numberValue(actual.height);
-    const expected = numberValue(parameters.sizePx);
-    const passed = width === expected && height === expected;
-    return result(input, passed ? "pass" : "fail", passed ? "right" : "error", passed
-        ? "The dimensions are correct."
-        : `The dimensions ${width}x${height} are incorrect.`);
+    const expectedWidth = numberValue(parameters.w);
+    const expectedHeight = numberValue(parameters.h);
+    const passed = width === expectedWidth && height === expectedHeight;
+    return result(input, passed ? "pass" : "fail", passed ? "right" : "error",
+        `Dimensions: ${width}x${height} px; expected: ${expectedWidth}x${expectedHeight} px.`);
 }
 
 function evaluateColorMode(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
@@ -275,7 +275,7 @@ function evaluateColorMode(input: RuleEvaluationInput, parameters: Record<string
             : "The color mode and bit depth are incorrect.");
 }
 
-function evaluateAlphaBits(input: RuleEvaluationInput): RuleResult {
+function evaluateAlphaBits(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
     const actual = record(input.collector.actual);
     const bits = numberValue(actual.bitsPerChannel);
     const channels = numberValue(actual.channelCount);
@@ -290,25 +290,30 @@ function evaluateAlphaBits(input: RuleEvaluationInput): RuleResult {
     if (unknownChannels > 0) {
         message += ` unclassified channels: ${unknownChannels};`;
     }
-    message += ` ${bitsPerPixel} bits/pixel.`;
-    return result(input, "pass", "info", message);
+    const expected = numberValue(parameters.bitsPerChannel);
+    const passed = bits === expected;
+    message += ` ${bitsPerPixel} bits/pixel. Bit depth: ${bits} bits/channel; expected: ${expected} bits/channel.`;
+    return result(input, passed ? "pass" : "fail", passed ? "right" : "error", message);
 }
 
-function evaluateBackground(input: RuleEvaluationInput): RuleResult {
+function evaluateBackground(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
     const actual = record(input.collector.actual);
-    if (actual.exists !== true) {
-        return result(input, "fail", "error", "The background layer does not exist.");
-    }
+    const exists = actual.exists === true;
+    const expected = stringValue(parameters.expected);
+    const passed = exists === (expected === "yes");
     const name = stringValue(actual.name);
-    return result(input, "pass", "right", name.length > 0
-        ? `The background layer exists; name: "${name}".`
-        : "The background layer exists.");
+    const message = `Background layer exists: ${exists ? "yes" : "no"}; expected: ${expected}.`;
+    return result(input, passed ? "pass" : "fail", passed ? "right" : "error",
+        exists && name.length > 0 ? `${message} Name: "${name}".` : message);
 }
 
-function evaluateTotalLayers(input: RuleEvaluationInput): RuleResult {
-    return result(input, "pass", "info", `Top-level layers and groups: ${numberValue(
-        record(input.collector.actual).topLevelCount,
-    )}.`);
+function evaluateTotalLayers(input: RuleEvaluationInput, parameters: Record<string, unknown>): RuleResult {
+    const count = numberValue(record(input.collector.actual).topLevelCount);
+    const expected = numberValue(parameters.count);
+    const op = stringValue(parameters.op);
+    const passed = evaluateAssertion(count, { op, value: expected });
+    return result(input, passed ? "pass" : "fail", passed ? "right" : "error",
+        `Top-level layers and groups: ${count}; expected: ${op} ${expected}.`);
 }
 
 function evaluateLayerNaming(input: RuleEvaluationInput): RuleResult {
@@ -595,10 +600,10 @@ function evaluateTgaRle(input: RuleEvaluationInput): RuleResult {
             error: { code: "FILE_READ", message: "Unable to read the active document file." },
         });
     }
-    const passed = [9, 10, 32, 33].includes(numberValue(actual.typeCode));
-    return result(input, passed ? "pass" : "fail", passed ? "right" : "error", passed
-        ? "RLE compression is enabled."
-        : "RLE compression is not enabled.");
+    const typeCode = numberValue(actual.typeCode);
+    const passed = [9, 10, 32, 33].includes(typeCode);
+    return result(input, passed ? "pass" : "fail", passed ? "right" : "error",
+        `TGA header image type: ${typeCode}; required RLE types: 9, 10, 32, 33.`);
 }
 
 function evaluateGray(input: RuleEvaluationInput): RuleResult {

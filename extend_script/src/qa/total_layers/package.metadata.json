@@ -18,10 +18,10 @@
     "ja-JP": "レイヤー総数"
   },
   "description": {
-    "en-US": "Collect deterministic Photoshop QA evidence for Total Layers.",
-    "zh-CN": "收集用于图层总数统计的可复现 Photoshop QA 证据。",
-    "zh-TW": "收集用於圖層總數統計的可重現 Photoshop QA 證據。",
-    "ja-JP": "レイヤー総数の集計に必要な再現可能な Photoshop QA 証拠を収集します。"
+    "en-US": "Count top-level layers and groups and compare with an integer using eq/neq/gt/gte/lt/lte; default: eq 1.",
+    "zh-CN": "统计顶层图层和组数量，使用 eq/neq/gt/gte/lt/lte 与非负整数比较，默认等于 1。",
+    "zh-TW": "統計頂層圖層和群組數量，使用 eq/neq/gt/gte/lt/lte 與非負整數比較，預設等於 1。",
+    "ja-JP": "最上位のレイヤーとグループ数を eq/neq/gt/gte/lt/lte で非負整数と比較します。既定値は eq 1 です。"
   },
   "warning": {
     "en-US": "Cannot check the layer and group count (JSX failure or missing target): {message}.",
@@ -30,10 +30,10 @@
     "ja-JP": "レイヤーとグループの数を確認できません（JSX 実行不可または対象なし）：{message}。"
   },
   "error": {
-    "en-US": "The top-level layer and group count does not meet the requirement: {actual}.",
-    "zh-CN": "顶层图层与组的数量不符合要求：{actual}。",
-    "zh-TW": "頂層圖層與群組的數量不符合要求：{actual}。",
-    "ja-JP": "最上位のレイヤーとグループの数が要件を満たしていません：{actual}。"
+    "en-US": "The top-level layer and group count fails the comparison: current {actual}; expected {expected}.",
+    "zh-CN": "顶层图层与组的数量不满足比较条件：当前 {actual}，要求 {expected}。",
+    "zh-TW": "頂層圖層與群組的數量不符合比較條件：目前 {actual}，要求 {expected}。",
+    "ja-JP": "最上位のレイヤーとグループ数が比較条件を満たしません：現在 {actual}、要件 {expected}。"
   },
   "interactive": false
 }
